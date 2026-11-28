@@ -42,33 +42,20 @@ class TunnelTests(unittest.TestCase):
             self.assertEqual(content.count('WEB_APP_URL='), 1)
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
-    def test_missing_url_does_not_reconfigure_or_restart_apps(self):
-        with patch.object(tunnel.shutil, 'which', return_value='/usr/local/bin/cloudflared'), \
-                patch.object(tunnel.subprocess, 'run') as run, \
-                patch.object(tunnel, 'current_url', return_value=None), \
-                patch.object(tunnel, 'configure_origin') as configure:
-            with self.assertRaisesRegex(RuntimeError, 'No public URL'):
-                tunnel.start(Path('/app'), 5002, 5003)
-            configure.assert_not_called()
-            self.assertTrue(all(call.args[0][0] != 'docker' for call in run.call_args_list))
-
     def test_start_configures_origin_and_recreates_apps_on_selected_ports(self):
         with tempfile.TemporaryDirectory() as directory, \
-                patch.object(tunnel.shutil, 'which', return_value='/usr/local/bin/cloudflared'), \
                 patch.object(tunnel.subprocess, 'run') as run, \
-                patch.object(tunnel, 'current_url', return_value='https://new-toggle.trycloudflare.com'), \
                 patch.object(tunnel, 'configure_origin') as configure:
             root = Path(directory)
             tunnel.start(root, 5010, 5011)
-            configure.assert_called_once_with(root, 'https://new-toggle.trycloudflare.com')
-            service = run.call_args_list[1].args[0]
-            self.assertIn('--unit=toggle-ctrl-tunnel.service', service)
-            self.assertEqual(service[-1], 'http://127.0.0.1:5010')
+            configure.assert_called_once_with(root, 'https://toggle-ctrl.sanea.dev')
+            self.assertEqual(run.call_count, 1)
             deploy = run.call_args_list[-1]
             self.assertEqual(deploy.args[0][-2:], ['api', 'web'])
             self.assertIn('--no-deps', deploy.args[0])
             self.assertEqual(deploy.kwargs['env']['WEB_PORT'], '5010')
             self.assertEqual(deploy.kwargs['env']['API_PORT'], '5011')
+            self.assertEqual(deploy.kwargs['env']['WEB_APP_URL'], 'https://toggle-ctrl.sanea.dev')
 
 
 if __name__ == '__main__':

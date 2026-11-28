@@ -11,6 +11,7 @@ import time
 
 
 UNIT = 'toggle-ctrl-tunnel.service'
+PUBLIC_URL = 'https://toggle-ctrl.sanea.dev'
 URL_PATTERN = r'https://[a-z0-9-]+\.trycloudflare\.com\b'
 
 
@@ -48,23 +49,13 @@ def configure_origin(app_dir, url):
 
 
 def start(app_dir, web_port, api_port):
-    cloudflared = shutil.which('cloudflared')
-    if not cloudflared:
-        print('App is running. Install cloudflared to print a public HTTPS URL.')
-        return
-    subprocess.run(['systemctl', 'stop', UNIT], check=False, stderr=subprocess.DEVNULL)
-    # A separate transient service survives SSH logout, like Friendo's tunnel.
-    subprocess.run([
-        'systemd-run', '--unit=' + UNIT, '--collect',
-        '--property=Restart=on-failure', '--property=RestartSec=5',
-        '--', cloudflared, '--no-autoupdate', 'tunnel', '--url',
-        f'http://127.0.0.1:{web_port}',
-    ], check=True)
-    print('Waiting for the Toggle Ctrl public URL...', flush=True)
-    url = current_url()
-    if not url:
-        raise RuntimeError('No public URL yet. Run the helper with "tunnel" to retry, '
-                           'or inspect sudo journalctl -u ' + UNIT)
+    url = PUBLIC_URL
+    # Temporary quick tunnel, replaced by the named tunnel:
+    # cloudflared = shutil.which('cloudflared')
+    # subprocess.run(['systemctl', 'stop', UNIT], check=False, stderr=subprocess.DEVNULL)
+    # subprocess.run(['systemd-run', '--unit=' + UNIT, '--collect', '--', cloudflared, '--no-autoupdate',
+    #                 'tunnel', '--url', f'http://127.0.0.1:{web_port}'], check=True)
+    # url = current_url()
     configure_origin(app_dir, url)
     command = ['docker', 'compose', '--project-directory', str(app_dir),
                '--env-file', str(app_dir / '.env'), '-f', str(app_dir / 'compose.yaml')]
@@ -76,7 +67,6 @@ def start(app_dir, web_port, api_port):
     subprocess.run(command + ['up', '-d', '--no-deps', '--wait', '--wait-timeout',
                              '180', 'api', 'web'], env=environment, check=True)
     print(f'Public website: {url}', flush=True)
-    print('This temporary URL changes when the tunnel restarts. Use HTTPS to sign in.')
 
 
 def main():
