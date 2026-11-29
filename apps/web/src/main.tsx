@@ -1,11 +1,12 @@
 import { createRoot } from "react-dom/client";
 
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { App } from "./app.js";
 import { Toaster } from "./components/ui/sonner.js";
+import { VersionPage } from "./components/version-page.js";
 import "./style.css";
 
 const queryClient = new QueryClient();
@@ -13,7 +14,10 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById("app")!).render(
   <BrowserRouter>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <Routes>
+        <Route path="/version" element={<VersionPage />} />
+        <Route path="*" element={<App />} />
+      </Routes>
       <Toaster position="bottom-right" />
     </QueryClientProvider>
   </BrowserRouter>,

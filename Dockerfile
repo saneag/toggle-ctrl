@@ -24,7 +24,9 @@ USER node
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy", "--schema", "prisma"]
 
 FROM api-build AS api
-ENV NODE_ENV=production PORT=5000
+ARG GIT_COMMIT=unknown
+ARG BUILT_AT=
+ENV NODE_ENV=production PORT=5000 GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
 WORKDIR /app/apps/api
 USER node
 EXPOSE 5000
@@ -32,7 +34,9 @@ CMD ["node", "dist/main.js"]
 
 FROM dependencies AS web-build
 COPY apps/web ./apps/web
-ENV VITE_API_URL=/api
+ARG GIT_COMMIT=unknown
+ARG BUILT_AT=
+ENV VITE_API_URL=/api GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
 RUN pnpm --filter web build
 
 FROM nginx:stable-alpine AS web

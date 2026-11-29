@@ -49,6 +49,9 @@ tunnel() {
 case "$action" in
     start|restart)
         command -v python3 >/dev/null || { echo "Install python3 first." >&2; exit 1; }
+        GIT_COMMIT=$("${git_cmd[@]}" rev-parse --short HEAD)
+        BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+        export GIT_COMMIT BUILT_AT
         "${compose[@]}" build
         "${compose[@]}" stop api web
         ports=$(python3 - "${docker_cmd[@]}" <<'PY'
