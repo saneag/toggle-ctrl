@@ -22,11 +22,9 @@ if [[ "$action" == start || "$action" == restart ]]; then
     if (( EUID == 0 && repo_owner != 0 )); then
         git_cmd=(runuser -u "$(stat -c %U "$APP_DIR")" -- "${git_cmd[@]}")
     fi
-    if [[ -n "$("${git_cmd[@]}" status --porcelain --untracked-files=no)" ]]; then
-        echo "Commit or restore tracked local changes before deploying: $APP_DIR" >&2
-        exit 1
-    fi
-    GIT_TERMINAL_PROMPT=0 "${git_cmd[@]}" pull --ff-only
+    GIT_TERMINAL_PROMPT=0 "${git_cmd[@]}" fetch --prune origin
+    GIT_TERMINAL_PROMPT=0 "${git_cmd[@]}" checkout --force -B main origin/main
+    GIT_TERMINAL_PROMPT=0 "${git_cmd[@]}" reset --hard origin/main
 fi
 if [[ -f .deploy-ports ]]; then
     read -r WEB_PORT API_PORT < .deploy-ports
