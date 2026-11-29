@@ -22,7 +22,7 @@ Development computers ───────────────────�
 | Item              | Our setup                                                            |
 | ----------------- | -------------------------------------------------------------------- |
 | Ubuntu            | 26.04 LTS; server currently 26.04.1, amd64                           |
-| SSH account       | `alex@192.168.x.x`                                                  |
+| SSH account       | `alex@192.168.x.x`                                                   |
 | Local network     | `192.168.x.0/24`                                                     |
 | Database server   | One standalone PostgreSQL 18 installation, port 5432                 |
 | Databases         | `toggle-ctrl-dev`, `toggle-ctrl-prod`, `friendo-dev`, `friendo-prod` |
@@ -400,8 +400,8 @@ or post in the browser. Email delivery needs your own SMTP settings.
 
 On each development computer, use these URLs with the **development** passwords:
 
-| Local configuration file    | `DATABASE_URL` value                                                      |
-| --------------------------- | ------------------------------------------------------------------------- |
+| Local configuration file    | `DATABASE_URL` value                                                     |
+| --------------------------- | ------------------------------------------------------------------------ |
 | Toggle Ctrl `apps/api/.env` | `postgresql://toggle_ctrl_dev:PASSWORD@192.168.x.x:5432/toggle-ctrl-dev` |
 | Friendo backend `.env`      | `postgresql://friendo_dev:PASSWORD@192.168.x.x:5432/friendo-dev`         |
 

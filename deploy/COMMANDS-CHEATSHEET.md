@@ -9,7 +9,7 @@ Unless a heading says **Windows**, run commands after connecting to Ubuntu.
 | Run this                            | What it does                                                           |
 | ----------------------------------- | ---------------------------------------------------------------------- |
 | `ssh home-server`                   | Windows: connect using the saved SSH key/address                       |
-| `ssh alex@192.168.x.x`             | Windows: connect directly if the shortcut is not configured            |
+| `ssh alex@192.168.x.x`              | Windows: connect directly if the shortcut is not configured            |
 | `exit`                              | Leave the SSH session; running apps stay running                       |
 | `~/bin/start-friendo`               | Pull, build, migrate, start Friendo, and print a new tunnel URL        |
 | `~/bin/start-toggle-ctrl`           | Pull, build, migrate, start Toggle Ctrl, and print a new tunnel URL    |
@@ -138,8 +138,8 @@ live in the server `.env` files. Do not commit any of these secret files.
 
 | Usage                   | Host                        | Database / role                         |
 | ----------------------- | --------------------------- | --------------------------------------- |
-| Toggle Ctrl development | `192.168.x.x:5432`         | `toggle-ctrl-dev` / `toggle_ctrl_dev`   |
-| Friendo development     | `192.168.x.x:5432`         | `friendo-dev` / `friendo_dev`           |
+| Toggle Ctrl development | `192.168.x.x:5432`          | `toggle-ctrl-dev` / `toggle_ctrl_dev`   |
+| Friendo development     | `192.168.x.x:5432`          | `friendo-dev` / `friendo_dev`           |
 | Deployed Toggle Ctrl    | `host.docker.internal:5432` | `toggle-ctrl-prod` / `toggle_ctrl_prod` |
 | Deployed Friendo        | `host.docker.internal:5432` | `friendo-prod` / `friendo_prod`         |
 
