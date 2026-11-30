@@ -254,7 +254,7 @@ def cutover():
         env={**os.environ, 'HOME': str(HOME), 'TOGGLE_CTRL_DIR': str(TOGGLE)})
     # Make the installed helper files usable by the normal SSH user.
     user = pwd.getpwnam('alex')
-    for name in ['.deploy-ports', '.deploy.lock']:
+    for name in ['.deploy.lock']:
         path = TOGGLE / name
         if path.exists():
             os.chown(path, user.pw_uid, user.pw_gid)

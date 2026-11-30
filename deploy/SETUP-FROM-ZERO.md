@@ -27,8 +27,8 @@ Development computers ───────────────────�
 | Database server   | One standalone PostgreSQL 18 installation, port 5432                 |
 | Databases         | `toggle-ctrl-dev`, `toggle-ctrl-prod`, `friendo-dev`, `friendo-prod` |
 | Docker network    | `home-apps`                                                          |
-| Friendo ports     | Normally frontend 5000, API 5001                                     |
-| Toggle Ctrl ports | Next free pair from 5001; normally frontend 5002, API 5003           |
+| Friendo ports     | Fixed: frontend 5000, API 5001                                       |
+| Toggle Ctrl ports | Fixed: frontend 5002, API 5003; fails if busy                        |
 
 Keep development and deployed data separate. All development devices share each
 app's `-dev` database. Public URLs are temporary and change when tunnels restart.

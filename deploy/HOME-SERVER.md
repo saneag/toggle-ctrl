@@ -87,7 +87,7 @@ reset commands delete data for all devices sharing that development database.
 ~/bin/start-friendo
 ```
 
-Toggle Ctrl starts on the next free pair from 5001, normally website 5002/API 5003.
+Toggle Ctrl always uses website 5002/API 5003 (override only via `WEB_PORT`/`API_PORT` in `.env`); it fails if either is busy.
 Friendo's existing launcher prefers website 5000/API 5001 and preserves its existing
 Cloudflare behavior. Toggle Ctrl's helper starts its own Cloudflare Quick Tunnel
 when cloudflared is installed, prints the public URL, configures that origin and

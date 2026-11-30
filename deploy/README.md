@@ -110,12 +110,11 @@ Run as your normal Ubuntu user; the helper uses sudo for Docker when necessary.
 It works from any directory. For another checkout location, edit `APP_DIR` in the
 installed script or export `TOGGLE_CTRL_DIR=/absolute/path/to/toggle-ctrl`.
 
-Start/restart builds first, stops only Toggle Ctrl's API/web, then scans for two
-consecutive free ports starting at 5001. It checks listening sockets and Docker
-port reservations. With Friendo on 5000/5001 it selects 5002 (web) and 5003 (API).
-It prints the selected ports and saves them in `.deploy-ports`. Status, stop, and
-logs reuse that selection. Containers retain their ports across server reboots.
-Starting again may select new ports if others have occupied the old ones.
+Start/restart builds first, stops only Toggle Ctrl's API/web, then checks the
+fixed ports: web 5002 and API 5003 (override only via `WEB_PORT`/`API_PORT` in
+`.env`). It checks listening sockets and Docker port reservations. If a port is
+busy it exits non-zero naming it and never selects another port, because the
+Cloudflare tunnel origins are fixed.
 
 Before building, start/restart pulls the checkout's configured upstream branch
 with `git pull --ff-only`. Tracked local changes or pull failures stop deployment

@@ -22,8 +22,8 @@ Unless a heading says **Windows**, run commands after connecting to Ubuntu.
 | `sudo docker ps`                    | List running containers and published ports                            |
 | `sudo docker ps -a`                 | Include stopped containers and completed migration jobs                |
 
-Run Friendo first after reboot, then Toggle Ctrl. Normal ports are 5000/5001 and
-5002/5003, but the scripts select free pairs and print the actual values.
+Run Friendo first after reboot, then Toggle Ctrl. Fixed ports are 5000/5001 (Friendo) and
+5002/5003 (Toggle Ctrl); a busy port aborts the launcher instead of shifting.
 Use the printed HTTPS addresses for sign-in. Quick Tunnel URLs are temporary.
 
 ## Friendo: status, logs, stop, public URL

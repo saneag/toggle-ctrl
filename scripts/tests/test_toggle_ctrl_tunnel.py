@@ -42,19 +42,19 @@ class TunnelTests(unittest.TestCase):
             self.assertEqual(content.count('WEB_APP_URL='), 1)
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
-    def test_start_configures_origin_and_recreates_apps_on_selected_ports(self):
+    def test_start_configures_origin_and_recreates_apps_on_fixed_ports(self):
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(tunnel.subprocess, 'run') as run, \
                 patch.object(tunnel, 'configure_origin') as configure:
             root = Path(directory)
-            tunnel.start(root, 5010, 5011)
+            tunnel.start(root, 5002, 5003)
             configure.assert_called_once_with(root, 'https://toggle-ctrl.sanea.dev')
             self.assertEqual(run.call_count, 1)
             deploy = run.call_args_list[-1]
             self.assertEqual(deploy.args[0][-2:], ['api', 'web'])
             self.assertIn('--no-deps', deploy.args[0])
-            self.assertEqual(deploy.kwargs['env']['WEB_PORT'], '5010')
-            self.assertEqual(deploy.kwargs['env']['API_PORT'], '5011')
+            self.assertEqual(deploy.kwargs['env']['WEB_PORT'], '5002')
+            self.assertEqual(deploy.kwargs['env']['API_PORT'], '5003')
             self.assertEqual(deploy.kwargs['env']['WEB_APP_URL'], 'https://toggle-ctrl.sanea.dev')
 
 
