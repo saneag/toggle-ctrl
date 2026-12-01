@@ -86,7 +86,7 @@ No host Node.js/pnpm installation is needed.
 
 ```bash
 mkdir -p ~/bin
-install -m 755 ~/toggle-ctrl/scripts/start-toggle-ctrl-wrapper.sh ~/bin/start-toggle-ctrl
+printf '#!/usr/bin/env bash\nexec python3 "$HOME/toggle-ctrl/scripts/start-toggle-ctrl.py" "$@"\n' > ~/bin/start-toggle-ctrl && chmod 755 ~/bin/start-toggle-ctrl
 ~/bin/start-toggle-ctrl db-status
 ```
 

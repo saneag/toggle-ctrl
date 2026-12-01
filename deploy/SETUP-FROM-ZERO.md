@@ -345,11 +345,11 @@ cloudflared --version
 # Create your personal commands folder.
 mkdir -p ~/bin
 # Install Toggle Ctrl's executable shortcut; it calls scripts in its checkout.
-install -m 755 ~/toggle-ctrl/scripts/start-toggle-ctrl-wrapper.sh ~/bin/start-toggle-ctrl
+printf '#!/usr/bin/env bash\nexec python3 "$HOME/toggle-ctrl/scripts/start-toggle-ctrl.py" "$@"\n' > ~/bin/start-toggle-ctrl && chmod 755 ~/bin/start-toggle-ctrl
 # Create Friendo's shortcut pointing to its existing launcher.
 cat > ~/bin/start-friendo <<'SH'
 #!/usr/bin/env bash
-exec bash "$HOME/proiect-de-curs/proiect-de-curs-backend/scripts/start-friendo.sh" "$@"
+exec python3 "$HOME/proiect-de-curs/proiect-de-curs-backend/scripts/start-friendo.py" "$@"
 SH
 # Make the Friendo shortcut executable.
 chmod +x ~/bin/start-friendo

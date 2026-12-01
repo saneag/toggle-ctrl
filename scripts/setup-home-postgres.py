@@ -250,8 +250,8 @@ def cutover():
     compose(FRIENDO, 'up', '-d', '--wait', '--wait-timeout', '180', host=True, ports=True)
     # Nginx must resolve the recreated API on the new network.
     compose(FRIENDO, 'restart', 'frontend', host=True, ports=True)
-    run(['bash', str(TOGGLE / 'scripts/start-toggle-ctrl.sh')],
-        env={**os.environ, 'HOME': str(HOME), 'TOGGLE_CTRL_DIR': str(TOGGLE)})
+    run(['python3', str(TOGGLE / 'scripts/start-toggle-ctrl.py')],
+        env={**os.environ, 'HOME': str(HOME)})
     # Make the installed helper files usable by the normal SSH user.
     user = pwd.getpwnam('alex')
     for name in ['.deploy.lock']:
@@ -259,7 +259,7 @@ def cutover():
         if path.exists():
             os.chown(path, user.pw_uid, user.pw_gid)
     helper = HOME / 'bin/start-toggle-ctrl'
-    shutil.copy2(TOGGLE / 'scripts/start-toggle-ctrl-wrapper.sh', helper)
+    helper.write_text(f'#!/usr/bin/env bash\nexec python3 "{TOGGLE / "scripts/start-toggle-ctrl.py"}" "$@"\n')
     helper.chmod(0o755)
     os.chown(helper, user.pw_uid, user.pw_gid)
     state['phase'] = 'deployed'
