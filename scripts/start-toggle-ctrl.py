@@ -60,16 +60,17 @@ def after_up(env):
     compose('ps', env=env)
     print(f'Website/tunnel origin: http://127.0.0.1:{env["WEB_PORT"]}')
     print(f'API check: http://127.0.0.1:{env["API_PORT"]}/api')
-    if os.environ.get('TOGGLE_CTRL_TUNNEL', 'auto') != 'off':
-        tunnel('start')
+    # tunnel('start')  # Temporary quick tunnel; replaced by the named tunnel.
 
 
 def after_stop():
-    tunnel('stop')
+    # tunnel('stop')
+    pass
 
 
 def after_status():
-    tunnel('status')
+    # tunnel('status')
+    pass
 
 
 def db_status():
