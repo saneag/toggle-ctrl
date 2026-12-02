@@ -294,7 +294,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{toggle.name}</h3>
+                    <h2 className="font-semibold">{toggle.name}</h2>
                     <Badge variant={toggle.enabled ? "default" : "outline"}>
                       {toggle.enabled ? "On" : "Off"}
                     </Badge>
@@ -453,7 +453,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         <section className="border-border bg-card rounded-xl border p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-semibold">Client SDK key</h3>
+              <h2 className="font-semibold">Client SDK key</h2>
               <p className="text-muted-foreground mt-1 text-sm">
                 Read-only key for fetching this workspace’s active toggles.
               </p>
