@@ -8,6 +8,7 @@ import {
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { EmailService } from "./email.service.js";
+import { parseMemberFilters, sortDirectoryEntries } from "./member-directory.util.js";
 import {
   createToken,
   hashToken,
@@ -49,12 +50,12 @@ export class MembershipService {
     if (search.length > 120)
       throw new BadRequestException("Member search must be 120 characters or fewer");
 
-    const roles = this.parseFilters<MemberRole>(
+    const roles = parseMemberFilters<MemberRole>(
       filters.roles,
       ["ADMIN", "MANAGER", "VIEWER"],
       "role",
     );
-    const statuses = this.parseFilters<MemberStatus>(
+    const statuses = parseMemberFilters<MemberStatus>(
       filters.statuses,
       ["ACTIVE", "DEACTIVATED", "INVITED"],
       "status",
@@ -108,27 +109,7 @@ export class MembershipService {
           })
         : Promise.resolve([]),
     ]);
-    const sortedMembers = [
-      ...memberships.map((membership) => ({
-        id: membership.userId,
-        role: membership.role,
-        status: membership.user.deactivatedAt ? ("DEACTIVATED" as const) : ("ACTIVE" as const),
-        user: {
-          id: membership.user.id,
-          email: membership.user.email,
-          name: membership.user.name,
-        },
-      })),
-      ...invitations.map((invitation) => ({
-        id: invitation.id,
-        role: invitation.role,
-        status: "INVITED" as const,
-        user: { id: invitation.id, email: invitation.email, name: invitation.email },
-      })),
-    ].sort(
-      (left, right) =>
-        left.user.name.localeCompare(right.user.name) || left.user.id.localeCompare(right.user.id),
-    );
+    const sortedMembers = sortDirectoryEntries(memberships, invitations);
     const membersPage = sortedMembers.slice(offset, offset + memberPageSize + 1);
     return {
       members: membersPage.slice(0, memberPageSize),
@@ -190,17 +171,6 @@ export class MembershipService {
       });
       return { deletedCount: result.count + removedInvitations.count };
     });
-  }
-
-  private parseFilters<T extends string>(value: string, allowed: readonly T[], label: string): T[] {
-    const values = value
-      .split(",")
-      .map((item) => item.trim().toUpperCase())
-      .filter(Boolean);
-    if (values.some((item) => !allowed.includes(item as T))) {
-      throw new BadRequestException(`Invalid member ${label} filter`);
-    }
-    return [...new Set(values as T[])];
   }
 
   async add(actor: SessionUser, organizationId: string, input: AddMemberInput) {

@@ -17,3 +17,13 @@ export type MemberDirectoryPage = {
   page: number;
   hasMore: boolean;
 };
+export type MemberDirectoryMembership = {
+  userId: string;
+  role: MemberRole;
+  user: { id: string; email: string; name: string; deactivatedAt: Date | null };
+};
+export type MemberDirectoryInvitation = {
+  id: string;
+  email: string;
+  role: MemberRole;
+};

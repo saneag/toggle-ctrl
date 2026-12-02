@@ -38,3 +38,12 @@ export type FeatureToggleAuditView = {
   afterState: FeatureToggleState | null;
   createdAt: Date;
 };
+
+export type FeatureToggleRecord = FeatureToggleState & {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+  createdBy: { name: string };
+  updatedBy: { name: string };
+  archivedBy: { name: string } | null;
+};
