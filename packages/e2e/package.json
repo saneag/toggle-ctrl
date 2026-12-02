@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pretest:e2e": "pnpm --filter api run prisma:generate",
+    "pretypecheck": "pnpm --filter api run prisma:generate",
     "test:e2e": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
