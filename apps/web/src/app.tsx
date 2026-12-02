@@ -1,19 +1,40 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
 import { Navigate, Route, Routes, useParams, useSearchParams } from "react-router-dom";
 
 import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 
-import { AccountSettings } from "./components/account-settings.js";
 import { AuthScreen } from "./components/auth-screen.js";
-import { Dashboard } from "./components/dashboard.js";
-import { HelpCenter } from "./components/help-center.js";
 import { SetPasswordForm } from "./components/set-password-form.js";
 import { Button } from "./components/ui/button.js";
-import { WorkspaceHome } from "./components/workspace-home.js";
 import type { WorkspaceRouteProps } from "./components/workspace.types.js";
+import { usePageTitle } from "./hooks/use-page-title.js";
 import { getCurrentUser } from "./utils/get-current-user.js";
+
+const AccountSettings = lazy(() =>
+  import("./components/account-settings.js").then((m) => ({ default: m.AccountSettings })),
+);
+const Dashboard = lazy(() =>
+  import("./components/dashboard.js").then((m) => ({ default: m.Dashboard })),
+);
+const HelpCenter = lazy(() =>
+  import("./components/help-center.js").then((m) => ({ default: m.HelpCenter })),
+);
+const WorkspaceHome = lazy(() =>
+  import("./components/workspace-home.js").then((m) => ({ default: m.WorkspaceHome })),
+);
+
+function RouteFallback() {
+  return (
+    <main
+      className="app-page-surface bg-app-background grid min-h-svh place-items-center"
+      role="status"
+    >
+      <LoaderCircle aria-label="Loading" className="text-primary size-10 animate-spin" />
+    </main>
+  );
+}
 
 export function App() {
   const {
@@ -45,6 +66,7 @@ export function App() {
   }, [isPending]);
   const [searchParams] = useSearchParams();
   const setupToken = searchParams.get("token");
+  usePageTitle(Boolean(user));
 
   if (isPending)
     return (
@@ -82,33 +104,35 @@ export function App() {
     );
 
   return (
-    <Routes>
-      <Route path="/" element={user ? <WorkspaceHome user={user} /> : <AuthScreen />} />
-      <Route
-        path="/workspaces/:organizationId/:section?"
-        element={user ? <WorkspaceRoute user={user} /> : <AuthScreen />}
-      />
-      <Route path="/help" element={user ? <HelpCenter user={user} /> : <AuthScreen />} />
-      <Route path="/settings" element={user ? <AccountSettings user={user} /> : <AuthScreen />} />
-      <Route
-        path="/set-password"
-        element={
-          user ? (
-            <Navigate to="/" replace />
-          ) : setupToken ? (
-            <AuthScreen>
-              <SetPasswordForm
-                token={setupToken}
-                email={searchParams.get("email") ?? "your account"}
-              />
-            </AuthScreen>
-          ) : (
-            <AuthScreen />
-          )
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={user ? <WorkspaceHome user={user} /> : <AuthScreen />} />
+        <Route
+          path="/workspaces/:organizationId/:section?"
+          element={user ? <WorkspaceRoute user={user} /> : <AuthScreen />}
+        />
+        <Route path="/help" element={user ? <HelpCenter user={user} /> : <AuthScreen />} />
+        <Route path="/settings" element={user ? <AccountSettings user={user} /> : <AuthScreen />} />
+        <Route
+          path="/set-password"
+          element={
+            user ? (
+              <Navigate to="/" replace />
+            ) : setupToken ? (
+              <AuthScreen>
+                <SetPasswordForm
+                  token={setupToken}
+                  email={searchParams.get("email") ?? "your account"}
+                />
+              </AuthScreen>
+            ) : (
+              <AuthScreen />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 

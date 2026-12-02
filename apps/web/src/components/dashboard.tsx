@@ -483,9 +483,9 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                         <ArrowLeft aria-hidden="true" className="size-4" />
                       </Button>
                       <div>
-                        <h2 className="font-semibold">
+                        <h1 className="font-semibold">
                           {section === "members" ? "Members" : "Feature toggles"}
-                        </h2>
+                        </h1>
                         <p className="text-muted-foreground mt-1 text-sm">
                           {section === "members"
                             ? "People who can access this workspace."

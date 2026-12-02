@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /workspaces/
+Disallow: /settings
+Disallow: /set-password
