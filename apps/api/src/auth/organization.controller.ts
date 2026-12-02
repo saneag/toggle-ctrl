@@ -15,6 +15,7 @@ import {
 import type { Request } from "express";
 
 import { readBody, readSessionCookie } from "./http.util.js";
+import { IdParamPipe } from "./id-param.pipe.js";
 import { OrganizationService } from "./organization.service.js";
 import { SessionService } from "./session.service.js";
 
@@ -52,7 +53,10 @@ export class OrganizationController {
   }
 
   @Get(":organizationId")
-  async getById(@Req() request: Request, @Param("organizationId") organizationId: string) {
+  async getById(
+    @Req() request: Request,
+    @Param("organizationId", IdParamPipe) organizationId: string,
+  ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     return this.organizations.getById(user.id, organizationId);
   }
@@ -61,7 +65,7 @@ export class OrganizationController {
   async addFavorite(
     @Req() request: Request,
     @Headers("x-csrf-token") csrf: string,
-    @Param("organizationId") organizationId: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     await this.sessions.validateCsrf(user.sessionId, csrf);
@@ -72,7 +76,7 @@ export class OrganizationController {
   async removeFavorite(
     @Req() request: Request,
     @Headers("x-csrf-token") csrf: string,
-    @Param("organizationId") organizationId: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     await this.sessions.validateCsrf(user.sessionId, csrf);
@@ -94,7 +98,7 @@ export class OrganizationController {
   async update(
     @Req() request: Request,
     @Headers("x-csrf-token") csrf: string,
-    @Param("organizationId") organizationId: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
     @Body() body: unknown,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
@@ -106,7 +110,7 @@ export class OrganizationController {
   async delete(
     @Req() request: Request,
     @Headers("x-csrf-token") csrf: string,
-    @Param("organizationId") organizationId: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
     @Body() body: unknown,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));

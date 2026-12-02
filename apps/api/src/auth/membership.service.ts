@@ -24,6 +24,7 @@ import type {
 import type { RemoveMembersResponse } from "./types/remove-members.js";
 import type { AddMemberInput } from "./types/request-payloads.js";
 import type { SessionUser } from "./types/session-user.js";
+import { membershipMissingError } from "./workspace-access.util.js";
 
 const setupTokenTtlMs = 1000 * 60 * 60 * 24;
 const memberPageSize = 50;
@@ -257,7 +258,7 @@ export class MembershipService {
     const membership = await this.prisma.membership.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
     });
-    if (!membership) throw new NotFoundException("Organization not found");
+    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
     return membership;
   }
 

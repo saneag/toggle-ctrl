@@ -22,6 +22,7 @@ import type {
   FeatureToggleView,
 } from "./types/feature-toggle.types.js";
 import type { SessionUser } from "./types/session-user.js";
+import { membershipMissingError } from "./workspace-access.util.js";
 
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const featureToggleRetentionMs = 7 * 24 * 60 * 60 * 1000;
@@ -294,7 +295,7 @@ export class FeatureToggleService {
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true },
     });
-    if (!membership) throw new NotFoundException("Workspace not found");
+    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
     return membership;
   }
 

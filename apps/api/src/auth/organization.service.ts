@@ -11,6 +11,7 @@ import type {
   DeleteOrganizationInput,
   UpdateOrganizationInput,
 } from "./types/request-payloads.js";
+import { membershipMissingError } from "./workspace-access.util.js";
 
 const organizationIcons = [
   "flag",
@@ -113,7 +114,7 @@ export class OrganizationService {
         organization: { select: { id: true, name: true, icon: true, color: true } },
       },
     });
-    if (!membership) throw new HttpException("Workspace not found", HttpStatus.NOT_FOUND);
+    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
     return { ...membership.organization, role: membership.role };
   }
 
@@ -123,7 +124,7 @@ export class OrganizationService {
         where: { organizationId_userId: { organizationId, userId } },
         select: { organizationId: true },
       });
-      if (!membership) throw new HttpException("Workspace not found", HttpStatus.NOT_FOUND);
+      if (!membership) throw await membershipMissingError(this.prisma, organizationId);
 
       await this.prisma.workspaceFavorite.upsert({
         where: { organizationId_userId: { organizationId, userId } },
@@ -256,7 +257,7 @@ export class OrganizationService {
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true },
     });
-    if (!membership) throw new HttpException("Workspace not found", HttpStatus.NOT_FOUND);
+    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
     if (membership.role !== "ADMIN")
       throw new HttpException("Admin access is required", HttpStatus.FORBIDDEN);
 
@@ -290,7 +291,7 @@ export class OrganizationService {
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true },
     });
-    if (!membership) throw new HttpException("Workspace not found", HttpStatus.NOT_FOUND);
+    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
     if (membership.role !== "ADMIN")
       throw new HttpException("Admin access is required", HttpStatus.FORBIDDEN);
 

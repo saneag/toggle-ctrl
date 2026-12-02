@@ -3,7 +3,6 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
-  NotFoundException,
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -11,6 +10,7 @@ import { EmailService } from "./email.service.js";
 import { createToken, hashToken, readEmail, readMemberRole } from "./security.util.js";
 import type { CreateInvitationInput } from "./types/request-payloads.js";
 import type { SessionUser } from "./types/session-user.js";
+import { membershipMissingError } from "./workspace-access.util.js";
 
 const invitationTtlMs = 1000 * 60 * 60 * 24 * 7;
 
@@ -107,7 +107,7 @@ export class InvitationService {
     const membership = await this.prisma.membership.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
     });
-    if (!membership) throw new NotFoundException("Organization not found");
+    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
     if (membership.role !== "ADMIN")
       throw new ForbiddenException("Only organization admins can invite members");
   }
