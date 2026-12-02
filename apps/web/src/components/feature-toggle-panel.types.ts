@@ -1,4 +1,14 @@
-import type { FeatureToggleInput } from "../types.js";
+import type { FormEvent } from "react";
+
+import type { UseQueryResult } from "@tanstack/react-query";
+
+import type {
+  DeletedFeatureToggle,
+  FeatureToggle,
+  FeatureToggleAuditEvent,
+  FeatureToggleInput,
+  FeatureToggleSdkKey,
+} from "../types.js";
 
 export type FeatureTogglePanelProps = {
   organizationId: string;
@@ -8,4 +18,62 @@ export type FeatureTogglePanelProps = {
 export type FeatureToggleMutationVariables = {
   toggleId?: string;
   input: FeatureToggleInput;
+};
+
+export type FeatureToggleListProps = {
+  toggles: FeatureToggle[];
+  canManage: boolean;
+  isStatePending: boolean;
+  isDeletePending: boolean;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  onFetchNextPage: () => void;
+  onToggleState: (toggle: FeatureToggle) => void;
+  onViewHistory: (toggle: FeatureToggle) => void;
+  onEdit: (toggle: FeatureToggle) => void;
+  onDelete: (toggleId: string) => void;
+};
+
+export type DeletedFeatureTogglesDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  deletedQuery: UseQueryResult<DeletedFeatureToggle[]>;
+  canManage: boolean;
+  isRestoring: boolean;
+  onRestore: (toggleId: string) => void;
+};
+
+export type FeatureToggleSdkKeyCardProps = {
+  organizationId: string;
+  sdkKeyQuery: UseQueryResult<FeatureToggleSdkKey>;
+  isRotating: boolean;
+  onRotate: () => void;
+};
+
+export type RotateSdkKeyDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isPending: boolean;
+  onConfirm: () => void;
+};
+
+export type FeatureToggleFormDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isEditing: boolean;
+  name: string;
+  onNameChange: (name: string) => void;
+  description: string;
+  onDescriptionChange: (description: string) => void;
+  enabled: boolean;
+  onEnabledChange: (enabled: boolean) => void;
+  formError: string;
+  isPending: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+};
+
+export type FeatureToggleHistoryDialogProps = {
+  toggle: FeatureToggle | null;
+  historyQuery: UseQueryResult<FeatureToggleAuditEvent[]>;
+  onClose: () => void;
 };

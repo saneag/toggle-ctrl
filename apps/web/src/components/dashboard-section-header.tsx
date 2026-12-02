@@ -1,0 +1,65 @@
+import { useRef } from "react";
+
+import { ArrowLeft, RefreshCw, UserPlus } from "lucide-react";
+
+import type { DashboardSectionHeaderProps } from "./dashboard.types.js";
+import { Button } from "./ui/button.js";
+
+export function DashboardSectionHeader({
+  section,
+  isAdmin,
+  onBack,
+  onRefresh,
+  onInvite,
+}: DashboardSectionHeaderProps) {
+  const refreshIconRef = useRef<SVGSVGElement>(null);
+
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <Button
+          aria-label="Back to workspace sections"
+          className="border-border bg-card text-foreground hover:bg-accent"
+          onClick={onBack}
+          size="icon-sm"
+          variant="outline"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+        </Button>
+        <div>
+          <h1 className="font-semibold">{section === "members" ? "Members" : "Feature toggles"}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            {section === "members"
+              ? "People who can access this workspace."
+              : "Feature toggles for this workspace."}
+          </p>
+        </div>
+      </div>
+      {section === "members" && (
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Button
+            className="border-border bg-card text-foreground hover:bg-accent"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              refreshIconRef.current?.animate(
+                [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+                { duration: 500, easing: "linear" },
+              );
+              onRefresh();
+            }}
+          >
+            <RefreshCw ref={refreshIconRef} aria-hidden="true" className="size-4" />
+            Refresh
+          </Button>
+          {isAdmin && (
+            <Button onClick={onInvite}>
+              <UserPlus aria-hidden="true" className="size-4" />
+              Invite member
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
