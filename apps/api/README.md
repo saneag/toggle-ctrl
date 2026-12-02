@@ -64,6 +64,7 @@ The session token is stored in the `toggle_ctrl_session` HttpOnly cookie. Signup
 | `POST`        | `/api/auth/login`                                | Create a session                                                                                     |
 | `POST`        | `/api/auth/logout`                               | Revoke the current session                                                                           |
 | `GET`         | `/api/auth/me`                                   | Return the current account and organizations                                                         |
+| `GET`         | `/api/auth/session`                              | Return `{ user }`, with `user: null` (200) when signed out                                           |
 | `POST`        | `/api/auth/set-password`                         | Set a password using a one-time setup token                                                          |
 | `POST`        | `/api/organizations`                             | Create another organization for the current user                                                     |
 | `GET`, `POST` | `/api/organizations/:organizationId/members`     | List or directly add a manager/viewer (admin only)                                                   |

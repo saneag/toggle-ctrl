@@ -8,6 +8,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from "@nestjs/common";
 
 import type { Request, Response } from "express";
@@ -136,6 +137,19 @@ export class AuthController {
   async me(@Req() request: Request) {
     const user = await this.current(request);
     return this.sessions.userView(user.id);
+  }
+
+  @Get("session")
+  async session(@Req() request: Request) {
+    const token = readSessionCookie(request);
+    if (!token) return { user: null };
+    try {
+      const user = await this.sessions.authenticate(token);
+      return { user: await this.sessions.userView(user.id) };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) return { user: null };
+      throw error;
+    }
   }
 
   @Get("csrf")
