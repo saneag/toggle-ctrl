@@ -17,7 +17,7 @@ export function readEmail(value: unknown): string {
   if (
     typeof value !== "string" ||
     value.trim().length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+    !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value.trim())
   ) {
     throw new BadRequestException("A valid email is required");
   }
