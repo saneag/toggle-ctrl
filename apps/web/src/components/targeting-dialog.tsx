@@ -31,16 +31,16 @@ function TargetingEditor({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Targeting</DialogTitle>
-        <DialogDescription>
+        <DialogTitle className="text-lg font-semibold">Targeting</DialogTitle>
+        <DialogDescription className="text-muted-foreground text-sm">
           {toggle.name} is {toggle.enabled ? "on" : "off"}. Turning the toggle off always overrides
           targeting. Rules are checked top to bottom.
         </DialogDescription>
       </DialogHeader>
 
-      <div className="space-y-5">
+      <div className="-mx-1 space-y-5 overflow-y-auto px-1 py-1">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-medium">
+          <label className="flex flex-col gap-2 text-sm font-medium">
             Always on for these user keys
             <Textarea
               className="min-h-20 font-mono text-xs"
@@ -49,7 +49,7 @@ function TargetingEditor({
               value={draft.allowKeys}
             />
           </label>
-          <label className="space-y-1 text-sm font-medium">
+          <label className="flex flex-col gap-2 text-sm font-medium">
             Always off for these user keys
             <Textarea
               className="min-h-20 font-mono text-xs"
@@ -98,7 +98,7 @@ function TargetingEditor({
           )}
         </section>
 
-        <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
+        <label className="flex flex-wrap items-center gap-4 text-sm font-medium">
           Default rollout for everyone else
           <span className="flex items-center gap-2">
             <Input
@@ -152,7 +152,7 @@ function TargetingEditor({
 export function TargetingDialog({ organizationId, toggle, onClose }: TargetingDialogProps) {
   return (
     <Dialog open={Boolean(toggle)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 sm:max-w-3xl">
+      <DialogContent className="max-h-[calc(100vh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-0 sm:max-w-3xl">
         {toggle && (
           <TargetingEditor
             key={toggle.id}

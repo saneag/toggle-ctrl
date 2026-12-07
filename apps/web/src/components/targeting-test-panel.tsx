@@ -29,7 +29,7 @@ export function TargetingTestPanel({
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           User key
           <Input
             onChange={(event) => onUserKeyChange(event.target.value)}
@@ -37,7 +37,7 @@ export function TargetingTestPanel({
             value={userKey}
           />
         </label>
-        <label className="space-y-1 text-sm font-medium">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           Attributes (one per line)
           <Textarea
             className="min-h-16 font-mono text-xs"
