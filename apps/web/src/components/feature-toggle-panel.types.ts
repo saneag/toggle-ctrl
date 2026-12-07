@@ -31,6 +31,7 @@ export type FeatureToggleListProps = {
   onToggleState: (toggle: FeatureToggle) => void;
   onViewHistory: (toggle: FeatureToggle) => void;
   onEdit: (toggle: FeatureToggle) => void;
+  onEditTargeting: (toggle: FeatureToggle) => void;
   onDelete: (toggleId: string) => void;
 };
 

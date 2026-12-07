@@ -4,6 +4,7 @@ model FeatureToggle {
   name           String
   description    String?
   enabled        Boolean                   @default(false)
+  targeting      Json?
   createdAt      DateTime                  @default(now())
   updatedAt      DateTime                  @default(now()) @updatedAt
   createdById    String

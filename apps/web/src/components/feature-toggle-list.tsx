@@ -1,4 +1,4 @@
-import { Clock3, Pencil, ToggleLeft, Trash2 } from "lucide-react";
+import { Clock3, Pencil, ToggleLeft, Trash2, Users } from "lucide-react";
 
 import { featureToggleDateFormatter as dateFormatter } from "./feature-toggle-format.js";
 import type { FeatureToggleListProps } from "./feature-toggle-panel.types.js";
@@ -17,6 +17,7 @@ export function FeatureToggleList({
   onToggleState,
   onViewHistory,
   onEdit,
+  onEditTargeting,
   onDelete,
 }: FeatureToggleListProps) {
   if (toggles.length === 0) {
@@ -57,6 +58,7 @@ export function FeatureToggleList({
                 <Badge variant={toggle.enabled ? "default" : "outline"}>
                   {toggle.enabled ? "On" : "Off"}
                 </Badge>
+                {toggle.targeting && <Badge variant="secondary">Targeted</Badge>}
               </div>
               <p className="text-muted-foreground mt-1 text-sm">
                 {toggle.description || "No description"}
@@ -86,6 +88,14 @@ export function FeatureToggleList({
               </Button>
               {canManage && (
                 <>
+                  <Button
+                    aria-label={`Edit targeting for ${toggle.name}`}
+                    onClick={() => onEditTargeting(toggle)}
+                    size="icon-sm"
+                    variant="ghost"
+                  >
+                    <Users aria-hidden="true" className="size-4" />
+                  </Button>
                   <Button
                     aria-label={`Edit ${toggle.name}`}
                     onClick={() => onEdit(toggle)}

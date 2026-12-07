@@ -1,8 +1,11 @@
+import type { Targeting } from "./targeting.js";
+
 export type FeatureToggle = {
   id: string;
   name: string;
   description: string | null;
   enabled: boolean;
+  targeting: Targeting | null;
   createdAt: string;
   updatedAt: string;
   createdBy: string;
@@ -21,7 +24,9 @@ export type DeletedFeatureToggle = FeatureToggle & {
   deletedBy: string;
 };
 
-export type FeatureToggleState = Pick<FeatureToggle, "name" | "description" | "enabled">;
+export type FeatureToggleState = Pick<FeatureToggle, "name" | "description" | "enabled"> & {
+  targeting?: Targeting | null;
+};
 
 export type FeatureToggleAuditEvent = {
   id: string;
@@ -36,6 +41,7 @@ export type FeatureToggleInput = {
   name?: string;
   description?: string | null;
   enabled?: boolean;
+  targeting?: Targeting | null;
 };
 
 export type FeatureToggleSdkKey = { key: string; rotatedAt: string };

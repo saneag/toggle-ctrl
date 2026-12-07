@@ -28,6 +28,7 @@ const toggle: FeatureToggle = {
   name: "checkout-flow",
   description: "Controls checkout",
   enabled: false,
+  targeting: null,
   createdAt: "2026-10-24T10:00:00.000Z",
   updatedAt: "2026-10-24T11:00:00.000Z",
   createdBy: "Taylor User",

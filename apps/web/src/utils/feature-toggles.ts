@@ -6,6 +6,7 @@ import type {
   FeatureTogglePage,
   FeatureToggleSdkKey,
 } from "../types.js";
+import type { EvaluationRequest, EvaluationResult } from "../types.js";
 import { apiRequest } from "./api-request.js";
 import { getCsrfToken } from "./get-csrf-token.js";
 
@@ -84,5 +85,18 @@ export async function rotateFeatureToggleSdkKey(
   return apiRequest(`/organizations/${organizationId}/feature-toggle-sdk-key/rotate`, {
     method: "POST",
     headers: { "X-CSRF-Token": csrfToken },
+  });
+}
+
+export async function evaluateFeatureToggleDraft(
+  organizationId: string,
+  toggleId: string,
+  request: EvaluationRequest,
+): Promise<EvaluationResult> {
+  const csrfToken = await getCsrfToken();
+  return apiRequest(`${togglePath(organizationId)}/${toggleId}/evaluate`, {
+    method: "POST",
+    headers: { "X-CSRF-Token": csrfToken },
+    body: JSON.stringify(request),
   });
 }

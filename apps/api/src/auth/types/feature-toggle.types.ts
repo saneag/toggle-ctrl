@@ -1,13 +1,17 @@
+import type { Targeting } from "./targeting.types.js";
+
 export type FeatureToggleInput = {
   name?: unknown;
   description?: unknown;
   enabled?: unknown;
+  targeting?: unknown;
 };
 
 export type FeatureToggleState = {
   name: string;
   description: string | null;
   enabled: boolean;
+  targeting: Targeting | null;
 };
 
 export type FeatureToggleView = FeatureToggleState & {
@@ -39,7 +43,8 @@ export type FeatureToggleAuditView = {
   createdAt: Date;
 };
 
-export type FeatureToggleRecord = FeatureToggleState & {
+export type FeatureToggleRecord = Omit<FeatureToggleState, "targeting"> & {
+  targeting: unknown;
   id: string;
   createdAt: Date;
   updatedAt: Date;

@@ -4,3 +4,4 @@ export type * from "./account-security.js";
 export type * from "./invitation.js";
 export type * from "./feature-toggle.js";
 export type * from "./workspace.js";
+export type * from "./targeting.js";

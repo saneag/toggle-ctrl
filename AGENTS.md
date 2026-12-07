@@ -7,11 +7,12 @@ software teams that need to manage feature flags, control who receives a change,
 run experiments. Keep product language and UI focused on feature flags, targeted rollouts, and
 experimentation. Do not describe the product as a generic project or productivity workspace.
 
-The current implementation is an early foundation: the API and web app support accounts, sessions,
-organizations, memberships, invitations, and password setup. Feature flag, rollout, targeting, and
-experiment models and workflows are not implemented yet. Treat those as product direction, not
-existing functionality, unless the code has since added them. Keep documentation clear about the
-difference between the product goal and shipped behavior.
+The current implementation supports accounts, sessions, organizations, memberships, invitations,
+password setup and reset, boolean feature toggles per workspace (with history, soft delete, and SDK
+keys), and user targeting with percentage rollouts evaluated on the server. Experiments, multiple
+environments, reusable segments, and scheduled releases are not implemented yet. Treat those as
+product direction, not existing functionality, unless the code has since added them. Keep
+documentation clear about the difference between the product goal and shipped behavior.
 
 ## Project Structure
 
