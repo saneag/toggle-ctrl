@@ -32,8 +32,11 @@ describe("AuthService.requestPasswordReset", () => {
     expect(create).toHaveBeenCalledOnce();
     expect(send).toHaveBeenCalledWith(
       "ada@example.com",
-      "Reset your Toggle Ctrl password",
-      expect.stringContaining("http://app.test/set-password?token="),
+      expect.objectContaining({
+        subject: "Reset your Toggle Ctrl password",
+        text: expect.stringContaining("http://app.test/set-password?token="),
+        html: expect.stringContaining("Reset password"),
+      }),
     );
   });
 

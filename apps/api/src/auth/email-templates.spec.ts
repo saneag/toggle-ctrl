@@ -1,0 +1,30 @@
+import { invitationEmail, passwordResetEmail } from "./email-templates.js";
+
+const webUrl = "https://app.test";
+
+describe("email templates", () => {
+  it("renders the reset email with a button, the link, and a text fallback", () => {
+    const email = passwordResetEmail({
+      name: "Ada",
+      url: "https://app.test/set-password?t=1",
+      webUrl,
+    });
+    expect(email.html).toContain('href="https://app.test/set-password?t=1"');
+    expect(email.html).toContain("Primary%20black%20logo%20(Horizontal).png");
+    expect(email.text).toContain("https://app.test/set-password?t=1");
+  });
+
+  it("escapes user-controlled values in the HTML but not in the plain text", () => {
+    const email = invitationEmail({
+      workspaceName: '<script>alert("x")</script>',
+      roleLabel: "Viewer",
+      inviterName: "A & B",
+      url: "https://app.test/signup?invite=1",
+      webUrl,
+    });
+    expect(email.html).not.toContain("<script>");
+    expect(email.html).toContain("&lt;script&gt;");
+    expect(email.html).toContain("A &amp; B");
+    expect(email.text).toContain("A & B invited you");
+  });
+});

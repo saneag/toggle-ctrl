@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { passwordResetEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
 import {
   checkPassword,
@@ -73,8 +74,7 @@ export class AuthService {
     try {
       await this.email.send(
         email,
-        "Reset your Toggle Ctrl password",
-        `Hello ${user.name},\n\nUse this link to choose a new password. It expires in 1 hour:\n${url}\n\nIf you did not ask for this, you can ignore this email.`,
+        passwordResetEmail({ name: user.name, url, webUrl: this.email.webUrl() }),
       );
     } catch (error) {
       this.logger.error(`Password reset email to ${email} failed`, error);

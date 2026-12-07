@@ -2,6 +2,8 @@ import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 
 import nodemailer from "nodemailer";
 
+import type { EmailContent } from "./types/email-message.js";
+
 @Injectable()
 export class EmailService {
   assertConfigured(): void {
@@ -23,7 +25,7 @@ export class EmailService {
     return { host, from };
   }
 
-  async send(to: string, subject: string, text: string): Promise<void> {
+  async send(to: string, { subject, text, html }: EmailContent): Promise<void> {
     const { host, from } = this.getConfiguration();
 
     const transporter = nodemailer.createTransport({
@@ -36,7 +38,7 @@ export class EmailService {
     });
 
     try {
-      await transporter.sendMail({ from, to, subject, text });
+      await transporter.sendMail({ from, to, subject, text, html });
     } catch {
       throw new ServiceUnavailableException("Email delivery failed. Check the SMTP settings.");
     }

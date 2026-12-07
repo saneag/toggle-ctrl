@@ -3,10 +3,12 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { accountSetupEmail, formatRole, memberAddedEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
 import { parseMemberFilters, sortDirectoryEntries } from "./member-directory.util.js";
 import {
@@ -32,6 +34,8 @@ const memberPageSize = 50;
 
 @Injectable()
 export class MembershipService {
+  private readonly logger = new Logger(MembershipService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
@@ -189,11 +193,20 @@ export class MembershipService {
       const membership = await this.prisma.membership.create({
         data: { organizationId, userId: existingUser.id, role },
       });
-      await this.email.send(
-        email,
-        `Added to ${organization.name}`,
-        `You were added to ${organization.name}.`,
-      );
+      try {
+        await this.email.send(
+          email,
+          memberAddedEmail({
+            name: existingUser.name,
+            workspaceName: organization.name,
+            roleLabel: formatRole(role),
+            url: `${this.email.webUrl()}/workspaces/${organizationId}`,
+            webUrl: this.email.webUrl(),
+          }),
+        );
+      } catch (error) {
+        this.logger.error(`Added-to-workspace email to ${email} failed`, error);
+      }
       return { membership, setupRequired: false };
     }
 
@@ -216,11 +229,21 @@ export class MembershipService {
     });
 
     const url = `${this.email.webUrl()}/set-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
-    await this.email.send(
-      email,
-      "Set up your Toggle Ctrl account",
-      `Hello ${name}, set your password here: ${url}`,
-    );
+    try {
+      await this.email.send(
+        email,
+        accountSetupEmail({
+          name,
+          workspaceName: organization.name,
+          roleLabel: formatRole(role),
+          url,
+          webUrl: this.email.webUrl(),
+        }),
+      );
+    } catch (error) {
+      await this.prisma.user.delete({ where: { id: membership.userId } });
+      throw error;
+    }
     return { membership, setupRequired: true };
   }
 

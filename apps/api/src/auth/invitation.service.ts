@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { formatRole, invitationEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
 import { createToken, hashToken, readEmail, readMemberRole } from "./security.util.js";
 import type { CreateInvitationInput } from "./types/request-payloads.js";
@@ -56,8 +57,13 @@ export class InvitationService {
     try {
       await this.email.send(
         email,
-        `Invitation to ${organization.name}`,
-        `You have been invited to ${organization.name}. Accept your invitation: ${url}`,
+        invitationEmail({
+          workspaceName: organization.name,
+          roleLabel: formatRole(role),
+          inviterName: actor.name,
+          url,
+          webUrl: this.email.webUrl(),
+        }),
       );
     } catch (error) {
       await this.prisma.invitation.delete({ where: { id: invitation.id } });
