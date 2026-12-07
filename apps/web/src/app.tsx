@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 
 import { AuthScreen } from "./components/auth-screen.js";
+import { ForgotPasswordForm } from "./components/forgot-password-form.js";
 import { SetPasswordForm } from "./components/set-password-form.js";
 import { Button } from "./components/ui/button.js";
 import type { WorkspaceRouteProps } from "./components/workspace.types.js";
@@ -113,6 +114,18 @@ export function App() {
         />
         <Route path="/help" element={user ? <HelpCenter user={user} /> : <AuthScreen />} />
         <Route path="/settings" element={user ? <AccountSettings user={user} /> : <AuthScreen />} />
+        <Route
+          path="/forgot-password"
+          element={
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <AuthScreen heading="Reset your password.">
+                <ForgotPasswordForm />
+              </AuthScreen>
+            )
+          }
+        />
         <Route
           path="/set-password"
           element={

@@ -8,8 +8,11 @@ export class EmailService {
     this.getConfiguration();
   }
 
+  isConfigured(): boolean {
+    return Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM);
+  }
+
   private getConfiguration() {
-    // TODO(email-delivery): Configure an SMTP provider and sender before enabling invitation emails.
     const host = process.env.SMTP_HOST;
     const from = process.env.SMTP_FROM;
     if (!host || !from) {

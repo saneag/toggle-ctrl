@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, LogIn } from "lucide-react";
@@ -85,7 +85,13 @@ export function SignInForm() {
           </p>
         )}
       </div>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+          to="/forgot-password"
+        >
+          Forgot password?
+        </Link>
         <Button className="h-11 min-w-32 gap-2 px-4 text-sm" disabled={mutation.isPending}>
           {mutation.isPending ? "Signing in…" : "Sign in"}
           {mutation.isPending ? (

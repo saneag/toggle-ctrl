@@ -11,6 +11,7 @@ export type LoginResponse = AuthenticatedUserResponse;
 export type CsrfTokenResponse = { csrfToken: string };
 export type SignInFormValues = { email: string; password: string };
 export type SignUpFormValues = { name: string; email: string; password: string };
+export type ForgotPasswordFormValues = { email: string };
 export type SetPasswordFormValues = { password: string };
 export type SignUpRequest = {
   name: string;

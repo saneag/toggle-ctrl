@@ -2,12 +2,15 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { EmailService } from "./email.service.js";
 import {
   checkPassword,
+  createToken,
   hashPassword,
   hashToken,
   readEmail,
@@ -18,12 +21,66 @@ import {
 import { SessionService } from "./session.service.js";
 import type { LoginInput, SignUpInput } from "./types/request-payloads.js";
 
+const passwordResetTtlMs = 1000 * 60 * 60;
+const passwordResetCooldownMs = 1000 * 60;
+
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly sessions: SessionService,
+    private readonly email: EmailService,
   ) {}
+
+  async requestPasswordReset(value: unknown): Promise<void> {
+    const email = readEmail(value);
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, deactivatedAt: true, deletedAt: true },
+    });
+    if (!user || user.deactivatedAt || user.deletedAt) return;
+
+    const recent = await this.prisma.accountToken.findFirst({
+      where: {
+        userId: user.id,
+        purpose: "SET_PASSWORD",
+        createdAt: { gt: new Date(Date.now() - passwordResetCooldownMs) },
+      },
+      select: { id: true },
+    });
+    if (recent) return;
+
+    const token = createToken();
+    await this.prisma.$transaction([
+      this.prisma.accountToken.deleteMany({ where: { userId: user.id } }),
+      this.prisma.accountToken.create({
+        data: {
+          userId: user.id,
+          purpose: "SET_PASSWORD",
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + passwordResetTtlMs),
+        },
+      }),
+    ]);
+
+    const url = `${this.email.webUrl()}/set-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+    if (!this.email.isConfigured()) {
+      this.logger.warn(`SMTP is not configured. Password reset link for ${email}: ${url}`);
+      return;
+    }
+    try {
+      await this.email.send(
+        email,
+        "Reset your Toggle Ctrl password",
+        `Hello ${user.name},\n\nUse this link to choose a new password. It expires in 1 hour:\n${url}\n\nIf you did not ask for this, you can ignore this email.`,
+      );
+    } catch (error) {
+      this.logger.error(`Password reset email to ${email} failed`, error);
+      if (process.env.NODE_ENV !== "production") this.logger.warn(`Password reset link: ${url}`);
+    }
+  }
 
   async signUp(input: SignUpInput, invitationToken?: string) {
     const email = readEmail(input.email);
@@ -131,6 +188,7 @@ export class AuthService {
         data: { passwordHash, emailVerifiedAt: new Date() },
       });
       await tx.accountToken.delete({ where: { id: setupToken.id } });
+      await tx.session.deleteMany({ where: { userId: setupToken.userId } });
       return setupToken.userId;
     });
 

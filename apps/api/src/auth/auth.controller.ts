@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Headers,
+  HttpCode,
   Patch,
   Post,
   Req,
@@ -157,6 +158,14 @@ export class AuthController {
     assertAllowedOrigin(request);
     const user = await this.current(request);
     return { csrfToken: await this.sessions.rotateCsrf(user.sessionId) };
+  }
+
+  @Post("forgot-password")
+  @HttpCode(202)
+  async forgotPassword(@Body() body: unknown, @Req() request: Request) {
+    assertAllowedOrigin(request);
+    await this.auth.requestPasswordReset(readBody(body).email);
+    return { success: true };
   }
 
   @Post("set-password")

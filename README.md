@@ -110,3 +110,7 @@ For API-specific commands, run them through the workspace filter, for example `p
 ## Environment files
 
 Local development uses `apps/api/.env.example`; copy it to `apps/api/.env` and set `DATABASE_URL` as described above. Docker deployment uses the root `.env.example` instead. Keep secrets in ignored `.env` files.
+
+### Email and password reset
+
+The sign-in page links to a password reset flow that emails a one-hour link. Invitations use the same SMTP settings. To send through Gmail, turn on 2-step verification, create an [App Password](https://myaccount.google.com/apppasswords), and set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER` and `SMTP_FROM` to your address, and `SMTP_PASSWORD` to the App Password. Outside production, if sending fails the API logs the reset link instead.

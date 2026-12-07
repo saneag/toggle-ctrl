@@ -2,10 +2,9 @@ import type { AuthScreenProps } from "./auth.types.js";
 import { BrandMark } from "./brand-mark.js";
 import { SignInForm } from "./sign-in-form.js";
 import { SignUpForm } from "./sign-up-form.js";
-import { Card } from "./ui/card.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.js";
 
-export function AuthScreen({ children }: AuthScreenProps) {
+export function AuthScreen({ children, heading = "Set up your account." }: AuthScreenProps) {
   const initialTab = new URLSearchParams(window.location.search).has("invite") ? "signup" : "login";
   return (
     <main className="grid min-h-svh md:grid-cols-2">
@@ -16,7 +15,7 @@ export function AuthScreen({ children }: AuthScreenProps) {
             FEATURE MANAGEMENT
           </p>
           <h1 className="text-foreground text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-            {children ? "Set up your account." : "Control every release."}
+            {children ? heading : "Control every release."}
           </h1>
           <p className="text-muted-foreground mt-5 max-w-md text-base leading-relaxed">
             Manage feature flags, stage rollouts, and test changes before they reach everyone.
@@ -25,7 +24,9 @@ export function AuthScreen({ children }: AuthScreenProps) {
       </section>
       <section className="bg-card flex min-h-[64svh] items-center justify-center px-4 py-10 sm:px-8 md:min-h-svh lg:px-16">
         {children ? (
-          <Card className="w-full max-w-md p-5 shadow-sm sm:p-8">{children}</Card>
+          <div className="border-border bg-card w-full max-w-md rounded-xl border p-5 shadow-sm sm:p-8">
+            {children}
+          </div>
         ) : (
           <Tabs
             className="border-border bg-card w-full max-w-md rounded-xl border p-5 shadow-sm sm:p-8"
