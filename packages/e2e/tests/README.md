@@ -6,16 +6,11 @@ This workspace package contains cross-application tests, currently testing the A
 
 - Node.js 24.20.0 or newer
 - pnpm 11.24.0
-- PostgreSQL, with the API environment configured
+- A running PostgreSQL server
 
-From the repository root, install dependencies and configure the API database using the steps in [the API README](../../../apps/api/README.md#configure-postgresql):
+The tests use their own database, `toggle-ctrl-test`, at `postgresql://postgres:postgres@localhost:5432/toggle-ctrl-test`. Set `E2E_DATABASE_URL` to use a different server or name. The database name must end in `-test` or `_test`; the suite refuses to run against anything else, so it cannot touch development or production data. Migrations are applied automatically before the tests start, and the database is created if it does not exist.
 
-```sh
-pnpm install
-cp apps/api/.env.example apps/api/.env
-```
-
-Update `DATABASE_URL` in `apps/api/.env` and make sure the database is running. The tests initialize the API's Nest module, which connects to PostgreSQL.
+The tests start the real Nest application through `supertest`. Only email delivery is replaced with an in-memory fake, so the tests can read reset and invitation links. Each test file uses unique email addresses, so reruns do not need a cleanup step.
 
 ## Run tests
 
@@ -37,4 +32,4 @@ Type-check the E2E package with:
 pnpm --filter @toggle-ctrl/e2e typecheck
 ```
 
-Add tests under `tests/` using the `*.e2e-spec.ts` suffix so Vitest includes them.
+Shared helpers live in `tests/support/`. Add tests under `tests/` using the `*.e2e-spec.ts` suffix so Vitest includes them. Current coverage: sign-up, login and password flows, workspaces, members and invitations, feature toggles and SDK keys, and super admin access.
