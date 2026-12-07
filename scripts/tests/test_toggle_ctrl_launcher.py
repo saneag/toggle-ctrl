@@ -49,7 +49,7 @@ class DeployTests(unittest.TestCase):
         patches = {
             'pull_sources': None, 'prepare_env': None, 'before_stop': None, 'after_up': None,
             'build_environment': {}, 'own_ports': set(), 'docker_reserved_ports': set(),
-            'wait_ports_released': None, 'restore_previous': None, 'compose': None,
+            'wait_ports_released': None, 'restore_previous': None, 'compose': None, 'edge_running': False,
         }
         patches.update(overrides)
         stack = [patch.object(launcher, name, **self.kwargs(value)) for name, value in patches.items()]

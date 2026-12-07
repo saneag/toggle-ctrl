@@ -39,8 +39,6 @@ services:
       - no-new-privileges:true
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    ports:
-      - "127.0.0.1:${API_PORT:-5003}:5000"
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
       WEB_ORIGINS: ${WEB_APP_URL:?Set WEB_APP_URL in .env}
@@ -91,8 +89,30 @@ services:
       - NET_BIND_SERVICE
     security_opt:
       - no-new-privileges:true
+    networks:
+      default:
+        aliases:
+          - toggle-ctrl-web
+
+  edge:
+    image: nginx:stable-alpine
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-5002}:80"
-    depends_on:
-      api:
-        condition: service_healthy
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-5002}:8080"
+      - "127.0.0.1:${API_PORT:-5003}:8081"
+    volumes:
+      - ./deploy/edge:/etc/nginx/conf.d:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 32m
+    restart: unless-stopped
