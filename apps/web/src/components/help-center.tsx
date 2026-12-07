@@ -67,7 +67,7 @@ export function HelpCenter({ user }: HelpCenterProps) {
     staleTime: 30_000,
   });
   const hasAdminWorkspace = (summaryQuery.data?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || !hasAdminWorkspace;
+  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
   const signOutMutation = useMutation({
     mutationFn: signOut,
     onSuccess: () => queryClient.setQueryData(["current-user"], null),

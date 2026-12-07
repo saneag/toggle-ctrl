@@ -3,6 +3,7 @@ export type SessionUser = {
   email: string;
   name: string;
   plan: "FREE" | "PRO";
+  isSuperAdmin: boolean;
   sessionId: string;
   csrfHash: string;
 };

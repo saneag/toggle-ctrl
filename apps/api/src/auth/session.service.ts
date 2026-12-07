@@ -44,6 +44,7 @@ export class SessionService {
             email: true,
             name: true,
             plan: true,
+            isSuperAdmin: true,
             deactivatedAt: true,
             deletedAt: true,
           },
@@ -66,6 +67,7 @@ export class SessionService {
       email: session.user.email,
       name: session.user.name,
       plan: session.user.plan,
+      isSuperAdmin: session.user.isSuperAdmin,
       sessionId: session.id,
       csrfHash: session.csrfHash,
     };
@@ -100,6 +102,7 @@ export class SessionService {
         email: true,
         name: true,
         plan: true,
+        isSuperAdmin: true,
       },
     });
 
@@ -108,6 +111,7 @@ export class SessionService {
       email: user.email,
       name: user.name,
       plan: user.plan,
+      isSuperAdmin: user.isSuperAdmin,
     };
   }
 }

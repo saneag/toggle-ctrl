@@ -3,6 +3,7 @@ export type CurrentUser = {
   name: string;
   email: string;
   plan: "FREE" | "PRO";
+  isSuperAdmin: boolean;
 };
 
 export type AuthenticatedUserResponse = { user: CurrentUser; csrfToken: string };

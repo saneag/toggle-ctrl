@@ -9,6 +9,7 @@ const user: SessionUser = {
   name: "Taylor User",
   email: "taylor@example.com",
   plan: "FREE",
+  isSuperAdmin: false,
   sessionId: "session-1",
   csrfHash: "hash",
 };
@@ -40,6 +41,7 @@ function makeService(role = "ADMIN") {
     featureToggleAuditEvent: { create: createEvent },
   };
   const prisma = {
+    user: { findUnique: vi.fn().mockResolvedValue({ isSuperAdmin: false }) },
     membership: {
       findUnique: vi.fn().mockResolvedValue({ role }),
     },

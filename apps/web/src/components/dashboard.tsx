@@ -59,7 +59,7 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
     staleTime: 30_000,
   });
   const hasAdminWorkspace = (organizationSummaryQuery.data?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || !hasAdminWorkspace;
+  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
 
   useWorkspaceTheme(activeId, organization, workspaceThemeColor);
   const memberDirectory = useWorkspaceMembers(activeId);

@@ -10,7 +10,7 @@ import { EmailService } from "./email.service.js";
 import { createToken, hashToken, readEmail, readMemberRole } from "./security.util.js";
 import type { CreateInvitationInput } from "./types/request-payloads.js";
 import type { SessionUser } from "./types/session-user.js";
-import { membershipMissingError } from "./workspace-access.util.js";
+import { requireWorkspaceRole } from "./workspace-access.util.js";
 
 const invitationTtlMs = 1000 * 60 * 60 * 24 * 7;
 
@@ -104,10 +104,7 @@ export class InvitationService {
   }
 
   private async requireAdmin(userId: string, organizationId: string): Promise<void> {
-    const membership = await this.prisma.membership.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-    });
-    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
+    const membership = await requireWorkspaceRole(this.prisma, userId, organizationId);
     if (membership.role !== "ADMIN")
       throw new ForbiddenException("Only organization admins can invite members");
   }

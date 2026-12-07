@@ -4,6 +4,7 @@ model User {
   name                     String
   passwordHash             String?
   plan                     Plan                      @default(FREE)
+  isSuperAdmin             Boolean                   @default(false)
   emailVerifiedAt          DateTime?
   deactivatedAt            DateTime?
   deletedAt                DateTime?

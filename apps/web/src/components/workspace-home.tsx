@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { useHomeWorkspaceSection, workspacePageSize } from "../hooks/use-home-workspace-section.js";
@@ -12,7 +13,8 @@ import { getOrganizationSummary } from "../utils/get-organization-summary.js";
 import { searchWorkspaces } from "../utils/search-workspaces.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
-import { Sidebar } from "./sidebar.js";
+import { Sidebar, workspaceLimitMessage } from "./sidebar.js";
+import { Button } from "./ui/button.js";
 import { WorkspaceGroup } from "./workspace-group.js";
 import { WorkspaceHomeCreateDialog } from "./workspace-home-create-dialog.js";
 import { WorkspaceSearchBar } from "./workspace-search-bar.js";
@@ -43,7 +45,7 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
   });
   const summary = summaryQuery.data;
   const hasAdminWorkspace = (summary?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || !hasAdminWorkspace;
+  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
 
   useEffect(() => {
     const debounceTimer = window.setTimeout(() => {
@@ -120,6 +122,11 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
     onError: (error) => toast.error(error.message),
   });
 
+  function openCreateDialog() {
+    setWorkspaceName("");
+    setIsCreateDialogOpen(true);
+  }
+
   function submitOrganization(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = workspaceName.trim();
@@ -132,16 +139,21 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
         user={user}
         activeId=""
         onSelect={(id) => navigate("/workspaces/" + id)}
-        onCreate={() => {
-          setWorkspaceName("");
-          setIsCreateDialogOpen(true);
-        }}
+        onCreate={openCreateDialog}
         canCreate={canCreateWorkspace}
         onLogout={() => signOutMutation.mutate()}
       />
       <main className="min-w-0 flex-1 px-5 py-10 sm:px-8 md:ml-[264px]">
         <section className="mx-auto w-full max-w-5xl">
-          <h1 className="mb-7 text-2xl font-bold tracking-tight">Your workspaces</h1>
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">Your workspaces</h1>
+            <span title={canCreateWorkspace ? undefined : workspaceLimitMessage}>
+              <Button disabled={!canCreateWorkspace} onClick={openCreateDialog} type="button">
+                <Plus aria-hidden="true" className="size-4" />
+                Create workspace
+              </Button>
+            </span>
+          </div>
           <WorkspaceSearchBar
             search={workspaceSearch}
             onSearchChange={setWorkspaceSearch}

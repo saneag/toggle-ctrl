@@ -2,19 +2,14 @@ import { ForbiddenException, NotFoundException } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { featureToggleUserInclude } from "./feature-toggle.util.js";
-import { membershipMissingError } from "./workspace-access.util.js";
+import { requireWorkspaceRole } from "./workspace-access.util.js";
 
 export async function requireFeatureToggleMembership(
   prisma: PrismaService,
   userId: string,
   organizationId: string,
 ) {
-  const membership = await prisma.membership.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-    select: { role: true },
-  });
-  if (!membership) throw await membershipMissingError(prisma, organizationId);
-  return membership;
+  return requireWorkspaceRole(prisma, userId, organizationId);
 }
 
 export async function requireFeatureToggleManager(

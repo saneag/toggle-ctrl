@@ -13,7 +13,7 @@ import type {
   DeleteOrganizationInput,
   UpdateOrganizationInput,
 } from "./types/request-payloads.js";
-import { membershipMissingError } from "./workspace-access.util.js";
+import { requireWorkspaceRole } from "./workspace-access.util.js";
 
 @Injectable()
 export class OrganizationService {
@@ -28,7 +28,45 @@ export class OrganizationService {
     return favorites.map(({ organizationId }) => organizationId);
   }
 
+  private async isSuperAdmin(userId: string): Promise<boolean> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { isSuperAdmin: true },
+    });
+    return user?.isSuperAdmin ?? false;
+  }
+
+  private async getSuperAdminSummary(userId: string): Promise<OrganizationSummary> {
+    const [total, favorites] = await Promise.all([
+      this.prisma.organization.count(),
+      this.prisma.workspaceFavorite.count({ where: { userId } }),
+    ]);
+    return {
+      total,
+      admin: total,
+      assigned: 0,
+      adminUnfavorited: total - favorites,
+      assignedUnfavorited: 0,
+      favorites,
+    };
+  }
+
+  private superAdminOrganizationFilter(
+    scopes: string[],
+    favoriteIds: string[],
+    excludeFavorites: boolean,
+  ) {
+    const includesAll = scopes.length === 0 || scopes.includes("admin");
+    const included = includesAll
+      ? []
+      : [{ id: { in: scopes.includes("favorites") ? favoriteIds : [] } }];
+    const excluded =
+      excludeFavorites && favoriteIds.length > 0 ? [{ id: { notIn: favoriteIds } }] : [];
+    return { AND: [...included, ...excluded] };
+  }
+
   async getSummary(userId: string): Promise<OrganizationSummary> {
+    if (await this.isSuperAdmin(userId)) return this.getSuperAdminSummary(userId);
     const [roleCounts, favoriteRecords] = await Promise.all([
       this.prisma.membership.groupBy({
         by: ["role"],
@@ -68,24 +106,17 @@ export class OrganizationService {
   }
 
   async getById(userId: string, organizationId: string) {
-    const membership = await this.prisma.membership.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: {
-        role: true,
-        organization: { select: { id: true, name: true, icon: true, color: true } },
-      },
+    const { role } = await requireWorkspaceRole(this.prisma, userId, organizationId);
+    const organization = await this.prisma.organization.findUniqueOrThrow({
+      where: { id: organizationId },
+      select: { id: true, name: true, icon: true, color: true },
     });
-    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
-    return { ...membership.organization, role: membership.role };
+    return { ...organization, role };
   }
 
   async setFavorite(userId: string, organizationId: string, isFavorite: boolean) {
     if (isFavorite) {
-      const membership = await this.prisma.membership.findUnique({
-        where: { organizationId_userId: { organizationId, userId } },
-        select: { organizationId: true },
-      });
-      if (!membership) throw await membershipMissingError(this.prisma, organizationId);
+      await requireWorkspaceRole(this.prisma, userId, organizationId);
 
       await this.prisma.workspaceFavorite.upsert({
         where: { organizationId_userId: { organizationId, userId } },
@@ -128,18 +159,23 @@ export class OrganizationService {
         ? [{ organizationId: { in: favoriteIds } }]
         : []),
     ];
-    const memberships = await this.prisma.membership.findMany({
-      where: {
-        userId,
-        ...(excludeFavorites && favoriteIds.length > 0
-          ? { organizationId: { notIn: favoriteIds } }
-          : {}),
-        ...(scopes.length > 0 ? { OR: membershipFilters } : {}),
-      },
-      select: { organizationId: true, role: true },
-    });
+    const superAdmin = await this.isSuperAdmin(userId);
+    const memberships = superAdmin
+      ? []
+      : await this.prisma.membership.findMany({
+          where: {
+            userId,
+            ...(excludeFavorites && favoriteIds.length > 0
+              ? { organizationId: { notIn: favoriteIds } }
+              : {}),
+            ...(scopes.length > 0 ? { OR: membershipFilters } : {}),
+          },
+          select: { organizationId: true, role: true },
+        });
     const organizationWhere = {
-      id: { in: memberships.map(({ organizationId }) => organizationId) },
+      ...(superAdmin
+        ? this.superAdminOrganizationFilter(scopes, favoriteIds, excludeFavorites)
+        : { id: { in: memberships.map(({ organizationId }) => organizationId) } }),
       name: { contains: search.trim(), mode: "insensitive" as const },
     };
     const [total, organizations] = await Promise.all([
@@ -158,7 +194,7 @@ export class OrganizationService {
     return {
       items: organizations.map((organization) => ({
         ...organization,
-        role: rolesByOrganizationId.get(organization.id)!,
+        role: superAdmin ? ("ADMIN" as const) : rolesByOrganizationId.get(organization.id)!,
       })),
       total,
       page,
@@ -173,9 +209,9 @@ export class OrganizationService {
 
       const user = await tx.user.findUniqueOrThrow({
         where: { id: userId },
-        select: { plan: true },
+        select: { plan: true, isSuperAdmin: true },
       });
-      if (user.plan === "FREE") {
+      if (user.plan === "FREE" && !user.isSuperAdmin) {
         const adminWorkspaceCount = await tx.membership.count({
           where: { userId, role: "ADMIN" },
         });
@@ -196,11 +232,7 @@ export class OrganizationService {
   }
 
   async update(userId: string, organizationId: string, input: UpdateOrganizationInput) {
-    const membership = await this.prisma.membership.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true },
-    });
-    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
+    const membership = await requireWorkspaceRole(this.prisma, userId, organizationId);
     if (membership.role !== "ADMIN")
       throw new HttpException("Admin access is required", HttpStatus.FORBIDDEN);
 
@@ -209,11 +241,7 @@ export class OrganizationService {
   }
 
   async delete(userId: string, organizationId: string, input: DeleteOrganizationInput) {
-    const membership = await this.prisma.membership.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true },
-    });
-    if (!membership) throw await membershipMissingError(this.prisma, organizationId);
+    const membership = await requireWorkspaceRole(this.prisma, userId, organizationId);
     if (membership.role !== "ADMIN")
       throw new HttpException("Admin access is required", HttpStatus.FORBIDDEN);
 
