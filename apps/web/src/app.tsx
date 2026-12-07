@@ -13,18 +13,27 @@ import type { WorkspaceRouteProps } from "./components/workspace.types.js";
 import { usePageTitle } from "./hooks/use-page-title.js";
 import { getCurrentUser } from "./utils/get-current-user.js";
 
+const loadAccountSettings = () => import("./components/account-settings.js");
+const loadDashboard = () => import("./components/dashboard.js");
+const loadHelpCenter = () => import("./components/help-center.js");
+const loadWorkspaceHome = () => import("./components/workspace-home.js");
+
 const AccountSettings = lazy(() =>
-  import("./components/account-settings.js").then((m) => ({ default: m.AccountSettings })),
+  loadAccountSettings().then((m) => ({ default: m.AccountSettings })),
 );
-const Dashboard = lazy(() =>
-  import("./components/dashboard.js").then((m) => ({ default: m.Dashboard })),
-);
-const HelpCenter = lazy(() =>
-  import("./components/help-center.js").then((m) => ({ default: m.HelpCenter })),
-);
-const WorkspaceHome = lazy(() =>
-  import("./components/workspace-home.js").then((m) => ({ default: m.WorkspaceHome })),
-);
+const Dashboard = lazy(() => loadDashboard().then((m) => ({ default: m.Dashboard })));
+const HelpCenter = lazy(() => loadHelpCenter().then((m) => ({ default: m.HelpCenter })));
+const WorkspaceHome = lazy(() => loadWorkspaceHome().then((m) => ({ default: m.WorkspaceHome })));
+
+// Start downloading the page code while the session request is still in flight.
+function preloadRoute(pathname: string) {
+  if (pathname === "/") void loadWorkspaceHome();
+  else if (pathname.startsWith("/workspaces/")) void loadDashboard();
+  else if (pathname === "/help") void loadHelpCenter();
+  else if (pathname === "/settings") void loadAccountSettings();
+}
+
+preloadRoute(window.location.pathname);
 
 function RouteFallback() {
   return (
@@ -77,7 +86,7 @@ export function App() {
         aria-live="polite"
       >
         <div className="flex max-w-md flex-col items-center gap-5 text-center">
-          <LoaderCircle aria-hidden="true" className="text-primary size-16 animate-spin" />
+          <LoaderCircle aria-hidden="true" className="text-primary size-10 animate-spin" />
           {loadingStage === 1 && (
             <p className="text-muted-foreground text-base font-medium">
               This is taking longer than expected. Please wait a little longer.
