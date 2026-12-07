@@ -121,6 +121,7 @@ export function App() {
           path="/workspaces/:organizationId/:section?"
           element={user ? <WorkspaceRoute user={user} /> : <AuthScreen />}
         />
+        <Route path="/signup" element={user ? <Navigate to="/" replace /> : <AuthScreen />} />
         <Route path="/help" element={user ? <HelpCenter user={user} /> : <AuthScreen />} />
         <Route path="/settings" element={user ? <AccountSettings user={user} /> : <AuthScreen />} />
         <Route

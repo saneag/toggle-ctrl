@@ -32,6 +32,7 @@ import { Sidebar, workspaceLimitMessage } from "./sidebar.js";
 import { Button } from "./ui/button.js";
 import { Dialog, DialogContent } from "./ui/dialog.js";
 import { WorkspaceSettingsDialog } from "./workspace-settings-dialog.js";
+import { WorkspaceUnavailable } from "./workspace-unavailable.js";
 import type { DashboardProps } from "./workspace.types.js";
 
 export function Dashboard({ user, organizationId = "", section }: DashboardProps) {
@@ -118,7 +119,7 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
           saveStatusColor={settings.saveStatusColor}
         />
         <section className="mx-auto w-full max-w-5xl p-5 sm:p-8">
-          {section === null && (
+          {section === null && !organizationQuery.isError && (
             <DashboardWelcome
               userName={user.name}
               organization={organization}
@@ -209,6 +210,8 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                 </div>
               )}
             </>
+          ) : organizationQuery.isError ? (
+            <WorkspaceUnavailable message={organizationQuery.error.message} />
           ) : (
             <div className="border-border bg-card mt-5 rounded-lg border p-6 sm:p-8">
               <h2 className="font-semibold">No workspace yet</h2>

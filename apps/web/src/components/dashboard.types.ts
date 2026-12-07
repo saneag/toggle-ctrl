@@ -90,3 +90,5 @@ export type WorkspaceMembersState = {
   selectedStatuses: MemberStatus[];
   setSelectedStatuses: (statuses: MemberStatus[]) => void;
 };
+
+export type WorkspaceUnavailableProps = { message: string };
