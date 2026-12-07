@@ -19,6 +19,7 @@ describe("email templates", () => {
       workspaceName: '<script>alert("x")</script>',
       roleLabel: "Viewer",
       inviterName: "A & B",
+      existingAccount: false,
       url: "https://app.test/signup?invite=1",
       webUrl,
     });
@@ -26,5 +27,18 @@ describe("email templates", () => {
     expect(email.html).toContain("&lt;script&gt;");
     expect(email.html).toContain("A &amp; B");
     expect(email.text).toContain("A & B invited you");
+  });
+
+  it("asks existing accounts to sign in instead of creating one", () => {
+    const email = invitationEmail({
+      workspaceName: "Acme",
+      roleLabel: "Viewer",
+      inviterName: "Ada",
+      existingAccount: true,
+      url: "https://app.test/",
+      webUrl,
+    });
+    expect(email.html).toContain("Sign in to accept");
+    expect(email.html).not.toContain("Accept invitation<");
   });
 });

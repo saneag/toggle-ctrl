@@ -53,7 +53,9 @@ export class InvitationService {
       },
     });
 
-    const url = `${this.email.webUrl()}/signup?invite=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+    const url = user
+      ? `${this.email.webUrl()}/`
+      : `${this.email.webUrl()}/signup?invite=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
     try {
       await this.email.send(
         email,
@@ -61,6 +63,7 @@ export class InvitationService {
           workspaceName: organization.name,
           roleLabel: formatRole(role),
           inviterName: actor.name,
+          existingAccount: Boolean(user),
           url,
           webUrl: this.email.webUrl(),
         }),

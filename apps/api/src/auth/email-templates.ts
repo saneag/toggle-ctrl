@@ -106,6 +106,7 @@ export function invitationEmail({
   workspaceName,
   roleLabel,
   inviterName,
+  existingAccount,
   url,
   webUrl,
 }: InvitationEmailInput): EmailContent {
@@ -116,7 +117,9 @@ export function invitationEmail({
     text: renderText(
       [
         `${inviterName} invited you to join ${workspaceName} on Toggle Ctrl as ${roleLabel}.`,
-        "Accept the invitation to start managing feature flags with your team:",
+        existingAccount
+          ? "Sign in to your account to accept the invitation:"
+          : "Accept the invitation to start managing feature flags with your team:",
       ],
       url,
       footnote,
@@ -126,9 +129,11 @@ export function invitationEmail({
       heading: `Join ${workspaceName}`,
       paragraphs: [
         `<strong>${escapeHtml(inviterName)}</strong> invited you to join <strong>${escapeHtml(workspaceName)}</strong> on Toggle Ctrl as ${escapeHtml(roleLabel)}.`,
-        "Accept the invitation to start managing feature flags with your team.",
+        existingAccount
+          ? "Sign in to your Toggle Ctrl account and accept the invitation from your workspaces page."
+          : "Accept the invitation to start managing feature flags with your team.",
       ],
-      buttonLabel: "Accept invitation",
+      buttonLabel: existingAccount ? "Sign in to accept" : "Accept invitation",
       url,
       footnote,
       webUrl,

@@ -19,6 +19,7 @@ export type InvitationEmailInput = {
   workspaceName: string;
   roleLabel: string;
   inviterName: string;
+  existingAccount: boolean;
   url: string;
   webUrl: string;
 };

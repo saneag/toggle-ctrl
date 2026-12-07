@@ -7,12 +7,14 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { useHomeWorkspaceSection, workspacePageSize } from "../hooks/use-home-workspace-section.js";
+import { usePendingInvitations } from "../hooks/use-pending-invitations.js";
 import { useWorkspaceFavorites } from "../hooks/use-workspace-favorites.js";
 import { createOrganization } from "../utils/create-organization.js";
 import { getOrganizationSummary } from "../utils/get-organization-summary.js";
 import { searchWorkspaces } from "../utils/search-workspaces.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
+import { PendingInvitations } from "./pending-invitations.js";
 import { Sidebar, workspaceLimitMessage } from "./sidebar.js";
 import { Button } from "./ui/button.js";
 import { WorkspaceGroup } from "./workspace-group.js";
@@ -36,6 +38,7 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
     useState<WorkspaceSectionCollapseState>({});
   const { favoriteIds, favoriteWorkspaces, hasLoadedFavorites, isFavoritePending, toggleFavorite } =
     useWorkspaceFavorites(user.id);
+  const pendingInvitations = usePendingInvitations();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const summaryQuery = useQuery({
@@ -154,6 +157,13 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
               </Button>
             </span>
           </div>
+          {pendingInvitations.invitations.length > 0 && (
+            <PendingInvitations
+              invitations={pendingInvitations.invitations}
+              isAccepting={pendingInvitations.isAccepting}
+              onAccept={pendingInvitations.accept}
+            />
+          )}
           <WorkspaceSearchBar
             search={workspaceSearch}
             onSearchChange={setWorkspaceSearch}
