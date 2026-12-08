@@ -191,6 +191,24 @@ describe("client mode", () => {
     expect(other.isEnabled("a")).toBe(true);
   });
 
+  it("keeps an override set before the first response across reloads", async () => {
+    const storage = memoryStorage();
+    const client = createClient({
+      key: clientKey,
+      fetch: vi.fn().mockResolvedValue(flagsResponse({ a: false })),
+      storage,
+    });
+    client.overrides.set("a", true);
+    await client.ready();
+    const reloaded = createClient({
+      key: clientKey,
+      fetch: vi.fn().mockResolvedValue(flagsResponse({ a: false })),
+      storage,
+    });
+    await reloaded.ready();
+    expect(reloaded.getDetails("a").source).toBe("override");
+  });
+
   it("still works when storage always fails", async () => {
     const broken = {
       getItem: () => Promise.reject(new Error("x")),

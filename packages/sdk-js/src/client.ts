@@ -117,6 +117,9 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
     await writeJson(storage, storageKeys.environment(keyId!), id);
     const stored = await readJson<FlagMap>(storage, storageKeys.overrides(id));
     overrides = { ...stored, ...overrides };
+    if (Object.keys(overrides).length > 0) {
+      await writeJson(storage, storageKeys.overrides(id), overrides);
+    }
   }
 
   function failed(result: HttpResult | undefined): void {
