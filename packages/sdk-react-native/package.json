@@ -1,0 +1,74 @@
+{
+  "name": "@toggle-ctrl/react-native",
+  "version": "0.0.0",
+  "description": "React Native and Expo bindings for the Toggle Ctrl JavaScript SDK.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saneag/toggle-ctrl.git",
+    "directory": "packages/sdk-react-native"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"test/**/*.{ts,tsx}\" tsup.config.ts",
+    "pretest": "pnpm --filter @toggle-ctrl/react... build",
+    "test": "jest --runInBand",
+    "pretypecheck": "pnpm --filter @toggle-ctrl/react... build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@toggle-ctrl/js": "workspace:*",
+    "@toggle-ctrl/react": "workspace:*"
+  },
+  "peerDependencies": {
+    "@react-native-async-storage/async-storage": ">=1.17.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-native": ">=0.72.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@react-native/babel-preset": "0.83.10",
+    "@size-limit/file": "^12.0.0",
+    "@testing-library/react-native": "^13.3.3",
+    "@toggle-ctrl/eslint-config": "workspace:*",
+    "@toggle-ctrl/typescript-config": "workspace:*",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.2.18",
+    "babel-jest": "^30.5.2",
+    "eslint": "10.9.1",
+    "jest": "^30.5.2",
+    "react": "19.2.8",
+    "react-native": "0.83.10",
+    "react-test-renderer": "19.2.8",
+    "size-limit": "^12.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "^6.0.2"
+  }
+}

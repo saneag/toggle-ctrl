@@ -24,11 +24,13 @@
 ### Task 1: Package scaffold and `asyncStorageAdapter`
 
 **Files:**
+
 - Create: `packages/sdk-react-native/{package.json,tsconfig.json,tsconfig.test.json,tsup.config.ts,eslint.config.js,jest.config.cjs,babel.config.cjs,.size-limit.json,README.md}`
 - Create: `packages/sdk-react-native/src/async-storage-adapter.ts`, `src/types.ts`, `src/index.ts`
 - Test: `packages/sdk-react-native/test/async-storage-adapter.spec.ts`
 
 **Interfaces:**
+
 - Produces: `asyncStorageAdapter(storage: AsyncStorageLike): StorageAdapter`; `AsyncStorageLike = { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<void>; removeItem(key: string): Promise<void> }`.
 
 - [ ] **Step 1:** Scaffold the package like `packages/sdk-react` and install dev dependencies.
@@ -40,11 +42,13 @@
 ### Task 2: `createNativeClient` and re-exports
 
 **Files:**
+
 - Create: `packages/sdk-react-native/src/create-native-client.ts`
 - Modify: `packages/sdk-react-native/src/index.ts`, `src/types.ts`
 - Test: `packages/sdk-react-native/test/native-client.spec.tsx`
 
 **Interfaces:**
+
 - Consumes: `asyncStorageAdapter` from Task 1.
 - Produces: `createNativeClient(options: NativeClientOptions): ToggleCtrlClient` where `NativeClientOptions = Omit<ClientOptions, "storage" | "devtools"> & { storage?: AsyncStorageLike }`. `index.ts` has `export * from "@toggle-ctrl/react"`.
 
@@ -56,6 +60,7 @@
 ### Task 3: Build, lint, typecheck, CI and size
 
 **Files:**
+
 - Modify: `.github/workflows/ci.yml`, `pnpm-workspace.yaml` (if the example is added), `.github/workflows/release.yml` (only if packages are listed there)
 
 - [ ] **Step 1:** Run `pnpm --filter @toggle-ctrl/react-native build`, `lint`, `typecheck`, `size`.
@@ -65,6 +70,7 @@
 ### Task 4: Expo example and docs
 
 **Files:**
+
 - Create: `examples/expo/{package.json,app.json,tsconfig.json,App.tsx,README.md}`
 - Modify: `packages/sdk-react-native/README.md`, root `README.md` (package list, if present)
 

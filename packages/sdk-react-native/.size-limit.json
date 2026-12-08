@@ -1,0 +1,8 @@
+[
+  {
+    "name": "react native bindings (ESM, gzip)",
+    "path": "dist/index.js",
+    "gzip": true,
+    "limit": "1 KB"
+  }
+]

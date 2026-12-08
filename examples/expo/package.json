@@ -1,0 +1,24 @@
+{
+  "name": "expo-example",
+  "private": true,
+  "version": "0.0.0",
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@toggle-ctrl/js": "file:../../packages/sdk-js",
+    "@toggle-ctrl/react": "file:../../packages/sdk-react",
+    "@toggle-ctrl/react-native": "file:../../packages/sdk-react-native",
+    "expo": "~54.0.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "typescript": "~5.9.0"
+  }
+}
