@@ -25,6 +25,12 @@ The web app keeps page components in `apps/web/src/components`, shadcn/ui compon
 Query for server state and mutations. App-specific public assets, including exported brand logos, live
 in `apps/web/public`.
 
+Public backend docs live at `/docs` in the web app (no login). Their code samples are the files in
+`examples/` (curl, C# .NET, Node.js, Python), imported with Vite `?raw`; the e2e test
+`packages/e2e/tests/backend-examples.e2e-spec.ts` runs them against a local API. The web build
+needs the `examples` folder (see `Dockerfile`). `apps/web/public/docs/golden.json` must equal
+`packages/evaluator/test/golden.json` (a web unit test checks it); copy it when the vectors change.
+
 ## Build, Test, and Development
 
 Run commands from the repository root unless noted:

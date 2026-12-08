@@ -57,6 +57,12 @@ jobs:
           node-version: 24.20.0
           cache: pnpm
 
+      - name: Set up .NET
+        if: matrix.command == 'test:e2e'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
