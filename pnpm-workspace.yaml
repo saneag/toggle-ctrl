@@ -4,6 +4,7 @@ packages:
   - "examples/react-vite"
   - "examples/vue-vite"
   - "examples/sveltekit"
+  - "examples/angular"
 overrides:
   "@hono/node-server": ">=2.1.6"
   "@vitest/mocker": ">=4.1.12"
@@ -27,4 +28,6 @@ allowBuilds:
   "@prisma/engines": true
   "@scarf/scarf": false
   esbuild: true
+  lmdb: false
+  msgpackr-extract: false
   prisma: true

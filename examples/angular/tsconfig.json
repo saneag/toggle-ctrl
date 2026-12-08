@@ -1,0 +1,15 @@
+{
+  "extends": "@toggle-ctrl/typescript-config/base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "noEmit": true,
+    "paths": {
+      "@toggle-ctrl/angular": ["../../packages/sdk-angular/dist"]
+    }
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "include": ["src"]
+}

@@ -106,9 +106,9 @@ export class ToggleCtrlService implements OnDestroy {
 
 **Files:** Create `examples/angular/{package.json,angular.json,tsconfig.json,tsconfig.app.json,eslint.config.js,src/index.html,src/main.ts,src/styles.css,src/app/app.component.ts,smoke/browser.mjs}`; modify `pnpm-workspace.yaml` (add `examples/angular`), `package.json` (workspaces unaffected).
 
-- [ ] App: standalone `AppComponent` shows status, `*tcFeature="'new-checkout'; else oldCheckout"` with "New checkout" / "Old checkout", and a button "Turn new-checkout on/off" calling `client.overrides.set`. `main.ts` uses `bootstrapApplication(AppComponent, { providers: [provideToggleCtrl(client)] })` with `createClient({ key: import.meta.env... , defaults })` (local mode without a key). `tsconfig.json` maps `@toggle-ctrl/angular` to `../../packages/sdk-angular/dist` via `paths`.
-- [ ] Scripts: `build` = `ng build`, `typecheck`, `lint`, `smoke` = `node smoke/browser.mjs` (build the library first via `pretypecheck`/`presmoke`, serve `dist/browser` with a tiny Node static server, drive with Playwright: "Old checkout" visible, click the button, "New checkout" visible, no console errors).
-- [ ] Run `pnpm --filter angular-example smoke`; commit and push.
+- [x] App: standalone `AppComponent` shows status, `*tcFeature="'new-checkout'; else oldCheckout"` with "New checkout" / "Old checkout", and a button "Turn new-checkout on/off" calling `client.overrides.set`. `main.ts` uses `bootstrapApplication(AppComponent, { providers: [provideToggleCtrl(client)] })` with `createClient({ key: import.meta.env... , defaults })` (local mode without a key). `tsconfig.json` maps `@toggle-ctrl/angular` to `../../packages/sdk-angular/dist` via `paths`.
+- [x] Scripts: `build` = `ng build`, `typecheck`, `lint`, `smoke` = `node smoke/browser.mjs` (build the library first via `pretypecheck`/`presmoke`, serve `dist/browser` with a tiny Node static server, drive with Playwright: "Old checkout" visible, click the button, "New checkout" visible, no console errors).
+- [x] Run `pnpm --filter angular-example smoke`; commit and push.
 
 ### Task 6: CI, docs, changeset
 
