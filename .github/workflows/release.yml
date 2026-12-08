@@ -1,9 +1,8 @@
 name: Release
 
+# Manual until npm publishing is set up; see .changeset/README.md to run it on every push to main.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 concurrency: release
 
@@ -16,6 +15,8 @@ jobs:
   release:
     name: Version PR or publish
     runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
