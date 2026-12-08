@@ -1,0 +1,65 @@
+{
+  "name": "@toggle-ctrl/react",
+  "version": "0.0.0",
+  "description": "React bindings for the Toggle Ctrl JavaScript SDK.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saneag/toggle-ctrl.git",
+    "directory": "packages/sdk-react"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"test/**/*.{ts,tsx}\" tsup.config.ts",
+    "test": "vitest run --maxWorkers=1",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@toggle-ctrl/js": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@size-limit/file": "^12.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@toggle-ctrl/eslint-config": "workspace:*",
+    "@toggle-ctrl/typescript-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "eslint": "10.9.1",
+    "jsdom": "^28.0.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "size-limit": "^12.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2"
+  }
+}
