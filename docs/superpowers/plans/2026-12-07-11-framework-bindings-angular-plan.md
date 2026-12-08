@@ -114,11 +114,11 @@ export class ToggleCtrlService implements OnDestroy {
 
 **Files:** Modify `.github/workflows/ci.yml`, `AGENTS.md`, `package.json` (release filter), `.prettierignore` if needed; create `.changeset/angular-bindings.md`, `packages/sdk-angular/README.md`, `packages/sdk-angular/.size-limit.json`, `packages/sdk-angular/eslint.config.js`.
 
-- [ ] README: install, 10-line quick start (provider, service, directive, RxJS), API table, zone/zoneless note, SSR note, link to the example.
-- [ ] CI: add an `sdk-angular` job (build `@toggle-ctrl/angular...`, size budget, Playwright smoke), modeled on `sdk-react`.
-- [ ] `AGENTS.md`: mention the package and example. Changeset: minor bump for `@toggle-ctrl/angular`. Release script builds the Angular package too.
-- [ ] Run for the touched packages only: lint, typecheck, test, build, size; `pnpm format:check`.
-- [ ] Commit and push.
+- [x] README: install, 10-line quick start (provider, service, directive, RxJS), API table, zone/zoneless note, SSR note, link to the example.
+- [x] CI: add an `sdk-angular` job (build `@toggle-ctrl/angular...`, size budget, Playwright smoke), modeled on `sdk-react`.
+- [x] `AGENTS.md`: mention the package and example. Changeset: minor bump for `@toggle-ctrl/angular`. Release script builds the Angular package too.
+- [x] Run for the touched packages only: lint, typecheck, test, build, size; `pnpm format:check`.
+- [x] Commit and push.
 
 ## Self-Review
 
