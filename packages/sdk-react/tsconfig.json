@@ -1,0 +1,12 @@
+{
+  "extends": "@toggle-ctrl/typescript-config/react-library.json",
+  "compilerOptions": {
+    "target": "ES2019",
+    "lib": ["ES2019", "DOM"],
+    "types": [],
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["src", "tsup.config.ts"]
+}

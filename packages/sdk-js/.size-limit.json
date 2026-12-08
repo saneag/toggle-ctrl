@@ -4,5 +4,11 @@
     "path": "dist/index.js",
     "gzip": true,
     "limit": "6 KB"
+  },
+  {
+    "name": "devtools (ESM, gzip)",
+    "path": ["dist/devtools/index.js", "dist/chunk-*.js"],
+    "gzip": true,
+    "limit": "15 KB"
   }
 ]
