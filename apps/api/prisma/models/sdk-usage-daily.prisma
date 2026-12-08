@@ -1,0 +1,16 @@
+// Keeps organizationId without a foreign key so billing history survives key and environment deletion.
+model SdkUsageDaily {
+  id             String       @id @default(uuid())
+  organizationId String
+  environmentId  String?
+  sdkKeyId       String?
+  date           DateTime     @db.Date
+  requests       Int          @default(0)
+  rateLimited    Int          @default(0)
+  rejected       Int          @default(0)
+  environment    Environment? @relation(fields: [environmentId], references: [id], onDelete: SetNull)
+  sdkKey         SdkKey?      @relation(fields: [sdkKeyId], references: [id], onDelete: SetNull)
+
+  @@unique([sdkKeyId, date])
+  @@index([organizationId, date])
+}

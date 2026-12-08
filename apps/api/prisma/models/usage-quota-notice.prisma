@@ -1,0 +1,9 @@
+// One row per organization, month (YYYY-MM), and threshold (80 or 100) so each email is sent once.
+model UsageQuotaNotice {
+  organizationId String
+  month          String
+  threshold      Int
+  sentAt         DateTime @default(now())
+
+  @@id([organizationId, month, threshold])
+}

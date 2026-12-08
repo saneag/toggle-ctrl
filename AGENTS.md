@@ -11,7 +11,8 @@ The current implementation supports accounts, sessions, organizations, membershi
 password setup and reset, boolean feature toggles per workspace (with history and soft delete),
 per-workspace environments (Development and Production by default, with protected environments),
 per-environment client and server SDK keys (managed in the dashboard; the public SDK API that
-accepts them is not built yet), and user targeting with percentage rollouts evaluated on the server. Experiments,
+accepts them is not built yet), per-key SDK rate limits with usage counting and a 50,000 requests
+per month quota for Free workspaces, and user targeting with percentage rollouts evaluated on the server. Experiments,
 reusable segments, and scheduled releases are not implemented yet. Treat those as
 product direction, not existing functionality, unless the code has since added them. Keep
 documentation clear about the difference between the product goal and shipped behavior.

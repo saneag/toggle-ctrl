@@ -5,6 +5,7 @@ import type {
   InvitationEmailInput,
   MemberAddedEmailInput,
   PasswordResetEmailInput,
+  QuotaEmailInput,
 } from "./types/email-message.js";
 
 const brandColor = "#1a7a6a";
@@ -200,6 +201,44 @@ export function accountSetupEmail({
         `You were added to <strong>${escapeHtml(workspaceName)}</strong> on Toggle Ctrl as ${escapeHtml(roleLabel)}. Set your password to finish creating your account.`,
       ],
       buttonLabel: "Set your password",
+      url,
+      footnote,
+      webUrl,
+    }),
+  };
+}
+
+export function quotaEmail({
+  name,
+  workspaceName,
+  threshold,
+  quota,
+  url,
+  webUrl,
+}: QuotaEmailInput): EmailContent {
+  const amount = quota.toLocaleString("en-US");
+  const reached = threshold === 100;
+  const footnote = "You are receiving this because you are an admin of this workspace.";
+  const summary = reached
+    ? `${workspaceName} used all ${amount} SDK requests included this month.`
+    : `${workspaceName} used 80% of the ${amount} SDK requests included this month.`;
+  const consequence = reached
+    ? "SDK requests now get a 429 answer until the quota resets on the 1st (UTC). Your apps keep working with cached values and defaults."
+    : "When the quota is used up, SDK requests get a 429 answer until it resets on the 1st (UTC).";
+  return {
+    subject: reached
+      ? `${workspaceName} reached its monthly SDK request quota`
+      : `${workspaceName} used 80% of its monthly SDK request quota`,
+    text: renderText([`Hi ${name},`, "", summary, consequence], url, footnote),
+    html: renderActionEmail({
+      preheader: summary,
+      heading: reached ? "Monthly quota reached" : "80% of your monthly quota used",
+      paragraphs: [
+        `Hi ${escapeHtml(name)},`,
+        `<strong>${escapeHtml(workspaceName)}</strong> ${reached ? `used all ${amount} SDK requests included this month` : `used 80% of the ${amount} SDK requests included this month`}.`,
+        escapeHtml(consequence),
+      ],
+      buttonLabel: "Open workspace",
       url,
       footnote,
       webUrl,

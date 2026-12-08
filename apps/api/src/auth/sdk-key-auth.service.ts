@@ -29,21 +29,22 @@ export class SdkKeyAuthService {
         : row.secretHash !== null && secretMatches(row.secretHash, hashSecret(parsed.secret));
     if (!matches) throw invalidKey();
 
-    if (
-      row.type === "CLIENT" &&
-      options.origin &&
-      !originAllowed(row.allowedOrigins, options.origin)
-    ) {
-      throw new ForbiddenException("This origin is not allowed for this key");
-    }
-    await this.recordUse(row.id, row.type === "SERVER" && Boolean(options.origin), now);
-    return {
+    const authenticated = {
       id: row.id,
       keyId: row.keyId,
       type: row.type,
       environmentId: row.environmentId,
       organizationId: row.environment.organizationId,
     };
+    if (
+      row.type === "CLIENT" &&
+      options.origin &&
+      !originAllowed(row.allowedOrigins, options.origin)
+    ) {
+      throw new OriginNotAllowedException(authenticated);
+    }
+    await this.recordUse(row.id, row.type === "SERVER" && Boolean(options.origin), now);
+    return authenticated;
   }
 
   private async recordUse(id: string, usedFromBrowser: boolean, now: Date): Promise<void> {
@@ -58,6 +59,12 @@ export class SdkKeyAuthService {
         data: { usedFromBrowserAt: now },
       });
     }
+  }
+}
+
+export class OriginNotAllowedException extends ForbiddenException {
+  constructor(readonly key: AuthenticatedSdkKey) {
+    super("This origin is not allowed for this key");
   }
 }
 

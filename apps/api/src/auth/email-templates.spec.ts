@@ -1,4 +1,4 @@
-import { invitationEmail, passwordResetEmail } from "./email-templates.js";
+import { invitationEmail, passwordResetEmail, quotaEmail } from "./email-templates.js";
 
 const webUrl = "https://app.test";
 
@@ -40,5 +40,21 @@ describe("email templates", () => {
     });
     expect(email.html).toContain("Sign in to accept");
     expect(email.html).not.toContain("Accept invitation<");
+  });
+
+  it("renders the quota emails for both thresholds", () => {
+    const input = {
+      name: "Ada",
+      workspaceName: "Acme",
+      quota: 50000,
+      url: "https://app.test/w",
+      webUrl,
+    };
+    const warning = quotaEmail({ ...input, threshold: 80 });
+    const reached = quotaEmail({ ...input, threshold: 100 });
+    expect(warning.subject).toContain("80%");
+    expect(warning.text).toContain("50,000");
+    expect(reached.subject).toContain("reached");
+    expect(reached.html).toContain('href="https://app.test/w"');
   });
 });

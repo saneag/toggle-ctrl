@@ -14,6 +14,11 @@ export default defineConfig({
       DATABASE_URL: databaseUrl,
       WEB_ORIGINS: "http://app.test",
       WEB_APP_URL: "http://app.test",
+      // Generous limits so unrelated specs never hit them; sdk-limits.e2e-spec.ts sets tiny ones.
+      SDK_RATE_LIMIT_KEY_BURST: "100000",
+      SDK_RATE_LIMIT_KEY_IP_BURST: "100000",
+      SDK_RATE_LIMIT_FAILED_AUTH_PER_MINUTE: "100000",
+      SDK_FREE_MONTHLY_QUOTA: "1000000",
     },
     fileParallelism: false,
     maxWorkers: 1,
