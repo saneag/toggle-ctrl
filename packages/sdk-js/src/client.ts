@@ -35,7 +35,8 @@ function userHash(key: string): string {
 export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
   const logger = options.logger ?? console;
   const defaults = options.defaults ?? {};
-  const baseUrl = (options.baseUrl ?? defaultBaseUrl).replace(/\/+$/, "");
+  const configuredUrl = options.baseUrl ?? defaultBaseUrl;
+  const baseUrl = configuredUrl.endsWith("/") ? configuredUrl.slice(0, -1) : configuredUrl;
   const timeoutMs = options.timeoutMs ?? 3000;
   const fetchFunction = options.fetch ?? globalThis.fetch?.bind(globalThis);
   const key = options.key;

@@ -116,6 +116,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 20
+          package-manager-cache: false
 
       - name: Smoke test in Node 20
         run: node packages/sdk-js/smoke/node.mjs
