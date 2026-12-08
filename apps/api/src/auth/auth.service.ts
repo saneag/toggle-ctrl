@@ -281,7 +281,7 @@ export class AuthService {
         data: { email, name, passwordHash, emailVerifiedAt: new Date() },
       });
       const organization = await tx.organization.create({
-        data: { name: organizationName, environments: { create: defaultEnvironmentData() } },
+        data: { name: organizationName, environments: { create: defaultEnvironmentData(user.id) } },
       });
       await tx.membership.create({
         data: { userId: user.id, organizationId: organization.id, role: "ADMIN" },

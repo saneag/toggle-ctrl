@@ -95,7 +95,17 @@ Each workspace has environments, for example Development and Production (every n
 
 Admins add, rename, reorder, protect, and delete environments in the workspace settings. In a protected environment (Production by default) only admins change toggle state and targeting. Managers can delete a toggle only if it is off in every protected environment. Each environment has a `rulesVersion` that increases on every state or targeting change.
 
-Until SDK keys become per environment, the existing public endpoints read the Production environment (the one named Production, otherwise the last one in order).
+The deprecated public endpoints below still read the Production environment (the one named Production, otherwise the last one in order).
+
+## SDK keys
+
+Every environment has its own keys, so a key alone identifies its environment. Open the Keys tab next to the toggle list to manage them.
+
+- **Client keys** (`tc_client_<keyId>_<secret>`) are public and safe in browser and mobile apps. Every environment starts with one. All workspace members can see the full key; admins can add more, set allowed origins, rotate, and revoke. Allowed origins stop other websites from using the key in a browser (an exact origin such as `https://app.example.com`, or one leading wildcard such as `https://*.example.com`, up to 20). They are checked only when a request has an `Origin` header and do not stop scripts or servers.
+- **Server keys** (`tc_server_<keyId>_<secret>`) are secret and meant for backends. Admins create them; the full key is shown once and only a SHA-256 hash is stored, like a GitHub token. A server key that arrives with an `Origin` header still works but is flagged in the dashboard so you can rotate it.
+- **Rotation** creates a replacement with the same settings. The old key keeps working for 24 hours, or stops immediately if you choose to revoke it. Revoking a key or deleting an environment takes effect right away. Create, rotate, and revoke are recorded with the actor and time (never the key).
+
+The new keys are not accepted by any public endpoint yet; the public SDK API that uses them is planned in roadmap spec 04. Workspaces that already had a legacy `tc_live_` key keep it for the deprecated endpoints below, but the dashboard no longer shows or rotates it.
 
 ## Feature toggles, targeting, and rollouts
 
@@ -108,7 +118,7 @@ Each workspace has boolean feature toggles. In each environment the on/off switc
 
 Percentages use a stable hash of the toggle and the user key, so a user always gets the same answer and raising a percentage only adds users. Targeting is edited from the people icon on a toggle (managers and admins), where you can also test a user before saving.
 
-Applications ask the API for a user's flags with the workspace SDK key (admins can copy it from the toggles page):
+Until the public SDK API ships, applications with a legacy workspace key ask the API for a user's flags like this:
 
 ```sh
 curl -X POST "$API_URL/api/public/workspaces/$WORKSPACE_ID/evaluate" \

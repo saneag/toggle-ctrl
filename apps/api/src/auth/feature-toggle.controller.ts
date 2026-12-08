@@ -149,31 +149,6 @@ export class FeatureToggleController {
   }
 }
 
-@Controller("organizations/:organizationId/feature-toggle-sdk-key")
-export class FeatureToggleSdkKeyController {
-  constructor(
-    private readonly toggles: FeatureToggleService,
-    private readonly sessions: SessionService,
-  ) {}
-
-  @Get()
-  async get(@Req() request: Request, @Param("organizationId", IdParamPipe) organizationId: string) {
-    const user = await this.sessions.authenticate(readSessionCookie(request));
-    return this.toggles.getSdkKey(user.id, organizationId);
-  }
-
-  @Post("rotate")
-  async rotate(
-    @Req() request: Request,
-    @Headers("x-csrf-token") csrf: string,
-    @Param("organizationId", IdParamPipe) organizationId: string,
-  ) {
-    const user = await this.sessions.authenticate(readSessionCookie(request));
-    await this.sessions.validateCsrf(user.sessionId, csrf);
-    return this.toggles.rotateSdkKey(user.id, organizationId);
-  }
-}
-
 @Controller("public/workspaces")
 export class PublicFeatureToggleController {
   constructor(private readonly toggles: FeatureToggleService) {}

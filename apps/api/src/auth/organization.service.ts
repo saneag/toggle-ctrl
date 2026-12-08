@@ -225,7 +225,7 @@ export class OrganizationService {
       }
 
       const organization = await tx.organization.create({
-        data: { name, environments: { create: defaultEnvironmentData() } },
+        data: { name, environments: { create: defaultEnvironmentData(userId) } },
       });
       await tx.membership.create({
         data: { userId, organizationId: organization.id, role: "ADMIN" },

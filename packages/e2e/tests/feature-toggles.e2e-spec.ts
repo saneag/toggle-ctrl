@@ -1,7 +1,7 @@
 import request from "supertest";
 
 import type { TestClient, TestContext } from "./support/e2e.types.js";
-import { api, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
+import { api, createLegacySdkKey, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
 
 describe("Feature toggles", () => {
   let context: TestContext;
@@ -72,21 +72,15 @@ describe("Feature toggles", () => {
     await api(owner, "post", `${base}/${id}/restore`).expect(201);
   });
 
-  it("serves active toggles to the public SDK endpoint with a valid key, and rotates keys", async () => {
-    const keyPath = `/organizations/${organizationId}/feature-toggle-sdk-key`;
-    const first = (await api(owner, "get", keyPath).expect(200)).body.key as string;
-    expect(first).toMatch(/^tc_/);
+  it("serves active toggles to the deprecated public endpoint with a valid legacy key", async () => {
+    const key = await createLegacySdkKey(context, organizationId);
     const publicPath = `/api/public/workspaces/${organizationId}/feature-toggles`;
     const http = request(context.app.getHttpServer());
-    await http.get(publicPath).set("x-workspace-sdk-key", first).expect(200);
+    await http.get(publicPath).set("x-workspace-sdk-key", key).expect(200);
     await http.get(publicPath).expect((response) => expect([401, 403]).toContain(response.status));
-    await api(manager, "post", `${keyPath}/rotate`).expect(403);
-    const second = (await api(owner, "post", `${keyPath}/rotate`).expect(201)).body.key as string;
-    expect(second).not.toBe(first);
     await http
       .get(publicPath)
-      .set("x-workspace-sdk-key", first)
+      .set("x-workspace-sdk-key", `${key}x`)
       .expect((response) => expect([401, 403]).toContain(response.status));
-    await http.get(publicPath).set("x-workspace-sdk-key", second).expect(200);
   });
 });

@@ -1,5 +1,8 @@
-import type { RotateSdkKeyDialogProps } from "./feature-toggle-panel.types.js";
+import { useState } from "react";
+
+import type { RotateSdkKeyDialogProps } from "./sdk-key.types.js";
 import { Button } from "./ui/button.js";
+import { Checkbox } from "./ui/checkbox.js";
 import {
   Dialog,
   DialogContent,
@@ -9,33 +12,42 @@ import {
   DialogTitle,
 } from "./ui/dialog.js";
 
-export function RotateSdkKeyDialog({
-  open,
-  onOpenChange,
-  isPending,
-  onConfirm,
-}: RotateSdkKeyDialogProps) {
+function RotateForm({ sdkKey, isPending, onConfirm, onClose }: RotateSdkKeyDialogProps) {
+  const [immediately, setImmediately] = useState(false);
+  if (!sdkKey) return null;
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <>
+      <DialogHeader>
+        <DialogTitle>Rotate this {sdkKey.type.toLowerCase()} key?</DialogTitle>
+        <DialogDescription>
+          A replacement key with the same settings is created. The current key keeps working for 24
+          hours so you can update your apps.
+        </DialogDescription>
+      </DialogHeader>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox
+          checked={immediately}
+          onCheckedChange={(checked) => setImmediately(checked === true)}
+        />
+        Revoke the old key immediately
+      </label>
+      <DialogFooter>
+        <Button onClick={onClose} type="button" variant="outline">
+          Cancel
+        </Button>
+        <Button disabled={isPending} onClick={() => onConfirm(immediately)}>
+          {isPending ? "Rotating…" : "Rotate key"}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+export function RotateSdkKeyDialog(props: RotateSdkKeyDialogProps) {
+  return (
+    <Dialog open={Boolean(props.sdkKey)} onOpenChange={(open) => !open && props.onClose()}>
       <DialogContent className="border-0">
-        <DialogHeader>
-          <DialogTitle>Rotate workspace SDK key?</DialogTitle>
-          <DialogDescription>
-            The current key will stop working immediately. Update any integrations using it.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            className="border-primary/30 text-primary bg-secondary hover:bg-accent"
-            onClick={() => onOpenChange(false)}
-            variant="outline"
-          >
-            Cancel
-          </Button>
-          <Button disabled={isPending} onClick={onConfirm}>
-            {isPending ? "Rotating…" : "Rotate key"}
-          </Button>
-        </DialogFooter>
+        <RotateForm key={props.sdkKey?.id} {...props} />
       </DialogContent>
     </Dialog>
   );

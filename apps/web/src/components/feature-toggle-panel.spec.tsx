@@ -4,15 +4,23 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Environment, FeatureToggle } from "../types.js";
+import type { Environment, FeatureToggle, SdkKey } from "../types.js";
 import { getEnvironments } from "../utils/environments.js";
 import {
   createFeatureToggle,
   getFeatureToggleHistory,
-  getFeatureToggleSdkKey,
   getFeatureToggles,
 } from "../utils/feature-toggles.js";
+import { getSdkKeys } from "../utils/sdk-keys.js";
 import { FeatureTogglePanel } from "./feature-toggle-panel.js";
+
+vi.mock("../utils/sdk-keys.js", () => ({
+  createSdkKey: vi.fn(),
+  getSdkKeys: vi.fn(),
+  revokeSdkKey: vi.fn(),
+  rotateSdkKey: vi.fn(),
+  updateSdkKey: vi.fn(),
+}));
 
 vi.mock("../utils/environments.js", () => ({ getEnvironments: vi.fn() }));
 
@@ -21,10 +29,8 @@ vi.mock("../utils/feature-toggles.js", () => ({
   deleteFeatureToggle: vi.fn(),
   getDeletedFeatureToggles: vi.fn(),
   getFeatureToggleHistory: vi.fn(),
-  getFeatureToggleSdkKey: vi.fn(),
   getFeatureToggles: vi.fn(),
   restoreFeatureToggle: vi.fn(),
-  rotateFeatureToggleSdkKey: vi.fn(),
   updateFeatureToggle: vi.fn(),
   updateFeatureToggleEnvironment: vi.fn(),
 }));
@@ -50,6 +56,21 @@ const production: Environment = {
   isProtected: true,
   rulesVersion: 1,
   ...environmentTimestamps,
+};
+
+const clientKey: SdkKey = {
+  id: "key-1",
+  keyId: "abcDEF123456",
+  type: "CLIENT",
+  label: null,
+  key: "tc_client_abcDEF123456_secret",
+  secretHint: "cret",
+  allowedOrigins: [],
+  expiresAt: null,
+  lastUsedAt: null,
+  usedFromBrowser: false,
+  createdBy: "Morgan Admin",
+  createdAt: "2026-10-24T10:00:00.000Z",
 };
 
 const toggle: FeatureToggle = {
@@ -110,10 +131,7 @@ describe("FeatureTogglePanel", () => {
       hasMore: false,
     });
     vi.mocked(getFeatureToggleHistory).mockResolvedValue([]);
-    vi.mocked(getFeatureToggleSdkKey).mockResolvedValue({
-      key: "tc_live_example",
-      rotatedAt: "2026-10-24T10:00:00.000Z",
-    });
+    vi.mocked(getSdkKeys).mockResolvedValue([clientKey]);
     vi.mocked(createFeatureToggle).mockResolvedValue(toggle);
   });
 
@@ -183,5 +201,17 @@ describe("FeatureTogglePanel", () => {
     await waitFor(() =>
       expect(screen.getByRole("switch", { name: /checkout-flow/ })).toBeEnabled(),
     );
+  });
+
+  it("shows the keys of the selected environment on the Keys tab", async () => {
+    renderPanel("VIEWER");
+    await screen.findByRole("heading", { name: "checkout-flow" });
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Keys" }), { button: 0 });
+
+    expect(await screen.findByDisplayValue(clientKey.key!)).toBeInTheDocument();
+    expect(getSdkKeys).toHaveBeenCalledWith("workspace-1", "env-prod");
+    expect(screen.queryByRole("button", { name: "Create key" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Rotate/ })).not.toBeInTheDocument();
   });
 });

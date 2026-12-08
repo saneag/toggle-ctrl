@@ -22,6 +22,12 @@ function makeService(role = "ADMIN", environmentCount = 2) {
     },
     featureToggle: { findMany: vi.fn().mockResolvedValue([{ id: "t1" }, { id: "t2" }]) },
     featureToggleEnvironmentState: { createMany },
+    sdkKey: {
+      create: vi.fn().mockResolvedValue({}),
+      findMany: vi.fn().mockResolvedValue([{ keyId: "abcDEF123456", type: "CLIENT" }]),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
+    sdkKeyAuditEvent: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
   };
   const prisma = {
     user: { findUnique: vi.fn().mockResolvedValue({ isSuperAdmin: false }) },
@@ -56,6 +62,36 @@ describe("EnvironmentService", () => {
           environmentId: "env-new",
           enabled: false,
         }),
+      ],
+    });
+  });
+
+  it("creates a client key for a new environment", async () => {
+    const { service, tx } = makeService();
+
+    await service.create("user-1", orgId, { name: "Staging" });
+
+    expect(tx.sdkKey.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        environmentId: "env-new",
+        type: "CLIENT",
+        createdById: "user-1",
+      }),
+    });
+  });
+
+  it("revokes the keys of a deleted environment and records it", async () => {
+    const { service, tx } = makeService();
+
+    await service.delete("user-1", orgId, envA, { name: "Development" });
+
+    expect(tx.sdkKey.updateMany).toHaveBeenCalledWith({
+      where: { environmentId: envA, revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(tx.sdkKeyAuditEvent.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({ keyId: "abcDEF123456", action: "REVOKE", actorId: "user-1" }),
       ],
     });
   });

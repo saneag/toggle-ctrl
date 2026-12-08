@@ -58,5 +58,3 @@ export type FeatureToggleEnvironmentInput = {
   enabled?: boolean;
   targeting?: Targeting | null;
 };
-
-export type FeatureToggleSdkKey = { key: string; rotatedAt: string };

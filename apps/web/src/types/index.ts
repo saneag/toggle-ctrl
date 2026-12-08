@@ -6,3 +6,4 @@ export type * from "./feature-toggle.js";
 export type * from "./workspace.js";
 export type * from "./targeting.js";
 export type * from "./environment.js";
+export type * from "./sdk-key.js";

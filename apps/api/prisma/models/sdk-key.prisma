@@ -1,0 +1,44 @@
+enum SdkKeyType {
+  CLIENT
+  SERVER
+}
+
+model SdkKey {
+  id                String      @id @default(uuid())
+  keyId             String      @unique
+  environmentId     String
+  type              SdkKeyType
+  label             String?
+  secret            String?
+  secretHash        String?
+  secretHint        String
+  allowedOrigins    String[]
+  expiresAt         DateTime?
+  revokedAt         DateTime?
+  lastUsedAt        DateTime?
+  usedFromBrowserAt DateTime?
+  createdById       String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @default(now()) @updatedAt
+  environment       Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  createdBy         User?       @relation("SdkKeyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([environmentId])
+}
+
+// Only the public keyId is stored, never a secret. No foreign keys to keys or environments so the
+// history survives environment deletion.
+model SdkKeyAuditEvent {
+  id             String       @id @default(uuid())
+  organizationId String
+  environmentId  String
+  keyId          String
+  type           SdkKeyType
+  action         String
+  actorId        String?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation("SdkKeyAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+}
