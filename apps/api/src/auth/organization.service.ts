@@ -279,6 +279,8 @@ export class OrganizationService {
       if (!target || target.user.deactivatedAt || target.user.deletedAt) {
         throw new BadRequestException("The new owner must be an active member of this workspace");
       }
+      // The same lock as workspace creation keeps a Free owner at one workspace.
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${newOwnerId} FOR UPDATE`;
       await this.planLimits.assertCanCreate("workspaces", { userId: newOwnerId }, tx);
 
       // Only one admin is allowed per workspace, so the previous owner steps down first.
