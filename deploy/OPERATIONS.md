@@ -59,29 +59,25 @@ docker compose logs --no-log-prefix api | grep '"requestId":"<id>"'
 
 ## Images and deploys
 
-The `Images` workflow (`.github/workflows/images.yml`) builds `toggle-ctrl-migrate`,
-`toggle-ctrl-api`, and `toggle-ctrl-web` on every push to `main` and pushes them to
-`ghcr.io/saneag/` with the full commit SHA as the tag, plus `latest`.
+Images are built on the server from the checked-out repository (`docker compose build`, Dockerfile
+targets `migration`, `api`, and `web`). Nothing is built in GitHub Actions or pulled from a registry,
+so no registry login or token is needed. Images are named `toggle-ctrl-<service>:<full-commit-sha>`.
 
-One-time server setup: the packages are private by default.
-
-1. Create a GitHub personal access token (classic) with only `read:packages`.
-2. On the server: `echo <token> | docker login ghcr.io -u saneag --password-stdin`.
-
-Deploy a commit (run in the checkout, as the normal user):
+Deploy a ref (run in the checkout, as the normal user; default `main`):
 
 ```bash
-git pull --ff-only
-deploy/scripts/deploy.sh <full-commit-sha>
+deploy/scripts/deploy.sh [<branch|tag|full-commit-sha>]
 ```
 
-The script runs: backup, pull, migrate, restart, health check. It saves the tag in
-`.deployed-tag`. If the health check fails it deploys the previous tag again. Migrations are not
-undone, so write migrations that the previous version can still run against.
+The script runs: checkout (fast-forward for branches, detached for tags and SHAs), build, backup,
+migrate, restart, health check. It refuses to run with uncommitted changes and saves the commit SHA
+in `.deployed-tag`. If the health check fails it checks out the previous commit and starts its
+images again (still local, no rebuild). Migrations are not undone, so write migrations that the
+previous version can still run against.
 
-Roll back by hand: `deploy/scripts/deploy.sh <previous-sha>`.
+Roll back by hand: `deploy/scripts/deploy.sh <previous-sha>` (rebuilds if the images were pruned).
 
-Preview without changing anything: `deploy/scripts/deploy.sh --dry-run <sha>`.
+Preview without changing anything: `deploy/scripts/deploy.sh --dry-run <ref>`.
 
 The script reads `.env`, so values with spaces or special characters must be quoted. It does not
 replace the existing `start-toggle-ctrl` helper, which still builds on the server and manages the
