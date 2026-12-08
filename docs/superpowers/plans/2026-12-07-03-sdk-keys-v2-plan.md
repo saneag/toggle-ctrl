@@ -23,59 +23,59 @@
 
 ### Task 1: Key utilities (test first)
 
-- [ ] Write `apps/api/src/auth/sdk-key.util.spec.ts`: generate then parse round trip for both types, parse rejects bad prefix, short or long keyId, secrets with `_` and `-`, hash/compare accepts the right secret and rejects wrong or different-length input, `isKeyActive` for null, future, past `expiresAt` and `revokedAt`.
-- [ ] Implement `apps/api/src/auth/sdk-key.util.ts` and `apps/api/src/auth/types/sdk-key.types.ts`.
-- [ ] Verify: `pnpm --filter api exec vitest run src/auth/sdk-key.util.spec.ts --maxWorkers=1`.
-- [ ] Commit.
+- [x] Write `apps/api/src/auth/sdk-key.util.spec.ts`: generate then parse round trip for both types, parse rejects bad prefix, short or long keyId, secrets with `_` and `-`, hash/compare accepts the right secret and rejects wrong or different-length input, `isKeyActive` for null, future, past `expiresAt` and `revokedAt`.
+- [x] Implement `apps/api/src/auth/sdk-key.util.ts` and `apps/api/src/auth/types/sdk-key.types.ts`.
+- [x] Verify: `pnpm --filter api exec vitest run src/auth/sdk-key.util.spec.ts --maxWorkers=1`.
+- [x] Commit.
 
 ### Task 2: Allowed origins (test first)
 
-- [ ] Write `apps/api/src/auth/sdk-key-origin.util.spec.ts`: validation (trim, lowercase, dedupe, max 20, rejects paths, trailing slash, non-http schemes, wildcard not at the start, two wildcards), matching (exact, port mismatch, wildcard subdomain, wildcard does not match the bare domain or a lookalike suffix, malformed or `null` origin with a non-empty list, empty list allows anything).
-- [ ] Implement `apps/api/src/auth/sdk-key-origin.util.ts`.
-- [ ] Verify with vitest for that file. Commit.
+- [x] Write `apps/api/src/auth/sdk-key-origin.util.spec.ts`: validation (trim, lowercase, dedupe, max 20, rejects paths, trailing slash, non-http schemes, wildcard not at the start, two wildcards), matching (exact, port mismatch, wildcard subdomain, wildcard does not match the bare domain or a lookalike suffix, malformed or `null` origin with a non-empty list, empty list allows anything).
+- [x] Implement `apps/api/src/auth/sdk-key-origin.util.ts`.
+- [x] Verify with vitest for that file. Commit.
 
 ### Task 3: Schema and migration
 
-- [ ] Add `apps/api/prisma/models/sdk-key.prisma` (`SdkKey`, `SdkKeyType`, `SdkKeyAuditEvent`), relations on `Environment` and `Organization`. Keep `feature-toggle-sdk-key.prisma`.
-- [ ] Add migration `apps/api/prisma/migrations/20261220030100_add_sdk_keys/migration.sql`: create tables, indexes, foreign keys, and one client key for every existing environment (random `keyId` and secret built in SQL).
-- [ ] Write `packages/e2e/tests/sdk-keys-migration.e2e-spec.ts` modeled on `environments-migration.e2e-spec.ts`: one client key per environment, key matches the format, unique keyIds, legacy table untouched.
-- [ ] Verify: `pnpm --filter api run prisma:generate`, then the migration e2e file. Commit.
+- [x] Add `apps/api/prisma/models/sdk-key.prisma` (`SdkKey`, `SdkKeyType`, `SdkKeyAuditEvent`), relations on `Environment` and `Organization`. Keep `feature-toggle-sdk-key.prisma`.
+- [x] Add migration `apps/api/prisma/migrations/20261220030100_add_sdk_keys/migration.sql`: create tables, indexes, foreign keys, and one client key for every existing environment (random `keyId` and secret built in SQL).
+- [x] Write `packages/e2e/tests/sdk-keys-migration.e2e-spec.ts` modeled on `environments-migration.e2e-spec.ts`: one client key per environment, key matches the format, unique keyIds, legacy table untouched.
+- [x] Verify: `pnpm --filter api run prisma:generate`, then the migration e2e file. Commit.
 
 ### Task 4: Key creation for new environments and workspaces
 
-- [ ] `environment.util.ts`: `defaultEnvironmentData(createdById)` nests a client key; `EnvironmentService.create` creates a client key in the same transaction; `EnvironmentService.delete` revokes the environment's keys and writes audit events in the same transaction before deleting it. Update `organization.service.ts` and `auth.service.ts` callers and unit specs.
-- [ ] Verify: affected unit specs (`environment.util.spec.ts`, `environment.service.spec.ts`, `auth.service.spec.ts`). Commit.
+- [x] `environment.util.ts`: `defaultEnvironmentData(createdById)` nests a client key; `EnvironmentService.create` creates a client key in the same transaction; `EnvironmentService.delete` revokes the environment's keys and writes audit events in the same transaction before deleting it. Update `organization.service.ts` and `auth.service.ts` callers and unit specs.
+- [x] Verify: affected unit specs (`environment.util.spec.ts`, `environment.service.spec.ts`, `auth.service.spec.ts`). Commit.
 
 ### Task 5: Dashboard service and controller (test first)
 
-- [ ] Write `packages/e2e/tests/sdk-keys.e2e-spec.ts`: list (client key full, server key never), create server key (returned once, hint only afterwards), viewer can list but cannot create, patch label and origins (validation errors), rotate with grace, immediate rotate and revoke, rotating an inactive key conflicts, audit events written, keys of another workspace or environment return 404, environment delete revokes keys.
-- [ ] Implement `sdk-key.service.ts`, `sdk-key.controller.ts` (`organizations/:organizationId/environments/:environmentId/keys`), register in `auth.module.ts`.
-- [ ] Remove the legacy dashboard endpoints (`FeatureToggleSdkKeyController`, `getSdkKey`, `rotateSdkKey`, `ensureSdkKey`, `generateSdkKey`); keep `assertSdkKey` for the legacy public routes.
-- [ ] Verify: the new e2e file. Commit.
+- [x] Write `packages/e2e/tests/sdk-keys.e2e-spec.ts`: list (client key full, server key never), create server key (returned once, hint only afterwards), viewer can list but cannot create, patch label and origins (validation errors), rotate with grace, immediate rotate and revoke, rotating an inactive key conflicts, audit events written, keys of another workspace or environment return 404, environment delete revokes keys.
+- [x] Implement `sdk-key.service.ts`, `sdk-key.controller.ts` (`organizations/:organizationId/environments/:environmentId/keys`), register in `auth.module.ts`.
+- [x] Remove the legacy dashboard endpoints (`FeatureToggleSdkKeyController`, `getSdkKey`, `rotateSdkKey`, `ensureSdkKey`, `generateSdkKey`); keep `assertSdkKey` for the legacy public routes.
+- [x] Verify: the new e2e file. Commit.
 
 ### Task 6: Key authentication service (test first)
 
-- [ ] Write `apps/api/src/auth/sdk-key-auth.service.spec.ts` and extend the e2e file: valid client and server keys, wrong secret, unknown keyId, wrong type for the endpoint, revoked key, expired key (old key works during grace, fails after `expiresAt` passes), origin enforced for client keys only when an `Origin` header exists, server key used with an `Origin` header sets `usedFromBrowserAt` but still succeeds, `lastUsedAt` updated at most once per minute.
-- [ ] Implement `sdk-key-auth.service.ts`, register as provider.
-- [ ] Verify the new unit and e2e files. Commit.
+- [x] Write `apps/api/src/auth/sdk-key-auth.service.spec.ts` and extend the e2e file: valid client and server keys, wrong secret, unknown keyId, wrong type for the endpoint, revoked key, expired key (old key works during grace, fails after `expiresAt` passes), origin enforced for client keys only when an `Origin` header exists, server key used with an `Origin` header sets `usedFromBrowserAt` but still succeeds, `lastUsedAt` updated at most once per minute.
+- [x] Implement `sdk-key-auth.service.ts`, register as provider.
+- [x] Verify the new unit and e2e files. Commit.
 
 ### Task 7: Update legacy e2e tests
 
-- [ ] The deprecated public routes still use `FeatureToggleSdkKey`. Add a test helper that inserts a legacy key with Prisma, and update `feature-toggles`, `targeting`, and `environments` e2e tests to use it (rotation test is replaced by the new key tests).
-- [ ] Update the legacy unit test in `feature-toggle.service.spec.ts` if needed.
-- [ ] Verify: each of the three e2e files, one at a time. Commit.
+- [x] The deprecated public routes still use `FeatureToggleSdkKey`. Add a test helper that inserts a legacy key with Prisma, and update `feature-toggles`, `targeting`, and `environments` e2e tests to use it (rotation test is replaced by the new key tests).
+- [x] Update the legacy unit test in `feature-toggle.service.spec.ts` if needed.
+- [x] Verify: each of the three e2e files, one at a time. Commit.
 
 ### Task 8: Web API client and types
 
-- [ ] `apps/web/src/types/sdk-key.ts` (export from `types/index.ts`), `apps/web/src/utils/sdk-keys.ts` (list, create, update, rotate, revoke), remove the legacy `FeatureToggleSdkKey` type and request functions.
-- [ ] Verify: `pnpm --filter web typecheck`. Commit.
+- [x] `apps/web/src/types/sdk-key.ts` (export from `types/index.ts`), `apps/web/src/utils/sdk-keys.ts` (list, create, update, rotate, revoke), remove the legacy `FeatureToggleSdkKey` type and request functions.
+- [x] Verify: `pnpm --filter web typecheck`. Commit.
 
 ### Task 9: Keys tab UI (test first for the reveal)
 
-- [ ] Write `apps/web/src/components/sdk-key-reveal-dialog.spec.tsx`: the dialog cannot be closed by clicking outside or pressing Escape, the Done button stays disabled until "I copied this key" is checked, then closes.
-- [ ] Add `sdk-keys-section.tsx` (client key card with copy, allowed origins editor with the explanation text, last used; server key list with hint, creator, last used, grace expiry, browser-use warning, rotate and revoke), `create-sdk-key-dialog.tsx`, `sdk-key-reveal-dialog.tsx`, `rotate-sdk-key-dialog.tsx` (checkbox "Revoke the old key immediately", unchecked), `sdk-key.types.ts`, `use-sdk-keys.ts` hook.
-- [ ] Wire a Toggles / Keys tab switch into `feature-toggle-panel.tsx`; delete `feature-toggle-sdk-key-card.tsx`; update `feature-toggle-panel.spec.tsx`.
-- [ ] Verify: web unit tests for the changed files, `pnpm --filter web typecheck`, `pnpm --filter web lint`. Commit.
+- [x] Write `apps/web/src/components/sdk-key-reveal-dialog.spec.tsx`: the dialog cannot be closed by clicking outside or pressing Escape, the Done button stays disabled until "I copied this key" is checked, then closes.
+- [x] Add `sdk-keys-section.tsx` (client key card with copy, allowed origins editor with the explanation text, last used; server key list with hint, creator, last used, grace expiry, browser-use warning, rotate and revoke), `create-sdk-key-dialog.tsx`, `sdk-key-reveal-dialog.tsx`, `rotate-sdk-key-dialog.tsx` (checkbox "Revoke the old key immediately", unchecked), `sdk-key.types.ts`, `use-sdk-keys.ts` hook.
+- [x] Wire a Toggles / Keys tab switch into `feature-toggle-panel.tsx`; delete `feature-toggle-sdk-key-card.tsx`; update `feature-toggle-panel.spec.tsx`.
+- [x] Verify: web unit tests for the changed files, `pnpm --filter web typecheck`, `pnpm --filter web lint`. Commit.
 
 ### Task 10: Docs, checks, review
 
