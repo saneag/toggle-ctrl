@@ -10,7 +10,9 @@ describe("Targeting and rollouts", () => {
   let organizationId: string;
   let base: string;
   let sdkKey: string;
+  let productionId: string;
   let toggleId: string;
+  let stateBase: string;
 
   const evaluate = (user: object, key = sdkKey) =>
     request(context.app.getHttpServer())
@@ -31,19 +33,25 @@ describe("Targeting and rollouts", () => {
     sdkKey = (
       await api(owner, "get", `/organizations/${organizationId}/feature-toggle-sdk-key`).expect(200)
     ).body.key;
+    const environments = (await api(owner, "get", `/organizations/${organizationId}/environments`))
+      .body as { id: string; name: string }[];
+    productionId = environments.find((item) => item.name === "Production")!.id;
     toggleId = (
-      await api(owner, "post", base).send({ name: "new-checkout", enabled: true }).expect(201)
+      await api(owner, "post", base)
+        .send({ name: "new-checkout", enabledIn: [productionId] })
+        .expect(201)
     ).body.id;
+    stateBase = `${base}/${toggleId}/environments/${productionId}`;
   });
   afterAll(() => context.app.close());
 
   it("treats toggles without targeting as on for everyone, and the master switch as a kill switch", async () => {
     const on = await evaluate({ key: "anyone" }).expect(200);
     expect(on.body.flags["new-checkout"]).toMatchObject({ value: true });
-    await api(owner, "patch", `${base}/${toggleId}`).send({ enabled: false }).expect(200);
+    await api(owner, "patch", stateBase).send({ enabled: false }).expect(200);
     const off = await evaluate({ key: "anyone" }).expect(200);
     expect(off.body.flags["new-checkout"]).toEqual({ value: false, reason: { kind: "DISABLED" } });
-    await api(owner, "patch", `${base}/${toggleId}`).send({ enabled: true }).expect(200);
+    await api(owner, "patch", stateBase).send({ enabled: true }).expect(200);
   });
 
   it("saves targeting, records it in history, and applies lists, rules and rollouts", async () => {
@@ -58,7 +66,7 @@ describe("Targeting and rollouts", () => {
       ],
       defaultRollout: 0,
     };
-    const saved = await api(owner, "patch", `${base}/${toggleId}`).send({ targeting }).expect(200);
+    const saved = await api(owner, "patch", stateBase).send({ targeting }).expect(200);
     expect(saved.body.targeting).toEqual(targeting);
 
     const result = async (user: object) =>
@@ -85,7 +93,7 @@ describe("Targeting and rollouts", () => {
   it("rolls out to a stable percentage and only adds users as it grows", async () => {
     const users = Array.from({ length: 60 }, (_, index) => `rollout-${index}`);
     const enabledAt = async (percentage: number) => {
-      await api(owner, "patch", `${base}/${toggleId}`)
+      await api(owner, "patch", stateBase)
         .send({ targeting: { defaultRollout: percentage } })
         .expect(200);
       const on = new Set<string>();
@@ -106,15 +114,13 @@ describe("Targeting and rollouts", () => {
   });
 
   it("validates targeting and clears it with null", async () => {
-    await api(owner, "patch", `${base}/${toggleId}`)
+    await api(owner, "patch", stateBase)
       .send({ targeting: { defaultRollout: 150 } })
       .expect(400);
-    await api(owner, "patch", `${base}/${toggleId}`)
+    await api(owner, "patch", stateBase)
       .send({ targeting: { rules: [{ conditions: [], outcome: { type: "on" } }] } })
       .expect(400);
-    const cleared = await api(owner, "patch", `${base}/${toggleId}`)
-      .send({ targeting: null })
-      .expect(200);
+    const cleared = await api(owner, "patch", stateBase).send({ targeting: null }).expect(200);
     expect(cleared.body.targeting).toBeNull();
   });
 
@@ -134,9 +140,9 @@ describe("Targeting and rollouts", () => {
   it("lets viewers test a draft but not change targeting", async () => {
     const draft = { allowKeys: ["tester"], defaultRollout: 0 };
     const tested = await api(viewer, "post", `${base}/${toggleId}/evaluate`)
-      .send({ user: { key: "tester" }, targeting: draft })
+      .send({ user: { key: "tester" }, targeting: draft, environmentId: productionId })
       .expect(200);
     expect(tested.body).toMatchObject({ value: true, reason: { kind: "ALLOW_LIST" } });
-    await api(viewer, "patch", `${base}/${toggleId}`).send({ targeting: draft }).expect(403);
+    await api(viewer, "patch", stateBase).send({ targeting: draft }).expect(403);
   });
 });

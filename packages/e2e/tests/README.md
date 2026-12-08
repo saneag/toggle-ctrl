@@ -32,4 +32,4 @@ Type-check the E2E package with:
 pnpm --filter @toggle-ctrl/e2e typecheck
 ```
 
-Shared helpers live in `tests/support/`. Add tests under `tests/` using the `*.e2e-spec.ts` suffix so Vitest includes them. Current coverage: sign-up, login and password flows, workspaces, members and invitations, feature toggles and SDK keys, and super admin access.
+Shared helpers live in `tests/support/`. Add tests under `tests/` using the `*.e2e-spec.ts` suffix so Vitest includes them. Current coverage: sign-up, login and password flows, workspaces, members and invitations, environments (including the migration test, which uses a scratch `<database>_migration_test` database and needs `psql` on the path), feature toggles and SDK keys, targeting, and super admin access.
