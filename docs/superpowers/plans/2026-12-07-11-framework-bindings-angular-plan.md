@@ -63,9 +63,9 @@ export class ToggleCtrlService {
 }
 ```
 
-- [ ] Write tests (`createClient({ defaults: { "new-checkout": false } })`, local mode, `TestBed.configureTestingModule({ providers: [provideToggleCtrl(client)] })`): `flag` signal reflects `client.overrides.set` and `clear`; `flags()` reflects all flags; `status` signal returns `client.status`; `service.client` is the client; the service unsubscribes from the client when the injector is destroyed (spy on `client.subscribe` return); injecting the service without `provideToggleCtrl` throws a message containing `provideToggleCtrl`.
-- [ ] Run, see them fail; implement; run, see them pass.
-- [ ] Commit and push.
+- [x] Write tests (`createClient({ defaults: { "new-checkout": false } })`, local mode, `TestBed.configureTestingModule({ providers: [provideToggleCtrl(client)] })`): `flag` signal reflects `client.overrides.set` and `clear`; `flags()` reflects all flags; `status` signal returns `client.status`; `service.client` is the client; the service unsubscribes from the client when the injector is destroyed (spy on `client.subscribe` return); injecting the service without `provideToggleCtrl` throws a message containing `provideToggleCtrl`.
+- [x] Run, see them fail; implement; run, see them pass.
+- [x] Commit and push.
 
 Implementation sketch for `service.ts`:
 
