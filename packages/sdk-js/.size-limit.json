@@ -1,0 +1,8 @@
+[
+  {
+    "name": "core (ESM, gzip)",
+    "path": "dist/index.js",
+    "gzip": true,
+    "limit": "6 KB"
+  }
+]

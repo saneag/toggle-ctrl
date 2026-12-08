@@ -68,3 +68,61 @@ jobs:
 
       - name: Run ${{ matrix.name }}
         run: pnpm ${{ matrix.command }}
+
+  sdk-js:
+    name: JavaScript SDK size and runtimes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.24.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.20.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build SDK
+        run: pnpm --filter @toggle-ctrl/js build
+
+      - name: Check size budget
+        run: pnpm --filter @toggle-ctrl/js size
+
+      - name: Smoke test in Node 24
+        run: node packages/sdk-js/smoke/node.mjs
+
+      - name: Smoke test in browser
+        run: |
+          pnpm --filter @toggle-ctrl/js exec playwright install --with-deps chromium
+          node packages/sdk-js/smoke/browser.mjs
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Smoke test in Deno
+        run: deno run packages/sdk-js/smoke/deno.ts
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Smoke test in Bun
+        run: bun packages/sdk-js/smoke/bun.ts
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          package-manager-cache: false
+
+      - name: Smoke test in Node 20
+        run: node packages/sdk-js/smoke/node.mjs
