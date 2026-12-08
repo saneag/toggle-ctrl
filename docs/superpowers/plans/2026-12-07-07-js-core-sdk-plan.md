@@ -40,67 +40,67 @@
 
 ### Task 1: Scaffold package
 
-- [ ] Create package files, add `@toggle-ctrl/evaluator` as a devDependency (bundled), `tsup`, `size-limit`, `@size-limit/file`. Add `pretypecheck`/`pretest`/`prebuild` that build the evaluator.
-- [ ] Add a placeholder `src/index.ts` export; verify `pnpm --filter @toggle-ctrl/js build` and `typecheck`.
-- [ ] Commit `chore(sdk-js): scaffold package`.
+- [x] Create package files, add `@toggle-ctrl/evaluator` as a devDependency (bundled), `tsup`, `size-limit`, `@size-limit/file`. Add `pretypecheck`/`pretest`/`prebuild` that build the evaluator.
+- [x] Add a placeholder `src/index.ts` export; verify `pnpm --filter @toggle-ctrl/js build` and `typecheck`.
+- [x] Commit `chore(sdk-js): scaffold package`.
 
 ### Task 2: Types and precedence (TDD)
 
 - Files: `src/types.ts`, `src/precedence.ts`, `test/precedence.spec.ts`.
 - Produces: `resolveFlag(input: { override?: boolean; server?: boolean; cache?: boolean; fallback?: boolean }): { value: boolean; source: FlagSource }`.
-- [ ] Table test covering every combination of present/absent inputs; run to fail; implement; run to pass; commit.
+- [x] Table test covering every combination of present/absent inputs; run to fail; implement; run to pass; commit.
 
 ### Task 3: Storage (TDD)
 
 - Files: `src/storage.ts`, `src/keys.ts`, `test/storage.spec.ts`.
-- [ ] Tests: memory adapter round trip; localStorage adapter returns memory fallback when `localStorage` throws (Safari private mode) and swallows quota errors; JSON helpers return `undefined` on corrupt data. Implement; commit.
+- [x] Tests: memory adapter round trip; localStorage adapter returns memory fallback when `localStorage` throws (Safari private mode) and swallows quota errors; JSON helpers return `undefined` on corrupt data. Implement; commit.
 
 ### Task 4: HTTP helper (TDD)
 
 - Files: `src/http.ts`, `test/http.spec.ts`.
-- [ ] Tests with fake fetch and fake timers: success, timeout aborts, retry once after 500 ms on network error and 5xx, no retry on 4xx, 304 returned as `{ status: 304 }`.
-- [ ] Implement; commit.
+- [x] Tests with fake fetch and fake timers: success, timeout aborts, retry once after 500 ms on network error and 5xx, no retry on 4xx, 304 returned as `{ status: 304 }`.
+- [x] Implement; commit.
 
 ### Task 5: Client, local mode and overrides (TDD)
 
 - Files: `src/client.ts`, `test/client-local.spec.ts`.
-- [ ] Tests: no network calls, defaults, `getDetails`, one-time warning for missing flag, overrides set/clear/clearAll persisted to `overrides:local`, `subscribe`/unsubscribe, `destroy`, `ready()` resolves, `bootstrap`, server key in browser guard (stubbed `window` and `document`).
-- [ ] Implement; commit.
+- [x] Tests: no network calls, defaults, `getDetails`, one-time warning for missing flag, overrides set/clear/clearAll persisted to `overrides:local`, `subscribe`/unsubscribe, `destroy`, `ready()` resolves, `bootstrap`, server key in browser guard (stubbed `window` and `document`).
+- [x] Implement; commit.
 
 ### Task 6: Client mode (TDD)
 
 - Files: `src/client.ts`, `test/client-client-mode.spec.ts`.
-- [ ] Tests: sends `POST /sdk/v1/flags` with Bearer key and user; anonymous key generated and stored; cache saved under `cache:<envId>:<hash>` and reused when the fetch fails (`stale`) or when no cache (`error`); retry once; 4xx no retry; `ready()` never rejects and resolves on timeout; `identify` refetches for the new user; `refresh`; bootstrap then fetch; overrides namespaced by `env:<keyId>` learned id.
-- [ ] Implement; commit.
+- [x] Tests: sends `POST /sdk/v1/flags` with Bearer key and user; anonymous key generated and stored; cache saved under `cache:<envId>:<hash>` and reused when the fetch fails (`stale`) or when no cache (`error`); retry once; 4xx no retry; `ready()` never rejects and resolves on timeout; `identify` refetches for the new user; `refresh`; bootstrap then fetch; overrides namespaced by `env:<keyId>` learned id.
+- [x] Implement; commit.
 
 ### Task 7: Server mode and contract test (TDD)
 
 - Files: `src/client.ts`, `test/client-server-mode.spec.ts`, `test/contract.spec.ts`.
-- [ ] Tests: `GET /sdk/v1/rules` with `If-None-Match` on refresh, `304` keeps rules, `isEnabled(name, user)` uses `evaluateToggle`, missing user warns once, rules not stored by default, stored when `storage` is given.
-- [ ] Contract: run `packages/evaluator/test/golden.json` cases through server mode with a fake fetch serving the rules.
-- [ ] Implement; commit.
+- [x] Tests: `GET /sdk/v1/rules` with `If-None-Match` on refresh, `304` keeps rules, `isEnabled(name, user)` uses `evaluateToggle`, missing user warns once, rules not stored by default, stored when `storage` is given.
+- [x] Contract: run `packages/evaluator/test/golden.json` cases through server mode with a fake fetch serving the rules.
+- [x] Implement; commit.
 
 ### Task 8: Build output, size budget, README
 
-- [ ] Finalize `src/index.ts` exports. `size-limit` config on `dist/index.js` (ESM, gzip, 6 KB). Add README (install, quick start per mode, API reference, security warning).
-- [ ] Verify `pnpm --filter @toggle-ctrl/js build && pnpm --filter @toggle-ctrl/js size`; commit.
+- [x] Finalize `src/index.ts` exports. `size-limit` config on `dist/index.js` (ESM, gzip, 6 KB). Add README (install, quick start per mode, API reference, security warning).
+- [x] Verify `pnpm --filter @toggle-ctrl/js build && pnpm --filter @toggle-ctrl/js size`; commit.
 
 ### Task 9: Runtime smoke tests
 
 - Files: `packages/sdk-js/smoke/node.mjs`, `deno.ts`, `bun.ts`, `browser.spec.mjs`.
-- [ ] Each script imports the built package, runs local mode with defaults and an override, and asserts values. The browser test uses Playwright to load the ESM build in a page. Run Node and browser locally; Deno and Bun are not installed on this machine, so they run only in CI.
-- [ ] Add npm script `smoke`; commit.
+- [x] Each script imports the built package, runs local mode with defaults and an override, and asserts values. The browser test uses Playwright to load the ESM build in a page. Run Node and browser locally; Deno and Bun are not installed on this machine, so they run only in CI.
+- [x] Add npm script `smoke`; commit.
 
 ### Task 10: End-to-end against the local API
 
 - Files: `packages/e2e/tests/sdk-js.e2e-spec.ts`.
-- [ ] Start the Nest app on an ephemeral port, create toggles and keys like `sdk-api.e2e-spec.ts`, then run the built SDK in client mode and server mode against it and assert flags match. Commit.
+- [x] Start the Nest app on an ephemeral port, create toggles and keys like `sdk-api.e2e-spec.ts`, then run the built SDK in client mode and server mode against it and assert flags match. Commit.
 
 ### Task 11: Changesets, publish workflow, CI, docs
 
-- [ ] Add `.changeset/config.json` and a first changeset (minor, `@toggle-ctrl/js`). Add `.github/workflows/release.yml` (on push to `main`, `changesets/action`, npm provenance, `NPM_TOKEN` secret; no token committed). Add size and smoke steps to `ci.yml`. Update `AGENTS.md` project structure.
-- [ ] Commit.
+- [x] Add `.changeset/config.json` and a first changeset (minor, `@toggle-ctrl/js`). Add `.github/workflows/release.yml` (on push to `main`, `changesets/action`, npm provenance, `NPM_TOKEN` secret; no token committed). Add size and smoke steps to `ci.yml`. Update `AGENTS.md` project structure.
+- [x] Commit.
 
 ### Task 12: Verification
 
-- [ ] Run typecheck, lint, format check, unit tests (per package, sequentially), e2e for the new spec, build. Code review of `git diff origin/main...HEAD`. Open PR; check `gh pr checks`.
+- [x] Run typecheck, lint, format check, unit tests (per package, sequentially), e2e for the new spec, build. Code review of `git diff origin/main...HEAD`. Open PR; check `gh pr checks`.
