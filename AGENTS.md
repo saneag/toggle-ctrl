@@ -18,7 +18,7 @@ documentation clear about the difference between the product goal and shipped be
 
 ## Project Structure
 
-This pnpm workspace contains `apps/api` (NestJS, Prisma, PostgreSQL) and `apps/web` (React, Vite). Shared TypeScript and ESLint configuration lives in `packages/typescript-config` and `packages/eslint-config`; end-to-end tests live in `packages/e2e`. API source is under `apps/api/src`, API unit specs sit beside their modules, web source and tests are under `apps/web/src`, and static assets are in `assets`. Prisma's generator and datasource are in `apps/api/prisma/schema.prisma`; put each model in a clearly named file under `apps/api/prisma/models`. Keep migrations in `apps/api/prisma/migrations`.
+This pnpm workspace contains `apps/api` (NestJS, Prisma, PostgreSQL) and `apps/web` (React, Vite). Shared TypeScript and ESLint configuration lives in `packages/typescript-config` and `packages/eslint-config`; the shared evaluator is `packages/evaluator`; the JavaScript SDK (`@toggle-ctrl/js`, built with tsup, size budget 6 KB gzipped, versioned with Changesets) is `packages/sdk-js`; end-to-end tests live in `packages/e2e`. API source is under `apps/api/src`, API unit specs sit beside their modules, web source and tests are under `apps/web/src`, and static assets are in `assets`. Prisma's generator and datasource are in `apps/api/prisma/schema.prisma`; put each model in a clearly named file under `apps/api/prisma/models`. Keep migrations in `apps/api/prisma/migrations`.
 
 The web app keeps page components in `apps/web/src/components`, shadcn/ui components in
 `apps/web/src/components/ui`, and focused API request functions in `apps/web/src/utils`. Use TanStack
