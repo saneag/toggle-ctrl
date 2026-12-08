@@ -50,8 +50,16 @@ const errors = [
   ["403", "KEY_TYPE_NOT_ALLOWED", "A client key was used on /rules."],
   ["403", "ORIGIN_NOT_ALLOWED", "The request origin is not in the client key's list."],
   ["405", "", "A method the endpoint does not support. The body uses the same error shape."],
-  ["429", "RATE_LIMITED", "Too many requests. Wait for the seconds in the Retry-After header."],
-  ["429", "QUOTA_EXCEEDED", "The monthly quota is used up. Retry-After says when it resets."],
+  [
+    "429",
+    "RATE_LIMITED",
+    "Reserved for rate limiting, which is not enforced yet. Wait for the seconds in Retry-After.",
+  ],
+  [
+    "429",
+    "QUOTA_EXCEEDED",
+    "Reserved for the monthly quota, which is not enforced yet. Retry-After says when it resets.",
+  ],
   ["500", "INTERNAL", "Unexpected error. Never includes a stack trace."],
 ];
 
@@ -184,9 +192,10 @@ export function DocsRestPage() {
 
       <DocsSection id="rate-limits" title="Rate limits">
         <p>
-          Requests can be limited per key. Over the limit, the API answers <code>429</code> with a{" "}
-          <code>Retry-After</code> header in whole seconds. Stop calling until that time has passed.
-          Caching flags for each user keeps you far below any limit.
+          Rate limits per key are planned but not enforced yet. When they arrive, the API will
+          answer <code>429</code> with a <code>Retry-After</code> header in whole seconds. Write
+          your client to stop calling until that time has passed, and cache flags for each user to
+          stay far below any limit.
         </p>
       </DocsSection>
 
