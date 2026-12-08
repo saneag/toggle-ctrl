@@ -1,4 +1,11 @@
-import { ArgumentsHost, BadRequestException, Catch, ExceptionFilter, Logger } from "@nestjs/common";
+import {
+  ArgumentsHost,
+  BadRequestException,
+  Catch,
+  ExceptionFilter,
+  Logger,
+  PayloadTooLargeException,
+} from "@nestjs/common";
 
 import type { Request, Response } from "express";
 
@@ -18,6 +25,10 @@ export class SdkExceptionFilter implements ExceptionFilter {
     }
     if (exception instanceof BadRequestException) {
       response.status(400).json(sdkErrorBody("INVALID_REQUEST", exception.message));
+      return;
+    }
+    if (exception instanceof PayloadTooLargeException) {
+      response.status(400).json(sdkErrorBody("INVALID_REQUEST", "The request body is too large."));
       return;
     }
     const request = context.getRequest<Request>();

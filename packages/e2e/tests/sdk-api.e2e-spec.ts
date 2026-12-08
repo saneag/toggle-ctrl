@@ -97,6 +97,31 @@ describe("Public SDK API v1", () => {
     );
   });
 
+  it("rejects chunked and very large bodies with the error shape", async () => {
+    await context.app.listen(0);
+    const payload = JSON.stringify({ user: { key: "u", attributes: { a: "x".repeat(20_000) } } });
+    const response = await fetch(`${await context.app.getUrl()}/api/sdk/v1/flags`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${clientKey}`, "Content-Type": "application/json" },
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(payload));
+          controller.close();
+        },
+      }),
+      duplex: "half",
+    } as RequestInit);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: { code: "INVALID_REQUEST", message: expect.any(String) },
+    });
+    expectError(
+      await flags(clientKey, { user: { key: "u", attributes: { a: "x".repeat(200_000) } } }),
+      400,
+      "INVALID_REQUEST",
+    );
+  });
+
   it("rejects an origin that is not in the client key's list", async () => {
     const keysPath = `/organizations/${organizationId}/environments/${productionId}/keys`;
     const restricted = (

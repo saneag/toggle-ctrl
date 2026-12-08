@@ -6,6 +6,7 @@ import {
   HttpException,
   HttpStatus,
   Logger,
+  PayloadTooLargeException,
 } from "@nestjs/common";
 
 import type { Request, Response } from "express";
@@ -26,7 +27,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const databaseError = this.readDatabaseError(exception);
 
     // Malformed JSON is rejected before the SDK controller runs, so it reaches this filter.
-    if (request.path.startsWith("/api/sdk/") && exception instanceof BadRequestException) {
+    const sdkRequestError =
+      exception instanceof BadRequestException || exception instanceof PayloadTooLargeException;
+    if (request.path.startsWith("/api/sdk/") && sdkRequestError) {
       this.sdkFilter.catch(exception, host);
       return;
     }

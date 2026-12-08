@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -30,6 +31,8 @@ import { SdkError } from "./sdk-error.js";
 import { SdkExceptionFilter } from "./sdk-exception.filter.js";
 import type { SdkRequest } from "./types/sdk.types.js";
 
+const maxBodyBytes = 16 * 1024;
+
 @ApiTags("sdk")
 @Controller("sdk/v1")
 @UseFilters(SdkExceptionFilter)
@@ -59,6 +62,10 @@ export class SdkController {
     @Body() body: unknown,
     @Query("reasons") reasons?: string,
   ) {
+    // Chunked bodies have no Content-Length, so the middleware cannot see their size.
+    if (JSON.stringify(body ?? {}).length > maxBodyBytes) {
+      throw new BadRequestException("The request body must be at most 16 KB.");
+    }
     const user = readEvaluationUser((body as { user?: unknown } | null)?.user);
     const { environment, toggles } = await this.rules.get(request.sdkKey!.environmentId);
     const flags: Record<string, boolean> = {};
