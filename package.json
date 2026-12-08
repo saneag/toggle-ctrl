@@ -12,7 +12,7 @@
     "test:coverage": "turbo run test:coverage",
     "test:e2e": "turbo run test:e2e",
     "changeset": "changeset",
-    "release": "turbo run build --filter=@toggle-ctrl/js && changeset publish",
+    "release": "turbo run build --filter=@toggle-ctrl/js --filter=@toggle-ctrl/react && changeset publish",
     "nuke": "node scripts/nuke.js",
     "prepare": "husky"
   },
