@@ -89,9 +89,17 @@ pnpm --filter api build
 
 The web production build is written to `apps/web/dist`; the API build is written to `apps/api/dist`. After building, the API can be started in production mode with `pnpm --filter api start:prod`.
 
+## Environments
+
+Each workspace has environments, for example Development and Production (every new workspace starts with both). A toggle keeps one name and description for the whole workspace, but has its own on/off state and targeting in every environment, so it can be on in Development while it stays off in Production. Switch environments with the tabs above the toggle list; the choice is kept in the URL (`?env=`) and remembered per workspace.
+
+Admins add, rename, reorder, protect, and delete environments in the workspace settings. In a protected environment (Production by default) only admins change toggle state and targeting. Managers can delete a toggle only if it is off in every protected environment. Each environment has a `rulesVersion` that increases on every state or targeting change.
+
+Until SDK keys become per environment, the existing public endpoints read the Production environment (the one named Production, otherwise the last one in order).
+
 ## Feature toggles, targeting, and rollouts
 
-Each workspace has boolean feature toggles. The on/off switch is a master switch: when a toggle is off it is off for everyone. When it is on, optional targeting decides who gets it, in this order:
+Each workspace has boolean feature toggles. In each environment the on/off switch is a master switch: when a toggle is off it is off for everyone. When it is on, optional targeting decides who gets it, in this order:
 
 1. The user key is on the deny list, so the toggle is off.
 2. The user key is on the allow list, so the toggle is on.
