@@ -30,7 +30,7 @@
 
 ### Task 1: curl and C# examples
 
-- [ ] Write `examples/curl/flags.sh`: reads `TOGGLE_CTRL_URL` and `TOGGLE_CTRL_SERVER_KEY`, calls `/health`, `POST /flags`, `GET /rules`, and a second `GET /rules` with `If-None-Match` expecting `304`. Exits non-zero on any failure.
+- [x] Write `examples/curl/flags.sh`: reads `TOGGLE_CTRL_URL` and `TOGGLE_CTRL_SERVER_KEY`, calls `/health`, `POST /flags`, `GET /rules`, and a second `GET /rules` with `If-None-Match` expecting `304`. Exits non-zero on any failure.
 - [ ] Write `examples/dotnet/ToggleCtrl.Example` (`ToggleCtrlClient`, `ToggleCtrlOptions`, `ToggleCtrlUser`, `AddToggleCtrl` extension, `Program.cs` sample minimal API).
 - [ ] Write `examples/dotnet/ToggleCtrl.Example.Tests` (xunit) that reads `TOGGLE_CTRL_URL`, `TOGGLE_CTRL_SERVER_KEY`, `TOGGLE_CTRL_FLAG` and checks `IsEnabledAsync` for an enabled flag, an unknown flag (default), a bad key (default), and the cache.
 - [ ] Verify: `dotnet build examples/dotnet`. Commit.
