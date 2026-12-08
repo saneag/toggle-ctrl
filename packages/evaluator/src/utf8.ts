@@ -1,15 +1,8 @@
 // Manual encoder: TextEncoder is missing in some React Native engines.
 export function toUtf8Bytes(text: string): Uint8Array {
   const bytes: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    let code = text.charCodeAt(i);
-    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
-      const next = text.charCodeAt(i + 1);
-      if (next >= 0xdc00 && next <= 0xdfff) {
-        code = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
-        i++;
-      }
-    }
+  for (const char of text) {
+    let code = char.codePointAt(0) as number;
     if (code >= 0xd800 && code <= 0xdfff) code = 0xfffd;
     if (code < 0x80) {
       bytes.push(code);

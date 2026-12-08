@@ -7,7 +7,7 @@ import {
   evaluateToggle,
 } from "@toggle-ctrl/evaluator";
 
-import golden from "../../../../packages/evaluator/test/golden.json";
+import golden from "../../../../packages/evaluator/test/golden.json" with { type: "json" };
 import { readEvaluationUser, readTargeting } from "./targeting-validation.util.js";
 
 describe("targeting validation wrapper", () => {
