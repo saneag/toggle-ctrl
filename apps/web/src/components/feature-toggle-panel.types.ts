@@ -1,9 +1,10 @@
-import type { FormEvent } from "react";
+import type { FormEvent, ReactElement } from "react";
 
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import type {
   DeletedFeatureToggle,
+  Environment,
   FeatureToggle,
   FeatureToggleAuditEvent,
   FeatureToggleInput,
@@ -22,7 +23,10 @@ export type FeatureToggleMutationVariables = {
 
 export type FeatureToggleListProps = {
   toggles: FeatureToggle[];
+  environments: Environment[];
+  environment: Environment;
   canManage: boolean;
+  canChangeState: boolean;
   isStatePending: boolean;
   isDeletePending: boolean;
   hasNextPage: boolean;
@@ -68,6 +72,8 @@ export type FeatureToggleFormDialogProps = {
   onDescriptionChange: (description: string) => void;
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
+  environmentName: string;
+  canEnable: boolean;
   formError: string;
   isPending: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
@@ -77,4 +83,10 @@ export type FeatureToggleHistoryDialogProps = {
   toggle: FeatureToggle | null;
   historyQuery: UseQueryResult<FeatureToggleAuditEvent[]>;
   onClose: () => void;
+};
+
+export type LockedControlProps = {
+  isLocked: boolean;
+  reason: string;
+  children: ReactElement;
 };

@@ -41,6 +41,10 @@ export function FeatureToggleHistoryDialog({
                 <li className="border-primary border-l-2 pl-3" key={event.id}>
                   <p className="text-sm font-medium">
                     {actionLabel} by {event.actor}
+                    <span className="text-muted-foreground font-normal">
+                      {" · "}
+                      {event.environmentName ?? "Workspace"}
+                    </span>
                   </p>
                   <time className="text-muted-foreground text-xs" dateTime={event.createdAt}>
                     {dateFormatter.format(new Date(event.createdAt))}
@@ -53,14 +57,19 @@ export function FeatureToggleHistoryDialog({
                     )}
                   {event.afterState && (
                     <p className="text-muted-foreground mt-1 text-xs">
-                      {event.afterState.name} · {event.afterState.enabled ? "On" : "Off"}
+                      {event.afterState.name}
+                      {event.afterState.enabled === undefined
+                        ? ""
+                        : ` · ${event.afterState.enabled ? "On" : "Off"}`}
                       {event.afterState.description ? ` · ${event.afterState.description}` : ""}
                     </p>
                   )}
                   {event.beforeState && event.action !== "ARCHIVE" && event.action !== "DELETE" && (
                     <p className="text-muted-foreground mt-1 text-xs">
-                      Previous: {event.beforeState.name} ·{" "}
-                      {event.beforeState.enabled ? "On" : "Off"}
+                      Previous: {event.beforeState.name}
+                      {event.beforeState.enabled === undefined
+                        ? ""
+                        : ` · ${event.beforeState.enabled ? "On" : "Off"}`}
                       {event.beforeState.description ? ` · ${event.beforeState.description}` : ""}
                     </p>
                   )}

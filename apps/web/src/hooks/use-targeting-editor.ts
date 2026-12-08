@@ -5,13 +5,17 @@ import { toast } from "sonner";
 
 import type {
   ConditionDraft,
+  Environment,
   FeatureToggle,
   RuleDraft,
   Targeting,
   TargetingDraft,
   TargetingOutcomeType,
 } from "../types.js";
-import { evaluateFeatureToggleDraft, updateFeatureToggle } from "../utils/feature-toggles.js";
+import {
+  evaluateFeatureToggleDraft,
+  updateFeatureToggleEnvironment,
+} from "../utils/feature-toggles.js";
 import {
   draftFromTargeting,
   newConditionDraft,
@@ -32,6 +36,7 @@ function isEveryone(targeting: Targeting): boolean {
 export function useTargetingEditor(
   organizationId: string,
   toggle: FeatureToggle,
+  environment: Environment,
   onSaved: () => void,
 ) {
   const queryClient = useQueryClient();
@@ -42,7 +47,7 @@ export function useTargetingEditor(
 
   const saveMutation = useMutation({
     mutationFn: (targeting: Targeting | null) =>
-      updateFeatureToggle(organizationId, toggle.id, { targeting }),
+      updateFeatureToggleEnvironment(organizationId, toggle.id, environment.id, { targeting }),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["feature-toggles", organizationId] }),
@@ -60,6 +65,7 @@ export function useTargetingEditor(
       evaluateFeatureToggleDraft(organizationId, toggle.id, {
         user: { key: testKey.trim(), attributes: parseAttributes(testAttributes) },
         targeting,
+        environmentId: environment.id,
       }),
   });
 

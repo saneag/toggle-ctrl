@@ -5,7 +5,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useFeatureToggleForm } from "../hooks/use-feature-toggle-form.js";
+import { useSelectedEnvironment } from "../hooks/use-selected-environment.js";
 import type { FeatureToggle } from "../types.js";
+import { getEnvironments } from "../utils/environments.js";
 import {
   deleteFeatureToggle,
   getDeletedFeatureToggles,
@@ -14,9 +16,10 @@ import {
   getFeatureToggles,
   restoreFeatureToggle,
   rotateFeatureToggleSdkKey,
-  updateFeatureToggle,
+  updateFeatureToggleEnvironment,
 } from "../utils/feature-toggles.js";
 import { DeletedFeatureTogglesDialog } from "./deleted-feature-toggles-dialog.js";
+import { EnvironmentSwitcher } from "./environment-switcher.js";
 import { FeatureToggleFormDialog } from "./feature-toggle-form-dialog.js";
 import { FeatureToggleHistoryDialog } from "./feature-toggle-history-dialog.js";
 import { FeatureToggleList } from "./feature-toggle-list.js";
@@ -36,11 +39,22 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
   const queryClient = useQueryClient();
   const queryKey = ["feature-toggles", organizationId];
   const deletedQueryKey = ["deleted-feature-toggles", organizationId];
-  const form = useFeatureToggleForm(organizationId, queryKey);
+  const environmentsQuery = useQuery({
+    queryKey: ["environments", organizationId],
+    queryFn: () => getEnvironments(organizationId),
+  });
+  const environments = environmentsQuery.data ?? [];
+  const { environment, selectEnvironment } = useSelectedEnvironment(
+    organizationId,
+    environmentsQuery.data,
+  );
+  const canChangeState = isAdmin || (role === "MANAGER" && !environment?.isProtected);
+  const form = useFeatureToggleForm(organizationId, queryKey, environment);
 
   const togglesQuery = useInfiniteQuery({
-    queryKey,
-    queryFn: ({ pageParam }) => getFeatureToggles(organizationId, pageParam),
+    queryKey: [...queryKey, environment?.id],
+    queryFn: ({ pageParam }) => getFeatureToggles(organizationId, pageParam, environment!.id),
+    enabled: Boolean(environment),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
   });
@@ -63,7 +77,9 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
 
   const stateMutation = useMutation({
     mutationFn: (toggle: FeatureToggle) =>
-      updateFeatureToggle(organizationId, toggle.id, { enabled: !toggle.enabled }),
+      updateFeatureToggleEnvironment(organizationId, toggle.id, environment!.id, {
+        enabled: !toggle.enabled,
+      }),
     onSuccess: async (updated) => {
       await queryClient.invalidateQueries({ queryKey });
       await queryClient.invalidateQueries({
@@ -107,6 +123,13 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
 
   return (
     <div className="space-y-5">
+      {environment && (
+        <EnvironmentSwitcher
+          environments={environments}
+          onSelect={selectEnvironment}
+          selectedId={environment.id}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
           {totalToggleCount} active feature toggle{totalToggleCount === 1 ? "" : "s"}
@@ -133,7 +156,20 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         </div>
       </div>
 
-      {togglesQuery.isPending ? (
+      {environmentsQuery.isError ? (
+        <div className="border-border bg-card rounded-xl border p-8 text-center">
+          <p className="text-destructive text-sm" role="alert">
+            {environmentsQuery.error.message}
+          </p>
+          <Button
+            className="mt-3"
+            onClick={() => void environmentsQuery.refetch()}
+            variant="outline"
+          >
+            Try again
+          </Button>
+        </div>
+      ) : !environment || togglesQuery.isPending ? (
         <div
           className="border-border bg-card text-muted-foreground rounded-xl border p-8 text-center text-sm"
           role="status"
@@ -152,7 +188,10 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
       ) : (
         <FeatureToggleList
           toggles={toggles}
+          environments={environments}
+          environment={environment}
           canManage={canManage}
+          canChangeState={canChangeState}
           isStatePending={stateMutation.isPending}
           isDeletePending={deleteMutation.isPending}
           hasNextPage={togglesQuery.hasNextPage}
@@ -194,6 +233,8 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         onDescriptionChange={form.setDescription}
         enabled={form.enabled}
         onEnabledChange={form.setEnabled}
+        environmentName={environment?.name ?? ""}
+        canEnable={canChangeState}
         formError={form.formError}
         isPending={form.isPending}
         onSubmit={form.submit}
@@ -208,6 +249,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
       <TargetingDialog
         organizationId={organizationId}
         toggle={targetingToggle}
+        environment={environment}
         onClose={() => setTargetingToggle(null)}
       />
 

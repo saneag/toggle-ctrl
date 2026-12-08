@@ -22,6 +22,8 @@ export function FeatureToggleFormDialog({
   onDescriptionChange,
   enabled,
   onEnabledChange,
+  environmentName,
+  canEnable,
   formError,
   isPending,
   onSubmit,
@@ -66,19 +68,24 @@ export function FeatureToggleFormDialog({
               value={description}
             />
           </label>
-          <div className="border-border flex items-center justify-between rounded-md border p-3">
-            <div className="space-y-1">
-              <p className="text-sm font-medium">Start enabled</p>
-              <p className="text-muted-foreground text-xs">
-                Turn this on to enable the feature immediately.
-              </p>
+          {!isEditing && (
+            <div className="border-border flex items-center justify-between rounded-md border p-3">
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Start enabled</p>
+                <p className="text-muted-foreground text-xs">
+                  {canEnable
+                    ? `Turn this on to enable the feature in ${environmentName} immediately.`
+                    : `Only admins can enable a toggle in ${environmentName}.`}
+                </p>
+              </div>
+              <Switch
+                aria-label="Start enabled"
+                checked={enabled}
+                disabled={!canEnable}
+                onCheckedChange={onEnabledChange}
+              />
             </div>
-            <Switch
-              aria-label="Start enabled"
-              checked={enabled}
-              onCheckedChange={onEnabledChange}
-            />
-          </div>
+          )}
           {formError && (
             <p className="text-destructive text-sm" role="alert">
               {formError}
