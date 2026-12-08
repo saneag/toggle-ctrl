@@ -1,11 +1,7 @@
-import { Logger } from "@nestjs/common";
-
 import type { NextFunction, Request, Response } from "express";
 
 import { sdkErrorBody } from "./sdk-error.js";
-import type { SdkRequest } from "./types/sdk.types.js";
 
-const logger = new Logger("SdkApi");
 const maxBodyBytes = 16 * 1024;
 const routeMethods: Record<string, string> = {
   "/api/sdk/v1/flags": "POST",
@@ -15,7 +11,6 @@ const routeMethods: Record<string, string> = {
 
 // Mounted on /api/sdk before the dashboard CORS config, so these routes never see its allowlist.
 export function sdkHttpMiddleware(request: Request, response: Response, next: NextFunction): void {
-  const startedAt = Date.now();
   response.setHeader("Access-Control-Allow-Origin", "*");
   response.setHeader("Access-Control-Expose-Headers", "ETag, Retry-After");
 
@@ -46,13 +41,6 @@ export function sdkHttpMiddleware(request: Request, response: Response, next: Ne
     return;
   }
 
-  response.on("finish", () => {
-    const key = (request as SdkRequest).sdkKey;
-    logger.log(
-      `${request.method} ${path} ${response.statusCode} ${Date.now() - startedAt}ms ` +
-        `keyId=${key?.keyId ?? "none"} environment=${key?.environmentId ?? "none"}`,
-    );
-  });
   next();
 }
 
