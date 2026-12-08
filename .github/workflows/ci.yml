@@ -150,10 +150,12 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: pnpm --filter "@toggle-ctrl/react..." build
+        run: pnpm --filter "@toggle-ctrl/react-native..." build
 
       - name: Check size budget
-        run: pnpm --filter @toggle-ctrl/react size
+        run: |
+          pnpm --filter @toggle-ctrl/react size
+          pnpm --filter @toggle-ctrl/react-native size
 
       - name: Smoke test the example app
         run: |
