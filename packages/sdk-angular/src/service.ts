@@ -1,6 +1,7 @@
 import type { OnDestroy, Signal } from "@angular/core";
 import { Injectable, NgZone, computed, inject, signal } from "@angular/core";
 import type { ClientStatus, FlagMap } from "@toggle-ctrl/js";
+import { Observable, distinctUntilChanged } from "rxjs";
 
 import { TOGGLE_CTRL_CLIENT } from "./tokens";
 
@@ -31,6 +32,15 @@ export class ToggleCtrlService implements OnDestroy {
       this.flagSignals.set(name, flagSignal);
     }
     return flagSignal;
+  }
+
+  flag$(name: string): Observable<boolean> {
+    return new Observable<boolean>((subscriber) => {
+      subscriber.next(this.client.isEnabled(name));
+      return this.client.subscribe(() => {
+        this.zone.run(() => subscriber.next(this.client.isEnabled(name)));
+      });
+    }).pipe(distinctUntilChanged());
   }
 
   flags(): Signal<FlagMap> {

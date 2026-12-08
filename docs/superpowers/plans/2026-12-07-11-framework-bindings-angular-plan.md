@@ -89,8 +89,8 @@ export class ToggleCtrlService implements OnDestroy {
 
 **Files:** Modify `src/service.ts`, `test/service.spec.ts`
 
-- [ ] Tests: `flag$` emits the current value on subscribe and then each change (with `distinctUntilChanged`); unsubscribing stops the client subscription; with `provideZoneChangeDetection()`, a change made inside `ngZone.runOutsideAngular` is delivered to `flag$` subscribers and to the `flag` signal with `NgZone.isInAngularZone()` true; zoneless (`provideZonelessChangeDetection()`) still updates.
-- [ ] Implement `flag$` (`new Observable`, emit `client.isEnabled(name)`, subscribe to the client, emit inside `zone.run`), run, commit and push.
+- [x] Tests: `flag$` emits the current value on subscribe and then each change (with `distinctUntilChanged`); unsubscribing stops the client subscription; with `provideZoneChangeDetection()`, a change made inside `ngZone.runOutsideAngular` is delivered to `flag$` subscribers and to the `flag` signal with `NgZone.isInAngularZone()` true; zoneless (`provideZonelessChangeDetection()`) still updates.
+- [x] Implement `flag$` (`new Observable`, emit `client.isEnabled(name)`, subscribe to the client, emit inside `zone.run`), run, commit and push.
 
 ### Task 4: `TcFeatureDirective` (test first)
 
