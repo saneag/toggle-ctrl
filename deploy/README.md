@@ -144,6 +144,17 @@ For direct LAN HTTP testing, set `BIND_ADDRESS=0.0.0.0`,
 Use the actual selected port and `TOGGLE_CTRL_TUNNEL=off` when starting. Use HTTPS
 and secure cookies for public access.
 
+## Public access is closed (under construction)
+
+The public site is closed for now. The edge proxy (`deploy/edge/default.conf`) answers every request
+that arrives through Cloudflare (it carries a `CF-Ray` header) with the page in
+`deploy/edge/static/under-construction.html` and HTTP 503. This covers the web app, `/api`, and the SDK
+routes on every tunnel hostname. Requests made on the server itself, for example
+`curl http://127.0.0.1:5002/api/version`, still reach the app.
+
+To open the site again, delete the two `if ($public_request)` blocks in `deploy/edge/default.conf` and
+deploy, or reload the edge proxy with `sudo docker exec toggle-ctrl-edge-1 nginx -s reload`.
+
 ## Verify and update
 
 Using the actual printed ports, check on Ubuntu:
