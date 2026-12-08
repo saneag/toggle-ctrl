@@ -1,16 +1,16 @@
 import type { EmailService } from "../auth/email.service.js";
+import type { PlanLimitsService } from "../plans/plan-limits.service.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { Clock } from "./clock.js";
 import { QuotaService } from "./quota.service.js";
 import type { UsageService } from "./usage.service.js";
 
-function makeService(options: { proAdmins?: number; monthToDate?: number } = {}) {
+function makeService(options: { proOwner?: boolean; monthToDate?: number } = {}) {
   process.env.SDK_FREE_MONTHLY_QUOTA = "10";
   const clock = { current: Date.UTC(2026, 11, 20, 12) };
   const createMany = vi.fn().mockResolvedValue({ count: 1 });
   const send = vi.fn().mockResolvedValue(undefined);
   const prisma = {
-    membership: { count: vi.fn().mockResolvedValue(options.proAdmins ?? 0) },
     usageQuotaNotice: { createMany },
     organization: {
       findUnique: vi.fn().mockResolvedValue({
@@ -27,7 +27,16 @@ function makeService(options: { proAdmins?: number; monthToDate?: number } = {})
     webUrl: () => "https://app.test",
     send,
   } as unknown as EmailService;
-  const service = new QuotaService(prisma, usage, email, { now: () => clock.current } as Clock);
+  const planLimits = {
+    isFree: vi.fn().mockResolvedValue(!options.proOwner),
+  } as unknown as PlanLimitsService;
+  const service = new QuotaService(
+    prisma,
+    usage,
+    email,
+    { now: () => clock.current } as Clock,
+    planLimits,
+  );
   delete process.env.SDK_FREE_MONTHLY_QUOTA;
   return { service, clock, createMany, send };
 }
@@ -43,8 +52,8 @@ describe("QuotaService", () => {
     );
   });
 
-  it("never blocks a workspace with a Pro admin", async () => {
-    const { service } = makeService({ proAdmins: 1, monthToDate: 1000 });
+  it("never blocks a workspace owned by a Pro user", async () => {
+    const { service } = makeService({ proOwner: true, monthToDate: 1000 });
     await expect(service.check("org-1")).resolves.toEqual({ blocked: false, retryAfterSeconds: 0 });
   });
 

@@ -3,9 +3,11 @@ import { type FormEvent, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 
 import { useEnvironmentManagement } from "../hooks/use-environment-management.js";
+import { useWorkspaceLimitHints } from "../hooks/use-plan-report.js";
 import type { Environment } from "../types.js";
 import { EnvironmentDeleteDialog } from "./environment-delete-dialog.js";
 import type { EnvironmentsSectionProps } from "./environment.types.js";
+import { LimitNotice } from "./limit-notice.js";
 import { Button } from "./ui/button.js";
 import { Input } from "./ui/input.js";
 import { Switch } from "./ui/switch.js";
@@ -13,6 +15,7 @@ import { Switch } from "./ui/switch.js";
 export function EnvironmentsSection({ organizationId }: EnvironmentsSectionProps) {
   const { environmentsQuery, createMutation, updateMutation, reorderMutation, deleteMutation } =
     useEnvironmentManagement(organizationId);
+  const limitMessage = useWorkspaceLimitHints(organizationId).environments;
   const [newName, setNewName] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -149,9 +152,14 @@ export function EnvironmentsSection({ organizationId }: EnvironmentsSectionProps
           placeholder="Staging"
           value={newName}
         />
-        <Button disabled={!newName.trim() || createMutation.isPending} type="submit">
-          Add environment
-        </Button>
+        <LimitNotice message={limitMessage}>
+          <Button
+            disabled={!newName.trim() || createMutation.isPending || Boolean(limitMessage)}
+            type="submit"
+          >
+            Add environment
+          </Button>
+        </LimitNotice>
       </form>
       <EnvironmentDeleteDialog
         environment={deleting}

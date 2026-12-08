@@ -18,6 +18,7 @@ export function useWorkspaceDeletion(activeId: string) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["organization-summary"] }),
         queryClient.invalidateQueries({ queryKey: ["workspace-search"] }),
+        queryClient.invalidateQueries({ queryKey: ["plan"] }),
         queryClient.invalidateQueries({ queryKey: ["workspace-favorites"] }),
       ]);
       setIsOpen(false);

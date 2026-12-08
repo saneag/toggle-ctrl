@@ -54,6 +54,17 @@ export async function signUp(
   return { agent, csrf: response.body.csrfToken, userId: response.body.user.id, email };
 }
 
+// Plans are set directly because billing does not exist yet.
+export async function setPlan(
+  context: TestContext,
+  client: TestClient,
+  plan: "FREE" | "PRO",
+): Promise<void> {
+  await context.app
+    .get(PrismaService)
+    .user.update({ where: { id: client.userId }, data: { plan, planSource: "MANUAL" } });
+}
+
 export function api(
   client: TestClient,
   method: "get" | "post" | "patch" | "put" | "delete",

@@ -1,5 +1,5 @@
 import type { TestClient, TestContext } from "./support/e2e.types.js";
-import { api, createTestApp, lastLink, signUp, uniqueEmail } from "./support/test-app.js";
+import { api, createTestApp, lastLink, setPlan, signUp, uniqueEmail } from "./support/test-app.js";
 
 describe("Members and invitations", () => {
   let context: TestContext;
@@ -11,6 +11,7 @@ describe("Members and invitations", () => {
   beforeAll(async () => {
     context = await createTestApp();
     owner = await signUp(context, { organizationName: "Team", email: uniqueEmail("owner") });
+    await setPlan(context, owner, "PRO");
     manager = await signUp(context, { email: uniqueEmail("manager") });
     viewer = await signUp(context, { email: uniqueEmail("viewer") });
     const list = await api(owner, "get", "/organizations?scopes=admin").expect(200);

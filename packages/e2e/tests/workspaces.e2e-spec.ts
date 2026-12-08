@@ -11,7 +11,7 @@ describe("Workspaces", () => {
   });
   afterAll(() => context.app.close());
 
-  it("creates a workspace on sign-up and limits free plans to one admin workspace", async () => {
+  it("creates a workspace on sign-up and limits free plans to one owned workspace", async () => {
     const client = await signUp(context, { organizationName: "Acme" });
     const summary = await api(client, "get", "/organizations/summary").expect(200);
     expect(summary.body).toMatchObject({ admin: 1, total: 1 });

@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 
+import { PlanLimitsService } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { generatePublicId, readEnvironmentName, readProtectedFlag } from "./environment.util.js";
@@ -37,6 +38,7 @@ export class EnvironmentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rulesCache: RulesCacheService,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   async list(userId: string, organizationId: string): Promise<EnvironmentView[]> {
@@ -60,6 +62,7 @@ export class EnvironmentService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         await lockOrganization(tx, organizationId);
+        await this.planLimits.assertCanCreate("environments", { organizationId }, tx);
         const last = await tx.environment.aggregate({
           where: { organizationId },
           _max: { position: true },
@@ -190,6 +193,7 @@ export class EnvironmentService {
     if (role !== "ADMIN") {
       throw new ForbiddenException("Admin access is required");
     }
+    await this.planLimits.assertWritable(organizationId);
   }
 
   private async find(organizationId: string, environmentId: string) {

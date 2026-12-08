@@ -58,19 +58,21 @@ Configure SMTP using the values in `apps/api/.env.example` before using member i
 
 The session token is stored in the `toggle_ctrl_session` HttpOnly cookie. Signup and login return a CSRF token; send it in the `X-CSRF-Token` header on authenticated POST requests. `GET /api/auth/csrf` returns a fresh CSRF token for an existing session.
 
-| Method        | Route                                            | Purpose                                                                                              |
-| ------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `POST`        | `/api/auth/signup`                               | Create an account and its first organization, or join an invited organization with `invitationToken` |
-| `POST`        | `/api/auth/login`                                | Create a session                                                                                     |
-| `POST`        | `/api/auth/logout`                               | Revoke the current session                                                                           |
-| `GET`         | `/api/auth/me`                                   | Return the current account and organizations                                                         |
-| `GET`         | `/api/auth/session`                              | Return `{ user }`, with `user: null` (200) when signed out                                           |
-| `POST`        | `/api/auth/set-password`                         | Set a password using a one-time setup token                                                          |
-| `POST`        | `/api/organizations`                             | Create another organization for the current user                                                     |
-| `GET`, `POST` | `/api/organizations/:organizationId/members`     | List or directly add a manager/viewer (admin only)                                                   |
-| `POST`        | `/api/organizations/:organizationId/invitations` | Invite a manager/viewer by email (admin only)                                                        |
-| `GET`         | `/api/invitations`                               | List pending invitations for the current account                                                     |
-| `POST`        | `/api/invitations/:invitationId/accept`          | Accept an invitation                                                                                 |
+| Method        | Route                                                   | Purpose                                                                                              |
+| ------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `POST`        | `/api/auth/signup`                                      | Create an account and its first organization, or join an invited organization with `invitationToken` |
+| `POST`        | `/api/auth/login`                                       | Create a session                                                                                     |
+| `POST`        | `/api/auth/logout`                                      | Revoke the current session                                                                           |
+| `GET`         | `/api/auth/me`                                          | Return the current account and organizations                                                         |
+| `GET`         | `/api/auth/session`                                     | Return `{ user }`, with `user: null` (200) when signed out                                           |
+| `POST`        | `/api/auth/set-password`                                | Set a password using a one-time setup token                                                          |
+| `POST`        | `/api/organizations`                                    | Create another organization for the current user                                                     |
+| `POST`        | `/api/organizations/:organizationId/transfer-ownership` | Make another active member the owner and admin (admin only)                                          |
+| `GET`         | `/api/plan`                                             | Return the current plan, its limits, and usage per owned workspace                                   |
+| `GET`, `POST` | `/api/organizations/:organizationId/members`            | List or directly add a manager/viewer (admin only)                                                   |
+| `POST`        | `/api/organizations/:organizationId/invitations`        | Invite a manager/viewer by email (admin only)                                                        |
+| `GET`         | `/api/invitations`                                      | List pending invitations for the current account                                                     |
+| `POST`        | `/api/invitations/:invitationId/accept`                 | Accept an invitation                                                                                 |
 
 Other useful commands, also from the repository root:
 

@@ -1,14 +1,18 @@
 model Organization {
   id                  String               @id @default(uuid())
   name                String
+  ownerId             String
   icon                OrganizationIcon     @default(flag)
   color               OrganizationColor    @default(teal)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @default(now()) @updatedAt
+  owner               User                 @relation("OwnedOrganizations", fields: [ownerId], references: [id], onDelete: Restrict)
   memberships         Membership[]
   invitations         Invitation[]
   featureToggles      FeatureToggle[]
   environments        Environment[]
   featureToggleSdkKey FeatureToggleSdkKey?
   sdkKeyAuditEvents   SdkKeyAuditEvent[]
+
+  @@index([ownerId])
 }

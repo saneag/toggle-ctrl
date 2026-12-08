@@ -5,9 +5,11 @@ import {
   Injectable,
 } from "@nestjs/common";
 
+import { PlanLimitsService } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { formatRole, invitationEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
+import { lockOrganization } from "./organization-lock.util.js";
 import { createToken, hashToken, readEmail, readMemberRole } from "./security.util.js";
 import type { CreateInvitationInput } from "./types/request-payloads.js";
 import type { SessionUser } from "./types/session-user.js";
@@ -20,6 +22,7 @@ export class InvitationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   async create(actor: SessionUser, organizationId: string, input: CreateInvitationInput) {
@@ -42,15 +45,19 @@ export class InvitationService {
     }
 
     const token = createToken();
-    const invitation = await this.prisma.invitation.create({
-      data: {
-        email,
-        role,
-        tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + invitationTtlMs),
-        organizationId,
-        invitedById: actor.id,
-      },
+    const invitation = await this.prisma.$transaction(async (tx) => {
+      await lockOrganization(tx, organizationId);
+      await this.planLimits.assertCanCreate("members", { organizationId }, tx);
+      return tx.invitation.create({
+        data: {
+          email,
+          role,
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + invitationTtlMs),
+          organizationId,
+          invitedById: actor.id,
+        },
+      });
     });
 
     const url = user
@@ -116,5 +123,6 @@ export class InvitationService {
     const membership = await requireWorkspaceRole(this.prisma, userId, organizationId);
     if (membership.role !== "ADMIN")
       throw new ForbiddenException("Only organization admins can invite members");
+    await this.planLimits.assertWritable(organizationId);
   }
 }

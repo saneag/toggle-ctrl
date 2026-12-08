@@ -2,12 +2,13 @@ import { type FormEvent, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 
+import { useWorkspaceCreationLimit } from "../hooks/use-plan-report.js";
 import { createOrganization } from "../utils/create-organization.js";
-import { getOrganizationSummary } from "../utils/get-organization-summary.js";
+import { showApiError } from "../utils/show-api-error.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
 import { Sidebar } from "./sidebar.js";
@@ -61,13 +62,7 @@ export function HelpCenter({ user }: HelpCenterProps) {
   const [workspaceName, setWorkspaceName] = useState("");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const summaryQuery = useQuery({
-    queryKey: ["organization-summary"],
-    queryFn: getOrganizationSummary,
-    staleTime: 30_000,
-  });
-  const hasAdminWorkspace = (summaryQuery.data?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
+  const creationLimit = useWorkspaceCreationLimit();
   const signOutMutation = useMutation({
     mutationFn: signOut,
     onSuccess: () => queryClient.setQueryData(["current-user"], null),
@@ -79,13 +74,14 @@ export function HelpCenter({ user }: HelpCenterProps) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["organization-summary"] }),
         queryClient.invalidateQueries({ queryKey: ["workspace-search"] }),
+        queryClient.invalidateQueries({ queryKey: ["plan"] }),
       ]);
       setIsCreateDialogOpen(false);
       setWorkspaceName("");
       toast.success("New workspace was created.");
       navigate("/workspaces/" + organization.id);
     },
-    onError: (error) => toast.error(error.message),
+    onError: showApiError,
   });
 
   function submitOrganization(event: FormEvent<HTMLFormElement>) {
@@ -104,7 +100,8 @@ export function HelpCenter({ user }: HelpCenterProps) {
           setWorkspaceName("");
           setIsCreateDialogOpen(true);
         }}
-        canCreate={canCreateWorkspace}
+        canCreate={creationLimit.canCreate}
+        limitMessage={creationLimit.limitMessage}
         onLogout={() => signOutMutation.mutate()}
       />
       <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 md:ml-[264px] md:py-10">

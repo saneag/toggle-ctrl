@@ -2,3 +2,9 @@ enum Plan {
   FREE
   PRO
 }
+
+enum PlanSource {
+  DEFAULT
+  MANUAL
+  SUBSCRIPTION
+}

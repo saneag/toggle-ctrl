@@ -1,3 +1,4 @@
+import { planLimits } from "../plans/plan-limits.js";
 import type { UsageConfig } from "./types/usage.types.js";
 
 function readNumber(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
@@ -16,7 +17,11 @@ export function readUsageConfig(env: NodeJS.ProcessEnv = process.env): UsageConf
       burst: readNumber(env, "SDK_RATE_LIMIT_KEY_IP_BURST", 30),
     },
     failedAuthPerMinute: readNumber(env, "SDK_RATE_LIMIT_FAILED_AUTH_PER_MINUTE", 20),
-    freeMonthlyQuota: readNumber(env, "SDK_FREE_MONTHLY_QUOTA", 50_000),
+    freeMonthlyQuota: readNumber(
+      env,
+      "SDK_FREE_MONTHLY_QUOTA",
+      planLimits.FREE.monthlySdkRequests!,
+    ),
     trustProxy: Boolean(env.TRUST_PROXY) && env.TRUST_PROXY !== "false",
   };
 }

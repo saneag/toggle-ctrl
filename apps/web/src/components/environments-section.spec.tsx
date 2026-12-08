@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Environment } from "../types.js";
+import type { Environment, PlanReport } from "../types.js";
 import {
   createEnvironment,
   deleteEnvironment,
@@ -10,6 +10,7 @@ import {
   reorderEnvironments,
   updateEnvironment,
 } from "../utils/environments.js";
+import { getPlanReport } from "../utils/get-plan-report.js";
 import { EnvironmentsSection } from "./environments-section.js";
 
 vi.mock("../utils/environments.js", () => ({
@@ -19,6 +20,8 @@ vi.mock("../utils/environments.js", () => ({
   reorderEnvironments: vi.fn(),
   updateEnvironment: vi.fn(),
 }));
+
+vi.mock("../utils/get-plan-report.js", () => ({ getPlanReport: vi.fn() }));
 
 function makeEnvironment(id: string, name: string, position: number, isProtected: boolean) {
   return {
@@ -55,6 +58,7 @@ describe("EnvironmentsSection", () => {
     vi.mocked(updateEnvironment).mockResolvedValue(development);
     vi.mocked(reorderEnvironments).mockResolvedValue([production, development]);
     vi.mocked(deleteEnvironment).mockResolvedValue({ id: "env-dev" });
+    vi.mocked(getPlanReport).mockRejectedValue(new Error("No plan report"));
   });
 
   it("adds, protects, and reorders environments", async () => {
@@ -90,6 +94,37 @@ describe("EnvironmentsSection", () => {
 
     await waitFor(() =>
       expect(updateEnvironment).toHaveBeenCalledWith("workspace-1", "env-dev", { name: "Dev" }),
+    );
+  });
+
+  it("disables adding an environment when the workspace reached its plan limit", async () => {
+    const report = {
+      plan: "FREE",
+      planSource: "DEFAULT",
+      limits: {
+        workspaces: { max: 1, message: "One workspace." },
+        environments: { max: 2, message: "Two environments." },
+        members: { max: 3, message: "Three members." },
+      },
+      monthlySdkRequests: 50000,
+      workspaces: [
+        {
+          id: "workspace-1",
+          name: "Acme",
+          readOnly: false,
+          environments: 2,
+          members: 1,
+          sdkRequests: 0,
+        },
+      ],
+    } satisfies PlanReport;
+    vi.mocked(getPlanReport).mockResolvedValue(report);
+    renderSection();
+    await screen.findByText("Production");
+
+    fireEvent.change(screen.getByLabelText("New environment name"), { target: { value: "QA" } });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Add environment" })).toBeDisabled(),
     );
   });
 
