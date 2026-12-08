@@ -8,6 +8,12 @@ export type FeatureToggleInput = {
   enabledIn?: unknown;
 };
 
+export type FeatureToggleListFilters = {
+  search?: string;
+  state?: string;
+  targeted?: string;
+};
+
 export type FeatureToggleEnvironmentInput = {
   enabled?: unknown;
   targeting?: unknown;

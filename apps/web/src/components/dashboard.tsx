@@ -18,6 +18,7 @@ import { getOrganization } from "../utils/get-organization.js";
 import { removeMembers } from "../utils/remove-members.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
+import { ConnectPage } from "./connect-page.js";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog.js";
 import { DashboardHeader, DashboardLoading } from "./dashboard-header.js";
 import { DashboardSectionCards } from "./dashboard-section-cards.js";
@@ -25,6 +26,7 @@ import { DashboardSectionHeader } from "./dashboard-section-header.js";
 import { DashboardWelcome } from "./dashboard-welcome.js";
 import { DeleteWorkspaceDialog } from "./delete-workspace-dialog.js";
 import { FeatureTogglePanel } from "./feature-toggle-panel.js";
+import { FirstRunChecklist } from "./first-run-checklist.js";
 import { InviteForm } from "./invite-form.js";
 import { LimitNotice } from "./limit-notice.js";
 import { MembersPanel } from "./members-panel.js";
@@ -33,6 +35,7 @@ import { ReadOnlyBanner } from "./read-only-banner.js";
 import { Sidebar } from "./sidebar.js";
 import { Button } from "./ui/button.js";
 import { Dialog, DialogContent } from "./ui/dialog.js";
+import { UsageCard } from "./usage-card.js";
 import { WorkspaceSettingsDialog } from "./workspace-settings-dialog.js";
 import { WorkspaceUnavailable } from "./workspace-unavailable.js";
 import type { DashboardProps } from "./workspace.types.js";
@@ -149,9 +152,13 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
             <>
               {isReadOnly && <ReadOnlyBanner organization={organization} />}
               {section === null ? (
-                <DashboardSectionCards
-                  onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
-                />
+                <>
+                  <DashboardSectionCards
+                    onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
+                  />
+                  <FirstRunChecklist organizationId={activeId} userId={user.id} />
+                  <UsageCard organizationId={activeId} />
+                </>
               ) : (
                 <>
                   <DashboardSectionHeader
@@ -185,6 +192,8 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                       selectedStatuses={memberDirectory.selectedStatuses}
                       onSelectedStatusesChange={memberDirectory.setSelectedStatuses}
                     />
+                  ) : section === "connect" ? (
+                    <ConnectPage organizationId={activeId} />
                   ) : (
                     <FeatureTogglePanel
                       organizationId={activeId}

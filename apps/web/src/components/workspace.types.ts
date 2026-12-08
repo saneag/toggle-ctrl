@@ -17,7 +17,7 @@ export type SidebarProps = {
   limitMessage: string | null;
   onLogout: () => void;
 };
-export type WorkspaceSection = "members" | "feature-toggles";
+export type WorkspaceSection = "members" | "feature-toggles" | "connect";
 export type DashboardProps = {
   user: CurrentUser;
   organizationId?: string;

@@ -29,6 +29,7 @@ import {
   featureToggleUserInclude,
   readEnvironmentStatePatch,
   readFeatureToggleFields,
+  readFeatureToggleListFilters,
   readFeatureTogglePatch,
   snapshotFeatureToggle,
   throwOnDuplicateFeatureToggleName,
@@ -44,6 +45,7 @@ import type {
   FeatureToggleAuditView,
   FeatureToggleEnvironmentInput,
   FeatureToggleInput,
+  FeatureToggleListFilters,
   FeatureTogglePageView,
   FeatureToggleSnapshot,
 } from "./types/feature-toggle.types.js";
@@ -71,13 +73,18 @@ export class FeatureToggleService {
     organizationId: string,
     page = 1,
     environmentId?: string,
+    filters: FeatureToggleListFilters = {},
   ): Promise<FeatureTogglePageView> {
     await requireFeatureToggleMembership(this.prisma, userId, organizationId);
     if (!Number.isSafeInteger(page) || page < 1 || page > 10_000) {
       throw new BadRequestException("Feature toggle page must be between 1 and 10,000");
     }
     const environment = await this.resolveEnvironment(organizationId, environmentId);
-    const where = { organizationId, archivedAt: null };
+    const where = {
+      organizationId,
+      archivedAt: null,
+      ...readFeatureToggleListFilters(filters, environment.id),
+    };
     const [total, toggles] = await Promise.all([
       this.prisma.featureToggle.count({ where }),
       this.prisma.featureToggle.findMany({

@@ -68,7 +68,7 @@ and runs in local mode.
 | `fetch`     | Custom `fetch` for old runtimes or tests.                                                       |
 | `logger`    | Object with `warn` and `error`. Default `console`.                                              |
 
-`devtools` is accepted and reserved for the devtools overlay.
+`devtools: false` turns the devtools overlay off completely. See [Devtools](#devtools).
 
 ## API
 
@@ -89,6 +89,32 @@ and runs in local mode.
 ## Precedence
 
 Local override, then server value, then last cached value, then your default, then `false`.
+
+## Devtools
+
+An overlay to switch flags on and off in your own browser. It is off by default. Run this in the
+browser console and reload:
+
+```js
+localStorage.toggleCtrlDevtools = true; // "1" also works
+```
+
+A round launcher button appears (move it to another corner with "Move"). The panel lists every
+flag with its source (Server, Cached, Default, Override). Flipping a switch is a local override:
+it applies to this browser and this environment only, and is never sent to the service. In local
+mode you can also add a flag by name. Remove the key and reload to hide it.
+
+The overlay is a separate chunk (`@toggle-ctrl/js/devtools`, about 4 KB gzipped) that is only
+downloaded when the switch is on. Pass `devtools: false` to `createClient` to ignore the switch
+(for example in production builds).
+
+Content Security Policy: the overlay uses a constructed stylesheet and falls back to a `<style>`
+element. If your policy blocks inline styles, allow `style-src 'unsafe-inline'` or the overlay
+will look unstyled. If the chunk cannot load, the SDK logs a warning and keeps working.
+
+Security: any visitor can type the console command. If your app hides paid features only in the
+browser, a visitor can reveal them in their own browser. Disable devtools in production with
+`devtools: false`, and always check permissions on your own server.
 
 ## Releasing
 

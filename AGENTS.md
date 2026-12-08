@@ -12,14 +12,15 @@ password setup and reset, boolean feature toggles per workspace (with history an
 per-workspace environments (Development and Production by default, with protected environments),
 per-environment client and server SDK keys (managed in the dashboard; the public SDK API that
 accepts them is not built yet), per-key SDK rate limits with usage counting and a 50,000 requests
-per month quota for Free workspaces, and user targeting with percentage rollouts evaluated on the server. Experiments,
+per month quota for Free workspaces, and user targeting with percentage rollouts evaluated on the server. The dashboard has toggle search and filters stored in the URL, delete confirmation, a "Connect
+your app" page, a 30-day usage chart, and a first-run checklist. Experiments,
 reusable segments, and scheduled releases are not implemented yet. Treat those as
 product direction, not existing functionality, unless the code has since added them. Keep
 documentation clear about the difference between the product goal and shipped behavior.
 
 ## Project Structure
 
-This pnpm workspace contains `apps/api` (NestJS, Prisma, PostgreSQL) and `apps/web` (React, Vite). Shared TypeScript and ESLint configuration lives in `packages/typescript-config` and `packages/eslint-config`; the shared evaluator is `packages/evaluator`; the JavaScript SDK (`@toggle-ctrl/js`, built with tsup, size budget 6 KB gzipped, versioned with Changesets) is `packages/sdk-js`; end-to-end tests live in `packages/e2e`. API source is under `apps/api/src`, API unit specs sit beside their modules, web source and tests are under `apps/web/src`, and static assets are in `assets`. Prisma's generator and datasource are in `apps/api/prisma/schema.prisma`; put each model in a clearly named file under `apps/api/prisma/models`. Keep migrations in `apps/api/prisma/migrations`.
+This pnpm workspace contains `apps/api` (NestJS, Prisma, PostgreSQL) and `apps/web` (React, Vite). Shared TypeScript and ESLint configuration lives in `packages/typescript-config` and `packages/eslint-config`; the shared evaluator is `packages/evaluator`; the JavaScript SDK (`@toggle-ctrl/js`, built with tsup, size budget 6 KB gzipped, versioned with Changesets) is `packages/sdk-js`; the React bindings (`@toggle-ctrl/react`, `useSyncExternalStore`, size budget 2 KB gzipped) are `packages/sdk-react`, with a runnable example in `examples/react-vite` (a workspace package with a Playwright smoke test, `pnpm --filter react-vite-example smoke`); end-to-end tests live in `packages/e2e`. API source is under `apps/api/src`, API unit specs sit beside their modules, web source and tests are under `apps/web/src`, and static assets are in `assets`. Prisma's generator and datasource are in `apps/api/prisma/schema.prisma`; put each model in a clearly named file under `apps/api/prisma/models`. Keep migrations in `apps/api/prisma/migrations`.
 
 The web app keeps page components in `apps/web/src/components`, shadcn/ui components in
 `apps/web/src/components/ui`, and focused API request functions in `apps/web/src/utils`. Use TanStack
@@ -31,6 +32,9 @@ Public backend docs live at `/docs` in the web app (no login). Their code sample
 `packages/e2e/tests/backend-examples.e2e-spec.ts` runs them against a local API. The web build
 needs the `examples` folder (see `Dockerfile`). `apps/web/public/docs/golden.json` must equal
 `packages/evaluator/test/golden.json` (a web unit test checks it); copy it when the vectors change.
+
+The "Connect your app" snippets are one data file, `apps/web/src/components/connect-snippets.ts`.
+Update it whenever an SDK README changes its install command or quick start.
 
 ## Build, Test, and Development
 

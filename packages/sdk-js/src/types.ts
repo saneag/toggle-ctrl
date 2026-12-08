@@ -69,6 +69,7 @@ export type EnvironmentInfo = { id: string; name: string };
 export type FlagsResponse = {
   environment: EnvironmentInfo;
   flags: FlagMap;
+  reasons?: Record<string, EvaluationReason>;
   evaluatedAt: string;
 };
 
@@ -95,4 +96,29 @@ export type HttpResult = {
   status: number;
   body?: unknown;
   etag: string | null;
+};
+
+export type ClientMode = "local" | "client" | "server";
+
+export type DevtoolsInfo = {
+  environmentName?: string;
+  mode: ClientMode;
+  overrideNames: string[];
+  knownNames: string[];
+  serverNames: string[];
+  serverReady: boolean;
+};
+
+export type DevtoolsEntry = {
+  client: ToggleCtrlClient;
+  info(): DevtoolsInfo;
+  loadReasons(): Promise<Record<string, string>>;
+};
+
+export type DevtoolsRow = {
+  name: string;
+  value: boolean;
+  source: FlagSource;
+  reason?: string;
+  overridden: boolean;
 };
