@@ -7,7 +7,9 @@ import type {
   Environment,
   FeatureToggle,
   FeatureToggleAuditEvent,
+  FeatureToggleFilters,
   FeatureToggleInput,
+  FeatureToggleStateFilter,
 } from "../types.js";
 
 export type FeatureTogglePanelProps = {
@@ -20,8 +22,19 @@ export type FeatureToggleMutationVariables = {
   input: FeatureToggleInput;
 };
 
+export type FeatureToggleToolbarProps = {
+  environmentName: string;
+  searchInput: string;
+  onSearchInputChange: (value: string) => void;
+  filters: FeatureToggleFilters;
+  onStateChange: (state: FeatureToggleStateFilter | null) => void;
+  onTargetedChange: (targeted: boolean) => void;
+};
+
 export type FeatureToggleListProps = {
   toggles: FeatureToggle[];
+  hasFilters: boolean;
+  onClearFilters: () => void;
   environments: Environment[];
   environment: Environment;
   canManage: boolean;

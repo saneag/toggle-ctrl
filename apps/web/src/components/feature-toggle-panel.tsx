@@ -1,11 +1,18 @@
 import { useState } from "react";
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useFeatureToggleForm } from "../hooks/use-feature-toggle-form.js";
 import { useSelectedEnvironment } from "../hooks/use-selected-environment.js";
+import { useToggleFilters } from "../hooks/use-toggle-filters.js";
 import type { FeatureToggle } from "../types.js";
 import { getEnvironments } from "../utils/environments.js";
 import {
@@ -22,6 +29,7 @@ import { FeatureToggleFormDialog } from "./feature-toggle-form-dialog.js";
 import { FeatureToggleHistoryDialog } from "./feature-toggle-history-dialog.js";
 import { FeatureToggleList } from "./feature-toggle-list.js";
 import type { FeatureTogglePanelProps } from "./feature-toggle-panel.types.js";
+import { FeatureToggleToolbar } from "./feature-toggle-toolbar.js";
 import { SdkKeysSection } from "./sdk-keys-section.js";
 import { TargetingDialog } from "./targeting-dialog.js";
 import { Button } from "./ui/button.js";
@@ -47,12 +55,15 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
     environmentsQuery.data,
   );
   const canChangeState = isAdmin || (role === "MANAGER" && !environment?.isProtected);
+  const toggleFilters = useToggleFilters();
   const form = useFeatureToggleForm(organizationId, queryKey, environment);
 
   const togglesQuery = useInfiniteQuery({
-    queryKey: [...queryKey, environment?.id],
-    queryFn: ({ pageParam }) => getFeatureToggles(organizationId, pageParam, environment!.id),
+    queryKey: [...queryKey, environment?.id, toggleFilters.filters],
+    queryFn: ({ pageParam }) =>
+      getFeatureToggles(organizationId, pageParam, environment!.id, toggleFilters.filters),
     enabled: Boolean(environment),
+    placeholderData: keepPreviousData,
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
   });
@@ -131,7 +142,8 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-muted-foreground text-sm">
-              {totalToggleCount} active feature toggle{totalToggleCount === 1 ? "" : "s"}
+              {totalToggleCount} {toggleFilters.hasFilters ? "matching" : "active"} feature toggle
+              {totalToggleCount === 1 ? "" : "s"}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -156,6 +168,17 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
               )}
             </div>
           </div>
+
+          {environment && (
+            <FeatureToggleToolbar
+              environmentName={environment.name}
+              filters={toggleFilters.filters}
+              onSearchInputChange={toggleFilters.setSearchInput}
+              onStateChange={toggleFilters.setState}
+              onTargetedChange={toggleFilters.setTargeted}
+              searchInput={toggleFilters.searchInput}
+            />
+          )}
 
           {environmentsQuery.isError ? (
             <div className="border-border bg-card rounded-xl border p-8 text-center">
@@ -193,6 +216,8 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
           ) : (
             <FeatureToggleList
               toggles={toggles}
+              hasFilters={toggleFilters.hasFilters}
+              onClearFilters={toggleFilters.clear}
               environments={environments}
               environment={environment}
               canManage={canManage}

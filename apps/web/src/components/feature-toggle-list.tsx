@@ -21,6 +21,8 @@ function LockedControl({ isLocked, reason, children }: LockedControlProps) {
 
 export function FeatureToggleList({
   toggles,
+  hasFilters,
+  onClearFilters,
   environments,
   environment,
   canManage,
@@ -36,6 +38,17 @@ export function FeatureToggleList({
   onEditTargeting,
   onDelete,
 }: FeatureToggleListProps) {
+  if (toggles.length === 0 && hasFilters) {
+    return (
+      <div className="border-border bg-card rounded-xl border p-10 text-center">
+        <p className="font-medium">No toggles match</p>
+        <Button className="mt-3" onClick={onClearFilters} variant="outline">
+          Clear filters
+        </Button>
+      </div>
+    );
+  }
+
   if (toggles.length === 0) {
     return (
       <div className="border-border bg-card rounded-xl border p-10 text-center">

@@ -181,8 +181,57 @@ describe("FeatureTogglePanel", () => {
     await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("?env=env-dev"));
     expect(localStorage.getItem("toggle-ctrl:environment:workspace-1")).toBe("env-dev");
     await waitFor(() =>
-      expect(getFeatureToggles).toHaveBeenLastCalledWith("workspace-1", 1, "env-dev"),
+      expect(getFeatureToggles).toHaveBeenLastCalledWith("workspace-1", 1, "env-dev", {
+        search: "",
+        state: null,
+        targeted: false,
+      }),
     );
+  });
+
+  it("debounces search, keeps filters in the URL, and clears them", async () => {
+    renderPanel();
+    await screen.findByRole("heading", { name: "checkout-flow" });
+    vi.mocked(getFeatureToggles).mockClear();
+
+    fireEvent.change(screen.getByLabelText(/Search feature toggles/), { target: { value: "pay" } });
+    expect(getFeatureToggles).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("search=pay"));
+    expect(getFeatureToggles).toHaveBeenLastCalledWith("workspace-1", 1, "env-prod", {
+      search: "pay",
+      state: null,
+      targeted: false,
+    });
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: /Filters/ }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: "On" }));
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("state=on"));
+    expect(getFeatureToggles).toHaveBeenLastCalledWith("workspace-1", 1, "env-prod", {
+      search: "pay",
+      state: "on",
+      targeted: false,
+    });
+  });
+
+  it("shows no matches with a button that clears the filters", async () => {
+    renderPanel();
+    await screen.findByRole("heading", { name: "checkout-flow" });
+    vi.mocked(getFeatureToggles).mockResolvedValue({
+      toggles: [],
+      page: 1,
+      total: 0,
+      hasMore: false,
+    });
+
+    fireEvent.change(screen.getByLabelText(/Search feature toggles/), { target: { value: "zzz" } });
+    expect(await screen.findByText("No toggles match")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    await waitFor(() => expect(screen.getByTestId("search")).not.toHaveTextContent("search="));
+    expect(screen.getByLabelText(/Search feature toggles/)).toHaveValue("");
   });
 
   it("disables state controls for managers in a protected environment", async () => {
