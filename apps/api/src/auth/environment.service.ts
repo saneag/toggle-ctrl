@@ -13,6 +13,8 @@ import { generatePublicId, readEnvironmentName, readProtectedFlag } from "./envi
 import { isUniqueConstraintError } from "./feature-toggle.util.js";
 import { readIds } from "./http.util.js";
 import { lockOrganization } from "./organization-lock.util.js";
+import { revokeEnvironmentKeys } from "./sdk-key-audit.util.js";
+import { generateSdkKey, sdkKeyRecord } from "./sdk-key.util.js";
 import type { EnvironmentInput, EnvironmentView } from "./types/environment.types.js";
 import { requireWorkspaceRole } from "./workspace-access.util.js";
 
@@ -67,6 +69,12 @@ export class EnvironmentService {
             position: (last._max.position ?? -1) + 1,
           },
           select: environmentSelect,
+        });
+        await tx.sdkKey.create({
+          data: {
+            environmentId: environment.id,
+            ...sdkKeyRecord(generateSdkKey("CLIENT"), userId),
+          },
         });
         const toggles = await tx.featureToggle.findMany({
           where: { organizationId },
@@ -153,6 +161,7 @@ export class EnvironmentService {
       if (count <= 1) {
         throw new HttpException("The last environment cannot be deleted", HttpStatus.CONFLICT);
       }
+      await revokeEnvironmentKeys(tx, organizationId, environmentId, userId);
       await tx.environment.delete({ where: { id: environmentId } });
       const remaining = await tx.environment.findMany({
         where: { organizationId },

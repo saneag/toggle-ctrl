@@ -46,6 +46,23 @@ export function isKeyActive(key: SdkKeyLifetime, now: Date): boolean {
   return !key.expiresAt || key.expiresAt > now;
 }
 
+export function sdkKeyRecord(
+  created: NewSdkKey,
+  createdById: string,
+  settings: { label?: string | null; allowedOrigins?: string[] } = {},
+) {
+  return {
+    keyId: created.keyId,
+    type: created.type,
+    secret: created.secret,
+    secretHash: created.secretHash,
+    secretHint: created.secretHint,
+    label: settings.label ?? null,
+    allowedOrigins: settings.allowedOrigins ?? [],
+    createdById,
+  };
+}
+
 export function fullClientKey(keyId: string, secret: string): string {
   return `tc_client_${keyId}_${secret}`;
 }

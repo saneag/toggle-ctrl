@@ -2,6 +2,7 @@ import { BadRequestException } from "@nestjs/common";
 
 import { randomInt } from "node:crypto";
 
+import { generateSdkKey, sdkKeyRecord } from "./sdk-key.util.js";
 import type { EnvironmentSummary } from "./types/environment.types.js";
 import type { MemberRole } from "./types/member-directory.js";
 
@@ -50,9 +51,24 @@ export function pickDefaultEnvironment<T extends Pick<EnvironmentSummary, "name"
   return sorted.find((item) => item.name.toLowerCase() === "production") ?? sorted.at(-1)!;
 }
 
-export function defaultEnvironmentData() {
+export function defaultEnvironmentData(createdById: string) {
+  const clientKey = () => ({
+    create: sdkKeyRecord(generateSdkKey("CLIENT"), createdById),
+  });
   return [
-    { publicId: generatePublicId(), name: "Development", position: 0, isProtected: false },
-    { publicId: generatePublicId(), name: "Production", position: 1, isProtected: true },
+    {
+      publicId: generatePublicId(),
+      name: "Development",
+      position: 0,
+      isProtected: false,
+      sdkKeys: clientKey(),
+    },
+    {
+      publicId: generatePublicId(),
+      name: "Production",
+      position: 1,
+      isProtected: true,
+      sdkKeys: clientKey(),
+    },
   ];
 }
