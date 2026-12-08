@@ -1,0 +1,8 @@
+[
+  {
+    "name": "angular bindings (ESM, gzip)",
+    "path": "dist/fesm2022/toggle-ctrl-angular.mjs",
+    "gzip": true,
+    "limit": "2 KB"
+  }
+]
