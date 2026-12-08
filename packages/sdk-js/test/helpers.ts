@@ -24,3 +24,15 @@ export function flagsResponse(flags: Record<string, boolean>, environmentId = "E
 export function fakeLogger() {
   return { warn: vi.fn<Logger["warn"]>(), error: vi.fn<Logger["error"]>() };
 }
+
+// Newer Node versions define their own localStorage getter, which hides the one from happy-dom.
+export function installLocalStorage(): void {
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
+    removeItem: (key: string) => void values.delete(key),
+    clear: () => values.clear(),
+  };
+  Object.defineProperty(window, "localStorage", { value: storage, configurable: true });
+}

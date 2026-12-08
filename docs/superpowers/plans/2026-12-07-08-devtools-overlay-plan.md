@@ -41,10 +41,10 @@
 
 - Produces: `isDevtoolsSwitchOn(): boolean`, `registerClient(entry: DevtoolsEntry): () => void`, `getClients(): DevtoolsEntry[]`, `loadDevtools(logger): void`, event name `toggle-ctrl:clients` on `window`.
 
-- [ ] Write failing tests (happy-dom): switch parsing for `"true"`, `"1"`, other values, and missing; `registerClient` adds to `globalThis.__TOGGLE_CTRL__.clients`, the returned function removes it; `createClient({ devtools: false })` does not register while the switch is on; the switch off does not register-load.
-- [ ] Run `pnpm --filter @toggle-ctrl/js exec vitest run test/devtools-registry.spec.ts --maxWorkers=1`, expect FAIL.
-- [ ] Implement the registry, wire it into `createClient` (register in browsers when switch on and `devtools !== false`, unregister in `destroy`), add types.
-- [ ] Run the test, expect PASS, run the whole sdk-js unit suite, commit.
+- [x] Write failing tests (happy-dom): switch parsing for `"true"`, `"1"`, other values, and missing; `registerClient` adds to `globalThis.__TOGGLE_CTRL__.clients`, the returned function removes it; `createClient({ devtools: false })` does not register while the switch is on; the switch off does not register-load.
+- [x] Run `pnpm --filter @toggle-ctrl/js exec vitest run test/devtools-registry.spec.ts --maxWorkers=1`, expect FAIL.
+- [x] Implement the registry, wire it into `createClient` (register in browsers when switch on and `devtools !== false`, unregister in `destroy`), add types.
+- [x] Run the test, expect PASS, run the whole sdk-js unit suite, commit.
 
 ### Task 2: Client info for the panel
 
@@ -52,8 +52,8 @@
 
 **Interfaces:** `DevtoolsEntry = { client: ToggleCtrlClient; info(): DevtoolsInfo; loadReasons(): Promise<Record<string, string>> }`, `DevtoolsInfo = { environmentName?: string; mode: "local" | "client" | "server"; overrideNames: string[]; knownNames: string[] }`.
 
-- [ ] Failing tests: after a client-mode fetch `info()` returns the environment name, known names (server, cached, defaults), override names; `loadReasons()` calls `POST /sdk/v1/flags?reasons=true` and returns `kind` strings, does not change `getAll()`; in local mode it returns `{}` without calling fetch.
-- [ ] Implement, test, commit.
+- [x] Failing tests: after a client-mode fetch `info()` returns the environment name, known names (server, cached, defaults), override names; `loadReasons()` calls `POST /sdk/v1/flags?reasons=true` and returns `kind` strings, does not change `getAll()`; in local mode it returns `{}` without calling fetch.
+- [x] Implement, test, commit.
 
 ### Task 3: Row building
 
@@ -61,30 +61,30 @@
 
 **Interfaces:** `buildRows(entry: DevtoolsEntry, reasons: Record<string, string>, search: string): { rows: DevtoolsRow[]; notOnServer: DevtoolsRow[] }`, `DevtoolsRow = { name; value; source; reason?; overridden }`.
 
-- [ ] Failing tests: sorted by name, search filters case-insensitively, source passes through, reason attached, overrides for unknown names go to `notOnServer` outside local mode and stay in `rows` in local mode.
-- [ ] Implement, test, commit.
+- [x] Failing tests: sorted by name, search filters case-insensitively, source passes through, reason attached, overrides for unknown names go to `notOnServer` outside local mode and stay in `rows` in local mode.
+- [x] Implement, test, commit.
 
 ### Task 4: The element
 
 **Files:** create `src/devtools/element.ts`, `styles.ts`, `index.ts`; add devDependency `happy-dom`; test `test/devtools-element.spec.ts`.
 
-- [ ] Failing component tests: launcher renders with override count badge; click opens panel; Esc closes; a row switch click calls `client.overrides.set` and subscribers see it; "Reset" clears one override; "Reset all overrides" clears all; search filters; "Add flag" only in local mode; client selector appears with two clients; the corner button persists the corner in `localStorage`; `mountDevtools()` mounts only one element.
-- [ ] Implement with plain DOM rendering (re-render the panel on `subscribe` and on the `toggle-ctrl:clients` event), `adoptedStyleSheets` with `<style>` fallback.
-- [ ] Test, lint, typecheck, commit.
+- [x] Failing component tests: launcher renders with override count badge; click opens panel; Esc closes; a row switch click calls `client.overrides.set` and subscribers see it; "Reset" clears one override; "Reset all overrides" clears all; search filters; "Add flag" only in local mode; client selector appears with two clients; the corner button persists the corner in `localStorage`; `mountDevtools()` mounts only one element.
+- [x] Implement with plain DOM rendering (re-render the panel on `subscribe` and on the `toggle-ctrl:clients` event), `adoptedStyleSheets` with `<style>` fallback.
+- [x] Test, lint, typecheck, commit.
 
 ### Task 5: Build, exports, size
 
 **Files:** `tsup.config.ts` (entries `index` and `devtools`), `package.json` (`./devtools` export), `.size-limit.json`, client dynamic import `import("./devtools/index.js")`.
 
-- [ ] Build, check `dist/index.js` has no devtools code and the devtools chunk is separate; add size-limit entries (core 6 KB, devtools 15 KB); `pnpm --filter @toggle-ctrl/js size`; commit.
+- [x] Build, check `dist/index.js` has no devtools code and the devtools chunk is separate; add size-limit entries (core 6 KB, devtools 15 KB); `pnpm --filter @toggle-ctrl/js size`; commit.
 
 ### Task 6: Playwright demo test, CI, docs
 
 **Files:** `smoke/devtools.mjs`, `package.json` smoke script, `.github/workflows/ci.yml`, `README.md`, `.changeset/devtools-overlay.md`.
 
-- [ ] Smoke script: serve `dist/` and a demo page, set the switch, reload, open the panel, flip a flag, assert the page text changes and that no request other than the page and SDK files was made. Add it to CI after the browser smoke.
-- [ ] README section (switch, `devtools: false`, CSP, security note), changeset, commit.
+- [x] Smoke script: serve `dist/` and a demo page, set the switch, reload, open the panel, flip a flag, assert the page text changes and that no request other than the page and SDK files was made. Add it to CI after the browser smoke.
+- [x] README section (switch, `devtools: false`, CSP, security note), changeset, commit.
 
 ### Task 7: Verification
 
-- [ ] Lint, typecheck, format check, unit tests for sdk-js, build, size, smoke. Code review of `git diff origin/main...HEAD`. Push, check `gh pr checks`.
+- [x] Lint, typecheck, format check, unit tests for sdk-js, build, size, smoke. Code review of `git diff origin/main...HEAD`. Push, check `gh pr checks`.

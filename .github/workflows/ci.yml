@@ -103,6 +103,7 @@ jobs:
         run: |
           pnpm --filter @toggle-ctrl/js exec playwright install --with-deps chromium
           node packages/sdk-js/smoke/browser.mjs
+          node packages/sdk-js/smoke/devtools.mjs
 
       - name: Set up Deno
         uses: denoland/setup-deno@v2
