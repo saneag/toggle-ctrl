@@ -45,6 +45,12 @@ function makeService(role = "ADMIN", states = { dev: false, prod: false }) {
   const upsertState = vi.fn().mockResolvedValue({});
   const createEvent = vi.fn().mockResolvedValue({});
   const transaction = {
+    $queryRaw: vi.fn().mockResolvedValue([]),
+    environment: {
+      findMany: vi.fn().mockResolvedValue(environments),
+      update: updateEnvironment,
+      updateMany: updateManyEnvironments,
+    },
     featureToggle: {
       create: createToggle,
       findUniqueOrThrow: vi.fn().mockResolvedValue(toggle),
@@ -55,7 +61,6 @@ function makeService(role = "ADMIN", states = { dev: false, prod: false }) {
       upsert: upsertState,
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
-    environment: { update: updateEnvironment, updateMany: updateManyEnvironments },
     featureToggleAuditEvent: { create: createEvent },
   };
   const prisma = {

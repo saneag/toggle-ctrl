@@ -11,6 +11,7 @@ function makeService(role = "ADMIN", environmentCount = 2) {
   const createdEnvironment = { id: "env-new", name: "Staging" };
   const createMany = vi.fn().mockResolvedValue({ count: 2 });
   const tx = {
+    $queryRaw: vi.fn().mockResolvedValue([]),
     environment: {
       aggregate: vi.fn().mockResolvedValue({ _max: { position: 1 } }),
       create: vi.fn().mockResolvedValue(createdEnvironment),

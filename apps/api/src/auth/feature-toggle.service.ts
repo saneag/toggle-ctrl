@@ -32,6 +32,7 @@ import {
   toTargetingData,
 } from "./feature-toggle.util.js";
 import { readId, readIds } from "./http.util.js";
+import { lockOrganization } from "./organization-lock.util.js";
 import { readEvaluationUser, readTargeting } from "./targeting-validation.util.js";
 import { evaluateToggle } from "./targeting.util.js";
 import type { EnvironmentSummary } from "./types/environment.types.js";
@@ -133,6 +134,11 @@ export class FeatureToggleService {
     }
     try {
       return await this.prisma.$transaction(async (tx) => {
+        await lockOrganization(tx, organizationId);
+        const currentEnvironments = await tx.environment.findMany({
+          where: { organizationId },
+          select: { id: true },
+        });
         const created = await tx.featureToggle.create({
           data: {
             organizationId,
@@ -142,7 +148,7 @@ export class FeatureToggleService {
           },
         });
         await tx.featureToggleEnvironmentState.createMany({
-          data: environments.map((environment) => ({
+          data: currentEnvironments.map((environment) => ({
             featureToggleId: created.id,
             environmentId: environment.id,
             enabled: enabledIn.includes(environment.id),
@@ -242,6 +248,11 @@ export class FeatureToggleService {
     }
 
     return this.prisma.$transaction(async (tx) => {
+      const changes = {
+        ...(patch.enabled === undefined ? {} : { enabled: patch.enabled }),
+        ...(patch.targeting === undefined ? {} : { targeting: toTargetingData(patch.targeting) }),
+        updatedById: user.id,
+      };
       const data = {
         enabled: after.enabled,
         targeting: toTargetingData(after.targeting as Targeting | null),
@@ -255,7 +266,7 @@ export class FeatureToggleService {
           },
         },
         create: { featureToggleId: toggleId, environmentId: environment.id, ...data },
-        update: data,
+        update: changes,
       });
       await tx.environment.update({
         where: { id: environment.id },

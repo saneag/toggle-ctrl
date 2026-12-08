@@ -12,6 +12,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { generatePublicId, readEnvironmentName, readProtectedFlag } from "./environment.util.js";
 import { isUniqueConstraintError } from "./feature-toggle.util.js";
 import { readIds } from "./http.util.js";
+import { lockOrganization } from "./organization-lock.util.js";
 import type { EnvironmentInput, EnvironmentView } from "./types/environment.types.js";
 import { requireWorkspaceRole } from "./workspace-access.util.js";
 
@@ -52,6 +53,7 @@ export class EnvironmentService {
       input.isProtected === undefined ? false : readProtectedFlag(input.isProtected);
     try {
       return await this.prisma.$transaction(async (tx) => {
+        await lockOrganization(tx, organizationId);
         const last = await tx.environment.aggregate({
           where: { organizationId },
           _max: { position: true },
@@ -146,6 +148,7 @@ export class EnvironmentService {
       throw new BadRequestException("Type the environment name to confirm deletion");
     }
     return this.prisma.$transaction(async (tx) => {
+      await lockOrganization(tx, organizationId);
       const count = await tx.environment.count({ where: { organizationId } });
       if (count <= 1) {
         throw new HttpException("The last environment cannot be deleted", HttpStatus.CONFLICT);
