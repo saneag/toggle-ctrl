@@ -63,10 +63,13 @@ or touch dev or production databases. Merging and deploying stay with you.
 
 A large task can outgrow one session. When a session's conversation gets compacted, slows down, or
 finishes about 8 plan tasks, it stops at a clean point and pushes its branch. It then saves a
-continuation prompt to `/Users/end51160/Developer/me/toggle-ctrl-worktrees/handoffs/<branch>-part-<N>.md`, gives you a
+continuation prompt to `docs/superpowers/handoffs/<branch>-part-<N>.md` in its branch, commits
+and pushes it, gives you a
 one-line prompt that points to that file, and asks you to start a new session with it. The new session continues in the same worktree
 and branch and follows the same rule, so a task can span several sessions. Only the last session in
-the chain opens the PR.
+the chain opens the PR, after deleting the hand-off notes. Sessions also push their branch after every
+completed task, so a crash or a reinstall loses at most one task. See [RESTORE.md](RESTORE.md) to
+continue on a new or wiped computer.
 
 ## Your checklist per wave
 

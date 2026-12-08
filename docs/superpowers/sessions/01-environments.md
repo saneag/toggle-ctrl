@@ -37,7 +37,7 @@ Work autonomously. Only stop to ask me when you are truly blocked.
 4. Use the superpowers `writing-plans` skill to write `docs/superpowers/plans/2026-12-07-01-environments-plan.md`: small test-first tasks with exact files and verification commands. Commit it as the first commit on your branch. Copy it to the server:
    `tar -C docs/superpowers -cf - plans/2026-12-07-01-environments-plan*.md | ssh home-server 'tar -C "/DATA/All Data/toggle-ctrl" -xf -'`
    If the server is unreachable (it is on the home network), skip the copy and mention it in your final message.
-5. Implement the plan with the `subagent-driven-development` (or `executing-plans`) and `test-driven-development` skills. Commit after each task.
+5. Implement the plan with the `subagent-driven-development` (or `executing-plans`) and `test-driven-development` skills. After each completed task, commit and push the branch (`git push -u origin environments`), so a crash or a reinstall loses at most one task.
 6. Before finishing: `verification-before-completion` skill, then a code-review agent on `git diff origin/main...HEAD`. Fix real findings.
 
 ### Machine safety (strict)
@@ -69,7 +69,7 @@ To hand off:
 1. Reach a clean point: finish or revert the task in progress, make sure the tests for completed tasks pass, and commit.
 2. Tick the completed tasks in the plan file, commit, and push the branch `environments` (pre-approved).
 3. Stop every dev server you started and release the test lock if you hold it. Keep the worktree.
-4. Write the next prompt to `/Users/end51160/Developer/me/toggle-ctrl-worktrees/handoffs/environments-part-<N>.md` (create the folder; it is outside git) using this template, filled in:
+4. Write the next prompt to `docs/superpowers/handoffs/environments-part-<N>.md` inside your worktree using this template, filled in, then commit it and push the branch so it survives a reinstall:
 
    ```markdown
    # Session 01, part <N>: continue environments
@@ -85,13 +85,16 @@ To hand off:
    - Questions for Alex so far: <list>
    - Needs Alex so far: <list>
 
+   If the worktree is missing (for example after a reinstall), follow RESTORE.md in
+   /Users/end51160/Developer/me/toggle-ctrl-sessions/docs/superpowers/sessions/ first.
+
    Start by running `git status` and the tests for the last completed task to confirm the state,
    then continue with the next task. Apply the same hand-off rule if this session also gets large.
    ```
 
-5. Tell me exactly: "This session is getting large and slow. Start a new session with this prompt:" followed by one line in a code block: `Read /Users/end51160/Developer/me/toggle-ctrl-worktrees/handoffs/environments-part-<N>.md and continue the work it describes.` Then stop.
+5. Tell me exactly: "This session is getting large and slow. Start a new session with this prompt:" followed by one line in a code block: `Read /Users/end51160/Developer/me/toggle-ctrl-worktrees/environments/docs/superpowers/handoffs/environments-part-<N>.md and continue the work it describes.` Then stop.
 
 ### Finish
 
-- Only in the session that opens the PR: remove your worktree after the PR is open and your servers are stopped: `git worktree remove ../toggle-ctrl-worktrees/environments` (keep the branch).
+- Only in the session that opens the PR: first delete `docs/superpowers/handoffs/` (if it exists) in its own commit, so hand-off notes never reach main. Then remove your worktree after the PR is open and your servers are stopped: `git worktree remove ../toggle-ctrl-worktrees/environments` (keep the branch).
 - Final message to me: the PR link and the "Needs Alex" list. Nothing else.
