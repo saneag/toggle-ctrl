@@ -26,6 +26,7 @@ import { DashboardSectionHeader } from "./dashboard-section-header.js";
 import { DashboardWelcome } from "./dashboard-welcome.js";
 import { DeleteWorkspaceDialog } from "./delete-workspace-dialog.js";
 import { FeatureTogglePanel } from "./feature-toggle-panel.js";
+import { FirstRunChecklist } from "./first-run-checklist.js";
 import { InviteForm } from "./invite-form.js";
 import { MembersPanel } from "./members-panel.js";
 import { PendingInvitations } from "./pending-invitations.js";
@@ -154,6 +155,7 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                   <DashboardSectionCards
                     onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
                   />
+                  <FirstRunChecklist organizationId={activeId} userId={user.id} />
                   <UsageCard organizationId={activeId} />
                 </>
               ) : (
