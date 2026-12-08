@@ -39,6 +39,7 @@
     "dotenv": "^18.0.8",
     "nodemailer": "^10.1.0",
     "pg": "^8.23.1",
+    "pino": "^10.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
