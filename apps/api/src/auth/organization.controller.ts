@@ -106,6 +106,18 @@ export class OrganizationController {
     return this.organizations.update(user.id, organizationId, readBody(body));
   }
 
+  @Post(":organizationId/transfer-ownership")
+  async transferOwnership(
+    @Req() request: Request,
+    @Headers("x-csrf-token") csrf: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.sessions.authenticate(readSessionCookie(request));
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    return this.organizations.transferOwnership(user.id, organizationId, readBody(body));
+  }
+
   @Delete(":organizationId")
   async delete(
     @Req() request: Request,

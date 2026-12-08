@@ -20,6 +20,8 @@ import { MembershipController } from "./membership.controller.js";
 import { MembershipService } from "./membership.service.js";
 import { OrganizationController } from "./organization.controller.js";
 import { OrganizationService } from "./organization.service.js";
+import { PlanReportService } from "./plan-report.service.js";
+import { PlanController } from "./plan.controller.js";
 import { SdkKeyController } from "./sdk-key.controller.js";
 import { SdkKeyService } from "./sdk-key.service.js";
 import { SessionService } from "./session.service.js";
@@ -37,6 +39,7 @@ import { UsageController } from "./usage.controller.js";
     FeatureToggleController,
     SdkKeyController,
     UsageController,
+    PlanController,
     PublicFeatureToggleController,
   ],
   providers: [
@@ -51,6 +54,7 @@ import { UsageController } from "./usage.controller.js";
     FeatureToggleService,
     FeatureToggleRetentionService,
     UsageReportService,
+    PlanReportService,
   ],
 })
 export class AuthModule {}

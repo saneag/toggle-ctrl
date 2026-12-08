@@ -1,8 +1,17 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from "@nestjs/common";
 
-import { PlanLimitsService } from "../plans/plan-limits.service.js";
+import { PlanLimitsService, effectivePlan } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { QuotaService } from "../usage/quota.service.js";
 import { defaultEnvironmentData } from "./environment.util.js";
+import { readId } from "./http.util.js";
+import { lockOrganization } from "./organization-lock.util.js";
 import {
   assertValidOrganizationSearch,
   readOrganizationUpdate,
@@ -13,6 +22,7 @@ import type { OrganizationSummary } from "./types/organization-summary.js";
 import type {
   CreateOrganizationInput,
   DeleteOrganizationInput,
+  TransferOwnershipInput,
   UpdateOrganizationInput,
 } from "./types/request-payloads.js";
 import { requireWorkspaceRole } from "./workspace-access.util.js";
@@ -22,6 +32,7 @@ export class OrganizationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly planLimits: PlanLimitsService,
+    private readonly quota: QuotaService,
   ) {}
 
   async getFavoriteIds(userId: string): Promise<string[]> {
@@ -114,9 +125,23 @@ export class OrganizationService {
     const { role } = await requireWorkspaceRole(this.prisma, userId, organizationId);
     const organization = await this.prisma.organization.findUniqueOrThrow({
       where: { id: organizationId },
-      select: { id: true, name: true, icon: true, color: true },
+      select: {
+        id: true,
+        name: true,
+        icon: true,
+        color: true,
+        ownerId: true,
+        owner: { select: { plan: true, isSuperAdmin: true } },
+      },
     });
-    return { ...organization, role };
+    const { owner, ...fields } = organization;
+    return {
+      ...fields,
+      role,
+      isOwner: organization.ownerId === userId,
+      plan: effectivePlan(owner),
+      readOnly: await this.planLimits.isReadOnly(organizationId),
+    };
   }
 
   async setFavorite(userId: string, organizationId: string, isFavorite: boolean) {
@@ -231,6 +256,47 @@ export class OrganizationService {
 
     const data = readOrganizationUpdate(input);
     return this.prisma.organization.update({ where: { id: organizationId }, data });
+  }
+
+  async transferOwnership(userId: string, organizationId: string, input: TransferOwnershipInput) {
+    const newOwnerId = readId(input.userId, "User ID");
+    const { role } = await requireWorkspaceRole(this.prisma, userId, organizationId);
+    if (role !== "ADMIN") throw new ForbiddenException("Admin access is required");
+
+    await this.prisma.$transaction(async (tx) => {
+      await lockOrganization(tx, organizationId);
+      const organization = await tx.organization.findUniqueOrThrow({
+        where: { id: organizationId },
+        select: { ownerId: true },
+      });
+      if (newOwnerId === organization.ownerId) {
+        throw new BadRequestException("This member already owns the workspace");
+      }
+      const target = await tx.membership.findUnique({
+        where: { organizationId_userId: { organizationId, userId: newOwnerId } },
+        select: { user: { select: { deactivatedAt: true, deletedAt: true } } },
+      });
+      if (!target || target.user.deactivatedAt || target.user.deletedAt) {
+        throw new BadRequestException("The new owner must be an active member of this workspace");
+      }
+      await this.planLimits.assertCanCreate("workspaces", { userId: newOwnerId }, tx);
+
+      // Only one admin is allowed per workspace, so the previous owner steps down first.
+      await tx.membership.update({
+        where: { organizationId_userId: { organizationId, userId: organization.ownerId } },
+        data: { role: "MANAGER" },
+      });
+      await tx.membership.update({
+        where: { organizationId_userId: { organizationId, userId: newOwnerId } },
+        data: { role: "ADMIN" },
+      });
+      await tx.organization.update({
+        where: { id: organizationId },
+        data: { ownerId: newOwnerId },
+      });
+    });
+    this.quota.invalidate(organizationId);
+    return { id: organizationId, ownerId: newOwnerId };
   }
 
   async delete(userId: string, organizationId: string, input: DeleteOrganizationInput) {

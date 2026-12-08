@@ -225,27 +225,16 @@ export class AuthService {
         throw new UnauthorizedException("Account confirmation failed");
       }
 
-      const memberships = await tx.membership.findMany({
-        where: { userId, role: "ADMIN" },
-        include: { organization: { select: { id: true, name: true } } },
+      const ownedWorkspaces = await tx.organization.findMany({
+        where: { ownerId: userId },
+        select: { name: true },
+        orderBy: { name: "asc" },
       });
-      const organizationsWithoutAnotherAdmin: string[] = [];
-      for (const membership of memberships) {
-        const anotherAdmin = await tx.membership.findFirst({
-          where: {
-            organizationId: membership.organizationId,
-            userId: { not: userId },
-            role: "ADMIN",
-          },
-          select: { userId: true },
-        });
-        if (!anotherAdmin) organizationsWithoutAnotherAdmin.push(membership.organization.name);
-      }
-
-      if (organizationsWithoutAnotherAdmin.length) {
+      if (ownedWorkspaces.length) {
+        const names = ownedWorkspaces.map((workspace) => workspace.name);
         throw new ConflictException({
-          message: `Assign another admin in these workspaces before deleting your account: ${organizationsWithoutAnotherAdmin.join(", ")}.`,
-          workspaces: organizationsWithoutAnotherAdmin,
+          message: `Transfer or delete these workspaces before deleting your account: ${names.join(", ")}.`,
+          workspaces: names,
         });
       }
 

@@ -1,7 +1,14 @@
 import request from "supertest";
 
 import type { TestClient, TestContext } from "./support/e2e.types.js";
-import { api, createLegacySdkKey, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
+import {
+  api,
+  createLegacySdkKey,
+  createTestApp,
+  setPlan,
+  signUp,
+  uniqueEmail,
+} from "./support/test-app.js";
 
 type EnvironmentBody = {
   id: string;
@@ -28,6 +35,7 @@ describe("Environments", () => {
   beforeAll(async () => {
     context = await createTestApp();
     owner = await signUp(context, { organizationName: "Envs", email: uniqueEmail("owner") });
+    await setPlan(context, owner, "PRO");
     manager = await signUp(context, { email: uniqueEmail("manager") });
     viewer = await signUp(context, { email: uniqueEmail("viewer") });
     organizationId = (await api(owner, "get", "/organizations?scopes=admin").expect(200)).body
