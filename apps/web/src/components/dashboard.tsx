@@ -18,6 +18,7 @@ import { getOrganization } from "../utils/get-organization.js";
 import { removeMembers } from "../utils/remove-members.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
+import { ConnectPage } from "./connect-page.js";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog.js";
 import { DashboardHeader, DashboardLoading } from "./dashboard-header.js";
 import { DashboardSectionCards } from "./dashboard-section-cards.js";
@@ -183,6 +184,8 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                       selectedStatuses={memberDirectory.selectedStatuses}
                       onSelectedStatusesChange={memberDirectory.setSelectedStatuses}
                     />
+                  ) : section === "connect" ? (
+                    <ConnectPage organizationId={activeId} />
                   ) : (
                     <FeatureTogglePanel organizationId={activeId} role={organization.role} />
                   )}

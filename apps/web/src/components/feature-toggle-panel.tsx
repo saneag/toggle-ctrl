@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { useSearchParams } from "react-router-dom";
+
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -43,7 +45,18 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
   const [deletingToggle, setDeletingToggle] = useState<FeatureToggle | null>(null);
   const [targetingToggle, setTargetingToggle] = useState<FeatureToggle | null>(null);
   const [isDeletedDialogOpen, setIsDeletedDialogOpen] = useState(false);
-  const [view, setView] = useState("toggles");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view") === "keys" ? "keys" : "toggles";
+  const setView = (value: string) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value === "keys") next.set("view", "keys");
+        else next.delete("view");
+        return next;
+      },
+      { replace: true },
+    );
   const queryClient = useQueryClient();
   const queryKey = ["feature-toggles", organizationId];
   const deletedQueryKey = ["deleted-feature-toggles", organizationId];
