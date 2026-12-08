@@ -3,6 +3,7 @@ packages:
   - "packages/*"
   - "examples/react-vite"
   - "examples/vue-vite"
+  - "examples/sveltekit"
 overrides:
   "@hono/node-server": ">=2.1.6"
   "@vitest/mocker": ">=4.1.12"
