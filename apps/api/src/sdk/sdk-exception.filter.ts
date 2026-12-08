@@ -20,6 +20,9 @@ export class SdkExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
 
     if (exception instanceof SdkError) {
+      if (exception.retryAfterSeconds) {
+        response.setHeader("Retry-After", String(exception.retryAfterSeconds));
+      }
       response.status(exception.getStatus()).json(sdkErrorBody(exception.code, exception.message));
       return;
     }

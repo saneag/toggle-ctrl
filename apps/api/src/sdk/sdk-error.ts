@@ -7,6 +7,7 @@ export class SdkError extends HttpException {
     status: number,
     readonly code: SdkErrorCode,
     message: string,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message, status);
   }
