@@ -116,6 +116,10 @@ Each workspace has boolean feature toggles. In each environment the on/off switc
 3. The first matching rule applies. A rule has one or more conditions (`is`, `is not`, `is one of`, `contains`, `starts with`, `ends with` on a user attribute; all must match) and serves on, off, or a percentage rollout. A condition on an attribute the user does not have never matches.
 4. Otherwise the default rollout percentage applies (100% by default).
 
+The toggle list has a search box (name and description) and filters for state in the selected environment and "has targeting". They are kept in the URL, so a filtered view can be shared; the API accepts them as `search`, `state=on|off`, and `targeted=true` on `GET /api/organizations/:id/feature-toggles`. Deleting a toggle asks for confirmation first.
+
+The workspace page also has a "Connect your app" section (`/workspaces/:id/connect`) with install commands and snippets per framework, pre-filled with the selected environment's client key (the snippets live in `apps/web/src/components/connect-snippets.ts` and must match the SDK READMEs). The overview shows a 30-day SDK request chart, the monthly quota for Free workspaces, and a dismissible first-run checklist.
+
 Percentages use a stable hash of the toggle and the user key, so a user always gets the same answer and raising a percentage only adds users. Targeting is edited from the people icon on a toggle (managers and admins), where you can also test a user before saving.
 
 Applications ask the public SDK API for a user's flags with an environment SDK key (client or server). CORS is open for `/api/sdk/*`, and the OpenAPI document is at `/api/sdk/v1/openapi.json`:

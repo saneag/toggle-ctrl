@@ -16,7 +16,7 @@ export type SidebarProps = {
   canCreate: boolean;
   onLogout: () => void;
 };
-export type WorkspaceSection = "members" | "feature-toggles";
+export type WorkspaceSection = "members" | "feature-toggles" | "connect";
 export type DashboardProps = {
   user: CurrentUser;
   organizationId?: string;

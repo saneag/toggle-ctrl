@@ -1,4 +1,4 @@
-import { ToggleLeft, Users } from "lucide-react";
+import { Plug, ToggleLeft, Users } from "lucide-react";
 
 import type { DashboardSectionCardsProps } from "./dashboard.types.js";
 
@@ -25,6 +25,17 @@ export function DashboardSectionCards({ onSelectSection }: DashboardSectionCards
         <h2 className="font-semibold">Feature toggles</h2>
         <p className="text-muted-foreground mt-1 text-sm">
           View the feature toggles for this workspace.
+        </p>
+      </button>
+      <button
+        className="border-border bg-card hover:bg-accent/50 focus-visible:ring-ring rounded-xl border p-6 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        onClick={() => onSelectSection("connect")}
+        type="button"
+      >
+        <Plug aria-hidden="true" className="text-primary mb-5 size-6" />
+        <h2 className="font-semibold">Connect your app</h2>
+        <p className="text-muted-foreground mt-1 text-sm">
+          Install the SDK and copy a snippet with your client key.
         </p>
       </button>
     </div>

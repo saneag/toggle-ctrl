@@ -9,7 +9,7 @@ import { AuthScreen } from "./components/auth-screen.js";
 import { ForgotPasswordForm } from "./components/forgot-password-form.js";
 import { SetPasswordForm } from "./components/set-password-form.js";
 import { Button } from "./components/ui/button.js";
-import type { WorkspaceRouteProps } from "./components/workspace.types.js";
+import type { WorkspaceRouteProps, WorkspaceSection } from "./components/workspace.types.js";
 import { usePageTitle } from "./hooks/use-page-title.js";
 import { getCurrentUser } from "./utils/get-current-user.js";
 
@@ -159,19 +159,21 @@ export function App() {
   );
 }
 
+const workspaceSections = ["members", "feature-toggles", "connect"];
+
 function WorkspaceRoute({ user }: WorkspaceRouteProps) {
   const { organizationId, section } = useParams();
   if (!organizationId) {
     return <Navigate to="/" replace />;
   }
-  if (section && section !== "members" && section !== "feature-toggles") {
+  if (section && !workspaceSections.includes(section)) {
     return <Navigate to={`/workspaces/${organizationId}`} replace />;
   }
   return (
     <Dashboard
       user={user}
       organizationId={organizationId}
-      section={section === "members" || section === "feature-toggles" ? section : null}
+      section={section ? (section as WorkspaceSection) : null}
     />
   );
 }

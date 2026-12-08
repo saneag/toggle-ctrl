@@ -5,6 +5,18 @@ import { ArrowLeft, RefreshCw, UserPlus } from "lucide-react";
 import type { DashboardSectionHeaderProps } from "./dashboard.types.js";
 import { Button } from "./ui/button.js";
 
+const sectionText = {
+  members: { title: "Members", description: "People who can access this workspace." },
+  "feature-toggles": {
+    title: "Feature toggles",
+    description: "Feature toggles for this workspace.",
+  },
+  connect: {
+    title: "Connect your app",
+    description: "Install the SDK and copy a snippet for your framework.",
+  },
+};
+
 export function DashboardSectionHeader({
   section,
   isAdmin,
@@ -27,12 +39,8 @@ export function DashboardSectionHeader({
           <ArrowLeft aria-hidden="true" className="size-4" />
         </Button>
         <div>
-          <h1 className="font-semibold">{section === "members" ? "Members" : "Feature toggles"}</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            {section === "members"
-              ? "People who can access this workspace."
-              : "Feature toggles for this workspace."}
-          </p>
+          <h1 className="font-semibold">{sectionText[section].title}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{sectionText[section].description}</p>
         </div>
       </div>
       {section === "members" && (
