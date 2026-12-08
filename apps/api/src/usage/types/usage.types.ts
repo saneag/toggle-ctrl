@@ -46,6 +46,8 @@ export type OrganizationQuotaState = {
   free: boolean;
   month: string;
   count: number;
+  loadedAt: number;
+  notified: Set<number>;
 };
 
 export type UsageReport = {

@@ -37,3 +37,11 @@ export type AccountSetupEmailInput = {
   url: string;
   webUrl: string;
 };
+export type QuotaEmailInput = {
+  name: string;
+  workspaceName: string;
+  threshold: 80 | 100;
+  quota: number;
+  url: string;
+  webUrl: string;
+};
