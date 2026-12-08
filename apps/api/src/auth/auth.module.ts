@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { SdkModule } from "../sdk/sdk.module.js";
+import { UsageModule } from "../usage/usage.module.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
 import { EmailService } from "./email.service.js";
@@ -21,9 +22,11 @@ import { OrganizationService } from "./organization.service.js";
 import { SdkKeyController } from "./sdk-key.controller.js";
 import { SdkKeyService } from "./sdk-key.service.js";
 import { SessionService } from "./session.service.js";
+import { UsageReportService } from "./usage-report.service.js";
+import { UsageController } from "./usage.controller.js";
 
 @Module({
-  imports: [SdkModule],
+  imports: [SdkModule, UsageModule],
   controllers: [
     AuthController,
     OrganizationController,
@@ -32,6 +35,7 @@ import { SessionService } from "./session.service.js";
     EnvironmentController,
     FeatureToggleController,
     SdkKeyController,
+    UsageController,
     PublicFeatureToggleController,
   ],
   providers: [
@@ -45,6 +49,7 @@ import { SessionService } from "./session.service.js";
     SdkKeyService,
     FeatureToggleService,
     FeatureToggleRetentionService,
+    UsageReportService,
   ],
 })
 export class AuthModule {}

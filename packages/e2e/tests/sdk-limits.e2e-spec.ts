@@ -96,8 +96,42 @@ describe("SDK rate limits and usage", () => {
     expect(rows.reduce((sum, row) => sum + row.rateLimited, 0)).toBe(1);
     expect(rows[0]!.environmentId).toBe(production.id);
 
+    const today = new Date().toISOString().slice(0, 10);
+    const report = await api(
+      owner,
+      "get",
+      `/organizations/${organizationId}/usage?from=${today}&to=${today}`,
+    ).expect(200);
+    expect(report.body).toMatchObject({
+      monthToDate: 5,
+      quota: 5,
+      items: [{ date: today, environmentId: production.id, requests: 5, rateLimited: 1 }],
+    });
+    expect(new Date(report.body.resetsAt).getUTCDate()).toBe(1);
+    await api(owner, "get", `/organizations/${organizationId}/usage?from=${today}`).expect(400);
+    await api(
+      owner,
+      "get",
+      `/organizations/${organizationId}/usage?from=2026-01-01&to=2026-12-31`,
+    ).expect(400);
+    const stranger = await signUp(context, {
+      email: uniqueEmail("stranger"),
+      organizationName: "Stranger",
+    });
+    await api(
+      stranger,
+      "get",
+      `/organizations/${organizationId}/usage?from=${today}&to=${today}`,
+    ).expect(403);
+
     await prisma.user.update({ where: { id: owner.userId }, data: { plan: "PRO" } });
     context.app.get(QuotaService).invalidate(organizationId);
+    const proReport = await api(
+      owner,
+      "get",
+      `/organizations/${organizationId}/usage?from=${today}&to=${today}`,
+    ).expect(200);
+    expect(proReport.body.quota).toBeNull();
     const keyThree = (await api(owner, "post", keysPath).send({ type: "CLIENT" }).expect(201)).body
       .key as string;
     await flags(keyThree).expect(200);

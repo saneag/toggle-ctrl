@@ -26,9 +26,8 @@ export class QuotaService {
   async check(organizationId: string): Promise<QuotaStatus> {
     const state = await this.getState(organizationId);
     if (!state.free || state.count < this.quota) return { blocked: false, retryAfterSeconds: 0 };
-    const now = new Date(this.clock.now());
-    const nextMonth = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
-    return { blocked: true, retryAfterSeconds: Math.ceil((nextMonth - now.getTime()) / 1000) };
+    const resetsAt = this.nextReset().getTime();
+    return { blocked: true, retryAfterSeconds: Math.ceil((resetsAt - this.clock.now()) / 1000) };
   }
 
   onCounted(organizationId: string): void {
@@ -44,9 +43,25 @@ export class QuotaService {
     }
   }
 
+  async summary(
+    organizationId: string,
+  ): Promise<{ quota: number | null; monthToDate: number; resetsAt: Date }> {
+    const state = await this.getState(organizationId);
+    return {
+      quota: state.free ? this.quota : null,
+      monthToDate: await this.usage.monthToDate(organizationId),
+      resetsAt: this.nextReset(),
+    };
+  }
+
   // Call after a plan change (for example an upgrade to Pro) so the new plan applies at once.
   invalidate(organizationId: string): void {
     this.states.delete(organizationId);
+  }
+
+  private nextReset(): Date {
+    const now = new Date(this.clock.now());
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   }
 
   private currentMonth(): string {
