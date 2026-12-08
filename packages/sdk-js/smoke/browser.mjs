@@ -3,17 +3,18 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { chromium } from "playwright";
 
-const bundle = await readFile(new URL("../dist/index.js", import.meta.url), "utf8");
 const page =
   '<script type="module">import { createClient } from "/sdk.js";' +
   "const client = createClient({ defaults: { a: true } }); await client.ready();" +
   "client.overrides.set('b', true);" +
   "window.result = { status: client.status, a: client.isEnabled('a'), b: client.isEnabled('b') };</script>";
 
-const server = createServer((request, response) => {
-  const isSdk = request.url === "/sdk.js";
-  response.setHeader("Content-Type", isSdk ? "text/javascript" : "text/html");
-  response.end(isSdk ? bundle : page);
+// The bundle imports a shared chunk, so the whole dist folder is served.
+const server = createServer(async (request, response) => {
+  const name = request.url === "/sdk.js" ? "index.js" : request.url.slice(1);
+  const isScript = name.endsWith(".js");
+  response.setHeader("Content-Type", isScript ? "text/javascript" : "text/html");
+  response.end(isScript ? await readFile(new URL(`../dist/${name}`, import.meta.url)) : page);
 }).listen(0);
 const { port } = server.address();
 

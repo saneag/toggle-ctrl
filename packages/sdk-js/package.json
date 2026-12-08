@@ -23,6 +23,16 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
+    },
+    "./devtools": {
+      "import": {
+        "types": "./dist/devtools/index.d.ts",
+        "default": "./dist/devtools/index.js"
+      },
+      "require": {
+        "types": "./dist/devtools/index.d.cts",
+        "default": "./dist/devtools/index.cjs"
+      }
     }
   },
   "files": [
@@ -41,7 +51,7 @@
     "pretypecheck": "pnpm --filter @toggle-ctrl/evaluator build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "size": "size-limit",
-    "smoke": "node smoke/node.mjs && node smoke/browser.mjs"
+    "smoke": "node smoke/node.mjs && node smoke/browser.mjs && node smoke/devtools.mjs"
   },
   "devDependencies": {
     "@size-limit/file": "^12.0.0",
@@ -50,6 +60,7 @@
     "@toggle-ctrl/typescript-config": "workspace:*",
     "@types/node": "^24.0.0",
     "eslint": "10.9.1",
+    "happy-dom": "^21.0.4",
     "playwright": "^1.65.2",
     "size-limit": "^12.0.0",
     "tsup": "^8.5.0",

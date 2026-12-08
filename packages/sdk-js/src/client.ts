@@ -1,12 +1,14 @@
 import { evaluateToggle, murmurhash3_32, toUtf8Bytes } from "@toggle-ctrl/evaluator";
 
 import { loadAnonymousKey } from "./anonymous-key.js";
+import { isDevtoolsSwitchOn, loadDevtools, registerClient } from "./devtools-registry.js";
 import { requestJson } from "./http.js";
 import { storageKeys } from "./keys.js";
 import { resolveFlag } from "./precedence.js";
 import { localStorageAdapter, memoryStorage, readJson, writeJson } from "./storage.js";
 import type {
   CacheEntry,
+  ClientMode,
   ClientOptions,
   ClientStatus,
   FlagDetails,
@@ -21,8 +23,6 @@ import type {
 } from "./types.js";
 
 export const defaultBaseUrl = "https://toggle-ctrl.sanea.dev/api";
-
-type Mode = "local" | "client" | "server";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof document !== "undefined";
@@ -41,7 +41,7 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
   const fetchFunction = options.fetch ?? globalThis.fetch?.bind(globalThis);
   const key = options.key;
 
-  let mode: Mode = "local";
+  let mode: ClientMode = "local";
   if (key?.startsWith("tc_client_")) mode = "client";
   else if (key?.startsWith("tc_server_")) mode = "server";
   else if (key) logger.error("[toggle-ctrl] The SDK key is not valid. Running in local mode.");
@@ -66,6 +66,7 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
   let toggles = new Map<string, RuleToggle>();
   let etag: string | null = null;
   let environmentId: string | undefined;
+  let environmentName: string | undefined;
   let user: SdkUser = options.user ?? {};
   let userKey = user.key ?? "";
   let fetchCount = 0;
@@ -138,6 +139,7 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
     const body = result?.body as FlagsResponse | undefined;
     if (result?.status === 200 && body && typeof body.flags === "object" && body.flags) {
       serverFlags = body.flags;
+      environmentName = body.environment.name;
       status = "ready";
       await learnEnvironment(body.environment.id);
       const entry: CacheEntry = { flags: body.flags, evaluatedAt: body.evaluatedAt };
@@ -161,6 +163,7 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
     if (result?.status === 200 && body && Array.isArray(body.toggles)) {
       toggles = new Map(body.toggles.map((toggle) => [toggle.name, toggle]));
       etag = result.etag;
+      environmentName = body.environment.name;
       status = "ready";
       await learnEnvironment(body.environment.id);
       if (options.storage) {
@@ -256,7 +259,7 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
     notify();
   }
 
-  return {
+  const client: ToggleCtrlClient = {
     ready: () => readyPromise,
     isEnabled: (name, given) => getDetails(name, given).value,
     getAll(given) {
@@ -313,6 +316,43 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
     destroy() {
       destroyed = true;
       listeners.clear();
+      unregister?.();
     },
   };
+
+  // Devtools asks the service once for reasons. The answer is shown only, never applied.
+  async function loadReasons(): Promise<Record<string, string>> {
+    if (mode !== "client") return {};
+    const result = await request("POST", "/sdk/v1/flags?reasons=true", {
+      user: { key: userKey, attributes: user.attributes ?? {} },
+    });
+    const body = result?.body as FlagsResponse | undefined;
+    const reasons: Record<string, string> = {};
+    for (const [name, reason] of Object.entries(body?.reasons ?? {})) reasons[name] = reason.kind;
+    return reasons;
+  }
+
+  let unregister: (() => void) | undefined;
+  if (isBrowser() && options.devtools !== false && isDevtoolsSwitchOn()) {
+    unregister = registerClient({
+      client,
+      loadReasons,
+      info: () => ({
+        environmentName,
+        mode,
+        overrideNames: Object.keys(overrides),
+        knownNames: [
+          ...Object.keys(defaults),
+          ...Object.keys(cachedFlags),
+          ...Object.keys(serverFlags),
+          ...toggles.keys(),
+        ],
+        serverNames: [...Object.keys(serverFlags), ...toggles.keys()],
+        serverReady: status === "ready",
+      }),
+    });
+    loadDevtools(logger);
+  }
+
+  return client;
 }
