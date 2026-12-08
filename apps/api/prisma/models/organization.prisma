@@ -8,5 +8,6 @@ model Organization {
   memberships         Membership[]
   invitations         Invitation[]
   featureToggles      FeatureToggle[]
+  environments        Environment[]
   featureToggleSdkKey FeatureToggleSdkKey?
 }

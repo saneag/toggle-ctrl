@@ -1,8 +1,18 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 
 import { type EvaluationResult, type Targeting, evaluateToggle } from "@toggle-ctrl/evaluator";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import {
+  canChangeEnvironmentState,
+  canDeleteToggle,
+  pickDefaultEnvironment,
+} from "./environment.util.js";
 import {
   findActiveFeatureToggle,
   findFeatureToggle,
@@ -15,34 +25,52 @@ import {
   featureTogglePageSize,
   featureToggleRetentionMs,
   featureToggleUserInclude,
+  readEnvironmentStatePatch,
+  readFeatureToggleFields,
   readFeatureTogglePatch,
-  readFeatureToggleState,
   snapshotFeatureToggle,
   throwOnDuplicateFeatureToggleName,
   toFeatureToggleView,
   toTargetingData,
 } from "./feature-toggle.util.js";
+import { readId, readIds } from "./http.util.js";
+import { lockOrganization } from "./organization-lock.util.js";
 import { readEvaluationUser, readTargeting } from "./targeting-validation.util.js";
+import type { EnvironmentSummary } from "./types/environment.types.js";
 import type {
   DeletedFeatureToggleView,
   FeatureToggleAuditView,
+  FeatureToggleEnvironmentInput,
   FeatureToggleInput,
   FeatureTogglePageView,
-  FeatureToggleState,
+  FeatureToggleSnapshot,
 } from "./types/feature-toggle.types.js";
 import type { SessionUser } from "./types/session-user.js";
 
 export { featureToggleRetentionMs };
 
+const environmentSummarySelect = {
+  id: true,
+  name: true,
+  position: true,
+  isProtected: true,
+} as const;
+
 @Injectable()
 export class FeatureToggleService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(userId: string, organizationId: string, page = 1): Promise<FeatureTogglePageView> {
+  async list(
+    userId: string,
+    organizationId: string,
+    page = 1,
+    environmentId?: string,
+  ): Promise<FeatureTogglePageView> {
     await requireFeatureToggleMembership(this.prisma, userId, organizationId);
     if (!Number.isSafeInteger(page) || page < 1 || page > 10_000) {
       throw new BadRequestException("Feature toggle page must be between 1 and 10,000");
     }
+    const environment = await this.resolveEnvironment(organizationId, environmentId);
     const where = { organizationId, archivedAt: null };
     const [total, toggles] = await Promise.all([
       this.prisma.featureToggle.count({ where }),
@@ -55,15 +83,22 @@ export class FeatureToggleService {
       }),
     ]);
     return {
-      toggles: toggles.slice(0, featureTogglePageSize).map((toggle) => toFeatureToggleView(toggle)),
+      toggles: toggles
+        .slice(0, featureTogglePageSize)
+        .map((toggle) => toFeatureToggleView(toggle, environment.id)),
       page,
       total,
       hasMore: toggles.length > featureTogglePageSize,
     };
   }
 
-  async listDeleted(userId: string, organizationId: string): Promise<DeletedFeatureToggleView[]> {
+  async listDeleted(
+    userId: string,
+    organizationId: string,
+    environmentId?: string,
+  ): Promise<DeletedFeatureToggleView[]> {
     await requireFeatureToggleMembership(this.prisma, userId, organizationId);
+    const environment = await this.resolveEnvironment(organizationId, environmentId);
     const retentionCutoff = new Date(Date.now() - featureToggleRetentionMs);
     const toggles = await this.prisma.featureToggle.findMany({
       where: { organizationId, archivedAt: { gt: retentionCutoff } },
@@ -71,38 +106,75 @@ export class FeatureToggleService {
       include: featureToggleUserInclude,
     });
     return toggles.map((toggle) => ({
-      ...toFeatureToggleView(toggle),
+      ...toFeatureToggleView(toggle, environment.id),
       deletedAt: toggle.archivedAt!,
       deletedBy: toggle.archivedBy?.name ?? "Unknown",
     }));
   }
 
-  async create(user: SessionUser, organizationId: string, input: FeatureToggleInput) {
-    await requireFeatureToggleManager(this.prisma, user.id, organizationId);
-    const state = readFeatureToggleState(input);
+  async create(
+    user: SessionUser,
+    organizationId: string,
+    input: FeatureToggleInput,
+    environmentId?: string,
+  ) {
+    const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    const fields = readFeatureToggleFields(input);
+    const enabledIn =
+      input.enabledIn === undefined ? [] : readIds(input.enabledIn, "Environment ID");
+    const environments = await this.prisma.environment.findMany({
+      where: { organizationId },
+      select: environmentSummarySelect,
+    });
+    const view = await this.resolveEnvironment(organizationId, environmentId, environments);
+    for (const id of enabledIn) {
+      const environment = environments.find((item) => item.id === id);
+      if (!environment) throw new BadRequestException("Environment not found in this workspace");
+      this.assertCanChange(role, environment);
+    }
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const toggle = await tx.featureToggle.create({
+        await lockOrganization(tx, organizationId);
+        const currentEnvironments = await tx.environment.findMany({
+          where: { organizationId },
+          select: { id: true },
+        });
+        const created = await tx.featureToggle.create({
           data: {
             organizationId,
-            name: state.name,
-            description: state.description,
-            enabled: state.enabled,
-            targeting: toTargetingData(state.targeting),
+            ...fields,
             createdById: user.id,
             updatedById: user.id,
           },
+        });
+        await tx.featureToggleEnvironmentState.createMany({
+          data: currentEnvironments.map((environment) => ({
+            featureToggleId: created.id,
+            environmentId: environment.id,
+            enabled: enabledIn.includes(environment.id),
+            updatedById: user.id,
+          })),
+        });
+        if (enabledIn.length) {
+          await tx.environment.updateMany({
+            where: { id: { in: enabledIn } },
+            data: { rulesVersion: { increment: 1 } },
+          });
+        }
+        const toggle = await tx.featureToggle.findUniqueOrThrow({
+          where: { id: created.id },
           include: featureToggleUserInclude,
         });
+        const viewState = toggle.environmentStates.find((s) => s.environmentId === view.id);
         await tx.featureToggleAuditEvent.create({
           data: {
             featureToggleId: toggle.id,
             actorId: user.id,
             action: "CREATE",
-            afterState: snapshotFeatureToggle(toggle),
+            afterState: snapshotFeatureToggle(toggle, viewState) as object,
           },
         });
-        return toFeatureToggleView(toggle);
+        return toFeatureToggleView(toggle, view.id);
       });
     } catch (error) {
       throwOnDuplicateFeatureToggleName(error);
@@ -115,39 +187,35 @@ export class FeatureToggleService {
     organizationId: string,
     toggleId: string,
     input: FeatureToggleInput,
+    environmentId?: string,
   ) {
     await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    const environment = await this.resolveEnvironment(organizationId, environmentId);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
     const patch = readFeatureTogglePatch(input);
     const beforeState = snapshotFeatureToggle(existing);
     const afterState = { ...beforeState, ...patch };
     if (JSON.stringify(beforeState) === JSON.stringify(afterState)) {
-      return toFeatureToggleView(existing);
+      return toFeatureToggleView(existing, environment.id);
     }
 
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const { targeting, ...fields } = patch;
         const toggle = await tx.featureToggle.update({
           where: { id: toggleId },
-          data: {
-            ...fields,
-            ...(targeting !== undefined ? { targeting: toTargetingData(targeting) } : {}),
-            updatedById: user.id,
-          },
+          data: { ...patch, updatedById: user.id },
           include: featureToggleUserInclude,
         });
         await tx.featureToggleAuditEvent.create({
           data: {
             featureToggleId: toggle.id,
             actorId: user.id,
-            action:
-              patch.enabled !== undefined && Object.keys(patch).length === 1 ? "TOGGLE" : "UPDATE",
+            action: "UPDATE",
             beforeState,
             afterState: snapshotFeatureToggle(toggle),
           },
         });
-        return toFeatureToggleView(toggle);
+        return toFeatureToggleView(toggle, environment.id);
       });
     } catch (error) {
       throwOnDuplicateFeatureToggleName(error);
@@ -155,19 +223,106 @@ export class FeatureToggleService {
     }
   }
 
-  async delete(user: SessionUser, organizationId: string, toggleId: string) {
-    await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+  async updateEnvironmentState(
+    user: SessionUser,
+    organizationId: string,
+    toggleId: string,
+    environmentId: string,
+    input: FeatureToggleEnvironmentInput,
+  ) {
+    const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    const environment = await this.resolveEnvironment(organizationId, readId(environmentId, "ID"));
+    this.assertCanChange(role, environment);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
-    const beforeState = snapshotFeatureToggle(existing);
+    const patch = readEnvironmentStatePatch(input);
+    const current = existing.environmentStates.find(
+      (state) => state.environmentId === environment.id,
+    );
+    const before = { enabled: current?.enabled ?? false, targeting: current?.targeting ?? null };
+    const after = {
+      enabled: patch.enabled ?? before.enabled,
+      targeting: patch.targeting === undefined ? before.targeting : patch.targeting,
+    };
+    if (JSON.stringify(before) === JSON.stringify(after)) {
+      return toFeatureToggleView(existing, environment.id);
+    }
+
     return this.prisma.$transaction(async (tx) => {
+      const changes = {
+        ...(patch.enabled === undefined ? {} : { enabled: patch.enabled }),
+        ...(patch.targeting === undefined ? {} : { targeting: toTargetingData(patch.targeting) }),
+        updatedById: user.id,
+      };
+      const data = {
+        enabled: after.enabled,
+        targeting: toTargetingData(after.targeting as Targeting | null),
+        updatedById: user.id,
+      };
+      await tx.featureToggleEnvironmentState.upsert({
+        where: {
+          featureToggleId_environmentId: {
+            featureToggleId: toggleId,
+            environmentId: environment.id,
+          },
+        },
+        create: { featureToggleId: toggleId, environmentId: environment.id, ...data },
+        update: changes,
+      });
+      await tx.environment.update({
+        where: { id: environment.id },
+        data: { rulesVersion: { increment: 1 } },
+      });
       const toggle = await tx.featureToggle.update({
         where: { id: toggleId },
+        data: { updatedById: user.id },
+        include: featureToggleUserInclude,
+      });
+      await tx.featureToggleAuditEvent.create({
         data: {
-          archivedAt: new Date(),
-          archivedById: user.id,
-          enabled: false,
-          updatedById: user.id,
+          featureToggleId: toggleId,
+          actorId: user.id,
+          environmentId: environment.id,
+          action: patch.targeting === undefined ? "TOGGLE" : "UPDATE",
+          beforeState: snapshotFeatureToggle(existing, before) as object,
+          afterState: snapshotFeatureToggle(toggle, after) as object,
         },
+      });
+      return toFeatureToggleView(toggle, environment.id);
+    });
+  }
+
+  async delete(user: SessionUser, organizationId: string, toggleId: string) {
+    const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
+    const protectedEnvironments = await this.prisma.environment.findMany({
+      where: { organizationId, isProtected: true },
+      select: { id: true },
+    });
+    const protectedStates = existing.environmentStates.filter((state) =>
+      protectedEnvironments.some((environment) => environment.id === state.environmentId),
+    );
+    if (!canDeleteToggle(role, protectedStates)) {
+      throw new ForbiddenException(
+        "Only admins can delete a toggle that is on in a protected environment",
+      );
+    }
+    const enabledIn = existing.environmentStates
+      .filter((state) => state.enabled)
+      .map((state) => state.environmentId);
+    return this.prisma.$transaction(async (tx) => {
+      if (enabledIn.length) {
+        await tx.featureToggleEnvironmentState.updateMany({
+          where: { featureToggleId: toggleId, enabled: true },
+          data: { enabled: false, updatedById: user.id },
+        });
+        await tx.environment.updateMany({
+          where: { id: { in: enabledIn } },
+          data: { rulesVersion: { increment: 1 } },
+        });
+      }
+      const toggle = await tx.featureToggle.update({
+        where: { id: toggleId },
+        data: { archivedAt: new Date(), archivedById: user.id, updatedById: user.id },
         include: featureToggleUserInclude,
       });
       await tx.featureToggleAuditEvent.create({
@@ -175,7 +330,7 @@ export class FeatureToggleService {
           featureToggleId: toggle.id,
           actorId: user.id,
           action: "DELETE",
-          beforeState,
+          beforeState: snapshotFeatureToggle(existing),
           afterState: snapshotFeatureToggle(toggle),
         },
       });
@@ -183,8 +338,14 @@ export class FeatureToggleService {
     });
   }
 
-  async restore(user: SessionUser, organizationId: string, toggleId: string) {
+  async restore(
+    user: SessionUser,
+    organizationId: string,
+    toggleId: string,
+    environmentId?: string,
+  ) {
     await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    const environment = await this.resolveEnvironment(organizationId, environmentId);
     const retentionCutoff = new Date(Date.now() - featureToggleRetentionMs);
     const existing = await this.prisma.featureToggle.findFirst({
       where: {
@@ -201,12 +362,7 @@ export class FeatureToggleService {
       return await this.prisma.$transaction(async (tx) => {
         const toggle = await tx.featureToggle.update({
           where: { id: toggleId },
-          data: {
-            archivedAt: null,
-            archivedById: null,
-            enabled: false,
-            updatedById: user.id,
-          },
+          data: { archivedAt: null, archivedById: null, updatedById: user.id },
           include: featureToggleUserInclude,
         });
         await tx.featureToggleAuditEvent.create({
@@ -218,7 +374,7 @@ export class FeatureToggleService {
             afterState: snapshotFeatureToggle(toggle),
           },
         });
-        return toFeatureToggleView(toggle);
+        return toFeatureToggleView(toggle, environment.id);
       });
     } catch (error) {
       throwOnDuplicateFeatureToggleName(error);
@@ -236,14 +392,16 @@ export class FeatureToggleService {
     const events = await this.prisma.featureToggleAuditEvent.findMany({
       where: { featureToggleId: toggleId },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      include: { actor: { select: { name: true } } },
+      include: { actor: { select: { name: true } }, environment: { select: { name: true } } },
     });
     return events.map((event) => ({
       id: event.id,
       action: event.action,
       actor: event.actor?.name ?? "System",
-      beforeState: event.beforeState as FeatureToggleState | null,
-      afterState: event.afterState as FeatureToggleState | null,
+      environmentId: event.environmentId,
+      environmentName: event.environment?.name ?? null,
+      beforeState: event.beforeState as FeatureToggleSnapshot | null,
+      afterState: event.afterState as FeatureToggleSnapshot | null,
       createdAt: event.createdAt,
     }));
   }
@@ -267,26 +425,41 @@ export class FeatureToggleService {
 
   async listPublic(organizationId: string, sdkKey?: string) {
     await assertSdkKey(this.prisma, organizationId, sdkKey);
-    const toggles = await this.prisma.featureToggle.findMany({
-      where: { organizationId, archivedAt: null },
-      select: { id: true, name: true, description: true, enabled: true },
-      orderBy: { name: "asc" },
+    const environment = await this.resolveEnvironment(organizationId);
+    const states = await this.prisma.featureToggleEnvironmentState.findMany({
+      where: { environmentId: environment.id, featureToggle: { archivedAt: null } },
+      select: {
+        enabled: true,
+        featureToggle: { select: { id: true, name: true, description: true } },
+      },
+      orderBy: { featureToggle: { name: "asc" } },
     });
-    return { toggles };
+    return {
+      toggles: states.map(({ enabled, featureToggle }) => ({ ...featureToggle, enabled })),
+    };
   }
 
   async evaluatePublic(organizationId: string, sdkKey: string | undefined, body: unknown) {
     await assertSdkKey(this.prisma, organizationId, sdkKey);
     const user = readEvaluationUser((body as { user?: unknown } | null)?.user);
-    const toggles = await this.prisma.featureToggle.findMany({
-      where: { organizationId, archivedAt: null },
-      select: { id: true, name: true, enabled: true, targeting: true },
-      orderBy: { name: "asc" },
+    const environment = await this.resolveEnvironment(organizationId);
+    const states = await this.prisma.featureToggleEnvironmentState.findMany({
+      where: { environmentId: environment.id, featureToggle: { archivedAt: null } },
+      select: {
+        enabled: true,
+        targeting: true,
+        featureToggle: { select: { id: true, name: true } },
+      },
+      orderBy: { featureToggle: { name: "asc" } },
     });
     const flags: Record<string, EvaluationResult> = {};
-    for (const toggle of toggles) {
-      flags[toggle.name] = evaluateToggle(
-        { ...toggle, targeting: toggle.targeting as Targeting | null },
+    for (const state of states) {
+      flags[state.featureToggle.name] = evaluateToggle(
+        {
+          id: state.featureToggle.id,
+          enabled: state.enabled,
+          targeting: state.targeting as Targeting | null,
+        },
         user,
       );
     }
@@ -295,13 +468,51 @@ export class FeatureToggleService {
 
   async evaluateDraft(userId: string, organizationId: string, toggleId: string, body: unknown) {
     await requireFeatureToggleMembership(this.prisma, userId, organizationId);
+    const input = (body ?? {}) as { user?: unknown; targeting?: unknown; environmentId?: unknown };
+    if (input.environmentId === undefined) {
+      throw new BadRequestException("environmentId is required");
+    }
+    const environment = await this.resolveEnvironment(
+      organizationId,
+      readId(input.environmentId, "Environment ID"),
+    );
     const toggle = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
-    const input = (body ?? {}) as { user?: unknown; targeting?: unknown };
+    const state = toggle.environmentStates.find((item) => item.environmentId === environment.id);
     const user = readEvaluationUser(input.user);
     const targeting =
       input.targeting === undefined
-        ? (toggle.targeting as Targeting | null)
+        ? ((state?.targeting ?? null) as Targeting | null)
         : readTargeting(input.targeting);
-    return evaluateToggle({ id: toggle.id, enabled: toggle.enabled, targeting }, user);
+    return evaluateToggle({ id: toggle.id, enabled: state?.enabled ?? false, targeting }, user);
+  }
+
+  private assertCanChange(role: "ADMIN" | "MANAGER" | "VIEWER", environment: EnvironmentSummary) {
+    if (!canChangeEnvironmentState(role, environment)) {
+      throw new ForbiddenException(
+        environment.isProtected
+          ? `Only admins can change ${environment.name}`
+          : "Manager or Admin access is required",
+      );
+    }
+  }
+
+  private async resolveEnvironment(
+    organizationId: string,
+    environmentId?: string,
+    known?: EnvironmentSummary[],
+  ): Promise<EnvironmentSummary> {
+    const environments =
+      known ??
+      (await this.prisma.environment.findMany({
+        where: { organizationId },
+        select: environmentSummarySelect,
+      }));
+    if (environmentId === undefined) {
+      if (!environments.length) throw new NotFoundException("Environment not found");
+      return pickDefaultEnvironment(environments);
+    }
+    const environment = environments.find((item) => item.id === readId(environmentId, "ID"));
+    if (!environment) throw new NotFoundException("Environment not found");
+    return environment;
   }
 }

@@ -11,6 +11,8 @@ describe("Feature toggles", () => {
   let outsider: TestClient;
   let base: string;
   let organizationId: string;
+  let developmentId: string;
+  let productionId: string;
 
   beforeAll(async () => {
     context = await createTestApp();
@@ -21,6 +23,10 @@ describe("Feature toggles", () => {
     organizationId = (await api(owner, "get", "/organizations?scopes=admin").expect(200)).body
       .items[0].id;
     base = `/organizations/${organizationId}/feature-toggles`;
+    const environments = (await api(owner, "get", `/organizations/${organizationId}/environments`))
+      .body as { id: string; name: string }[];
+    developmentId = environments.find((item) => item.name === "Development")!.id;
+    productionId = environments.find((item) => item.name === "Production")!.id;
     await api(owner, "post", `/organizations/${organizationId}/members`)
       .send({ email: manager.email, role: "MANAGER" })
       .expect(201);
@@ -44,8 +50,10 @@ describe("Feature toggles", () => {
   it("enforces roles: managers change toggles, viewers only read, outsiders get 403", async () => {
     const created = await api(owner, "post", base).send({ name: "role-checks" }).expect(201);
     const id = created.body.id;
-    await api(manager, "patch", `${base}/${id}`).send({ enabled: true }).expect(200);
-    await api(viewer, "patch", `${base}/${id}`).send({ enabled: false }).expect(403);
+    const state = (environmentId: string) => `${base}/${id}/environments/${environmentId}`;
+    await api(manager, "patch", state(developmentId)).send({ enabled: true }).expect(200);
+    await api(manager, "patch", state(productionId)).send({ enabled: true }).expect(403);
+    await api(viewer, "patch", state(developmentId)).send({ enabled: false }).expect(403);
     await api(viewer, "get", base).expect(200);
     await api(outsider, "get", base).expect(403);
     await api(owner, "patch", `${base}/${id}`).send({}).expect(400);
@@ -53,7 +61,9 @@ describe("Feature toggles", () => {
 
   it("records history, archives, and restores a toggle", async () => {
     const id = (await api(owner, "post", base).send({ name: "lifecycle" }).expect(201)).body.id;
-    await api(owner, "patch", `${base}/${id}`).send({ enabled: true }).expect(200);
+    await api(owner, "patch", `${base}/${id}/environments/${productionId}`)
+      .send({ enabled: true })
+      .expect(200);
     const history = await api(owner, "get", `${base}/${id}/history`).expect(200);
     expect(history.body.length).toBeGreaterThanOrEqual(2);
     await api(owner, "delete", `${base}/${id}`).expect(200);

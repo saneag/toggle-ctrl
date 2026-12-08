@@ -9,6 +9,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service.js";
 import { passwordResetEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
+import { defaultEnvironmentData } from "./environment.util.js";
 import {
   checkPassword,
   createToken,
@@ -279,7 +280,9 @@ export class AuthService {
       const user = await tx.user.create({
         data: { email, name, passwordHash, emailVerifiedAt: new Date() },
       });
-      const organization = await tx.organization.create({ data: { name: organizationName } });
+      const organization = await tx.organization.create({
+        data: { name: organizationName, environments: { create: defaultEnvironmentData() } },
+      });
       await tx.membership.create({
         data: { userId: user.id, organizationId: organization.id, role: "ADMIN" },
       });

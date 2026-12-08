@@ -1,0 +1,14 @@
+model FeatureToggleEnvironmentState {
+  featureToggleId String
+  environmentId   String
+  enabled         Boolean       @default(false)
+  targeting       Json?
+  updatedAt       DateTime      @default(now()) @updatedAt
+  updatedById     String?
+  featureToggle   FeatureToggle @relation(fields: [featureToggleId], references: [id], onDelete: Cascade)
+  environment     Environment   @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  updatedBy       User?         @relation("FeatureToggleStateUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@id([featureToggleId, environmentId])
+  @@index([environmentId])
+}

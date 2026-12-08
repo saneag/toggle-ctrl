@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { defaultEnvironmentData } from "./environment.util.js";
 import {
   assertValidOrganizationSearch,
   readOrganizationUpdate,
@@ -223,7 +224,9 @@ export class OrganizationService {
         }
       }
 
-      const organization = await tx.organization.create({ data: { name } });
+      const organization = await tx.organization.create({
+        data: { name, environments: { create: defaultEnvironmentData() } },
+      });
       await tx.membership.create({
         data: { userId, organizationId: organization.id, role: "ADMIN" },
       });

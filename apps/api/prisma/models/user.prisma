@@ -1,21 +1,22 @@
 model User {
-  id                       String                    @id @default(uuid())
-  email                    String                    @unique
-  name                     String
-  passwordHash             String?
-  plan                     Plan                      @default(FREE)
-  isSuperAdmin             Boolean                   @default(false)
-  emailVerifiedAt          DateTime?
-  deactivatedAt            DateTime?
-  deletedAt                DateTime?
-  createdAt                DateTime                  @default(now())
-  updatedAt                DateTime                  @default(now()) @updatedAt
-  memberships              Membership[]
-  sessions                 Session[]
-  tokens                   AccountToken[]
-  invitationsSent          Invitation[]              @relation("InvitationSender")
-  featureTogglesCreated    FeatureToggle[]           @relation("FeatureToggleCreatedBy")
-  featureTogglesUpdated    FeatureToggle[]           @relation("FeatureToggleUpdatedBy")
-  featureTogglesArchived   FeatureToggle[]           @relation("FeatureToggleArchivedBy")
-  featureToggleAuditEvents FeatureToggleAuditEvent[]
+  id                         String                          @id @default(uuid())
+  email                      String                          @unique
+  name                       String
+  passwordHash               String?
+  plan                       Plan                            @default(FREE)
+  isSuperAdmin               Boolean                         @default(false)
+  emailVerifiedAt            DateTime?
+  deactivatedAt              DateTime?
+  deletedAt                  DateTime?
+  createdAt                  DateTime                        @default(now())
+  updatedAt                  DateTime                        @default(now()) @updatedAt
+  memberships                Membership[]
+  sessions                   Session[]
+  tokens                     AccountToken[]
+  invitationsSent            Invitation[]                    @relation("InvitationSender")
+  featureTogglesCreated      FeatureToggle[]                 @relation("FeatureToggleCreatedBy")
+  featureTogglesUpdated      FeatureToggle[]                 @relation("FeatureToggleUpdatedBy")
+  featureTogglesArchived     FeatureToggle[]                 @relation("FeatureToggleArchivedBy")
+  featureToggleAuditEvents   FeatureToggleAuditEvent[]
+  featureToggleStatesUpdated FeatureToggleEnvironmentState[] @relation("FeatureToggleStateUpdatedBy")
 }

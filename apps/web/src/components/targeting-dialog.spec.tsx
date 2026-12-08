@@ -2,17 +2,33 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FeatureToggle } from "../types.js";
-import { evaluateFeatureToggleDraft, updateFeatureToggle } from "../utils/feature-toggles.js";
+import type { Environment, FeatureToggle } from "../types.js";
+import {
+  evaluateFeatureToggleDraft,
+  updateFeatureToggleEnvironment,
+} from "../utils/feature-toggles.js";
 import { TargetingDialog } from "./targeting-dialog.js";
 
 vi.mock("../utils/feature-toggles.js", () => ({
   evaluateFeatureToggleDraft: vi.fn(),
-  updateFeatureToggle: vi.fn(),
+  updateFeatureToggleEnvironment: vi.fn(),
 }));
+
+const environment: Environment = {
+  id: "env-prod",
+  publicId: "prodpublicid",
+  name: "Production",
+  position: 1,
+  isProtected: true,
+  rulesVersion: 1,
+  createdAt: "2026-10-24T10:00:00.000Z",
+  updatedAt: "2026-10-24T10:00:00.000Z",
+};
 
 const toggle: FeatureToggle = {
   id: "toggle-1",
+  environmentId: "env-prod",
+  states: [{ environmentId: "env-prod", enabled: true, hasTargeting: false }],
   name: "new-checkout",
   description: null,
   enabled: true,
@@ -28,7 +44,12 @@ function renderDialog() {
   const onClose = vi.fn();
   render(
     <QueryClientProvider client={queryClient}>
-      <TargetingDialog organizationId="workspace-1" toggle={toggle} onClose={onClose} />
+      <TargetingDialog
+        organizationId="workspace-1"
+        toggle={toggle}
+        environment={environment}
+        onClose={onClose}
+      />
     </QueryClientProvider>,
   );
   return { onClose };
@@ -45,7 +66,7 @@ describe("TargetingDialog", () => {
         disconnect() {}
       },
     );
-    vi.mocked(updateFeatureToggle).mockResolvedValue({ ...toggle });
+    vi.mocked(updateFeatureToggleEnvironment).mockResolvedValue({ ...toggle });
   });
 
   it("builds a rule and saves the parsed targeting", async () => {
@@ -61,21 +82,31 @@ describe("TargetingDialog", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Save targeting" }));
 
-    await waitFor(() => expect(updateFeatureToggle).toHaveBeenCalled());
-    expect(updateFeatureToggle).toHaveBeenCalledWith("workspace-1", "toggle-1", {
-      targeting: {
-        allowKeys: ["vip"],
-        denyKeys: [],
-        defaultRollout: 25,
-        rules: [
-          {
-            conditions: [{ attribute: "country", operator: "equals", values: ["US", "CA"] }],
-            outcome: { type: "on" },
-          },
-        ],
+    await waitFor(() => expect(updateFeatureToggleEnvironment).toHaveBeenCalled());
+    expect(updateFeatureToggleEnvironment).toHaveBeenCalledWith(
+      "workspace-1",
+      "toggle-1",
+      "env-prod",
+      {
+        targeting: {
+          allowKeys: ["vip"],
+          denyKeys: [],
+          defaultRollout: 25,
+          rules: [
+            {
+              conditions: [{ attribute: "country", operator: "equals", values: ["US", "CA"] }],
+              outcome: { type: "on" },
+            },
+          ],
+        },
       },
-    });
+    );
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("names the environment it applies to", () => {
+    renderDialog();
+    expect(screen.getByText(/new-checkout is on in Production/)).toBeInTheDocument();
   });
 
   it("shows a validation message instead of saving an incomplete rule", async () => {
@@ -83,7 +114,7 @@ describe("TargetingDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
     fireEvent.click(screen.getByRole("button", { name: "Save targeting" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/Rule 1 needs an attribute/);
-    expect(updateFeatureToggle).not.toHaveBeenCalled();
+    expect(updateFeatureToggleEnvironment).not.toHaveBeenCalled();
   });
 
   it("tests a user against the unsaved draft", async () => {
