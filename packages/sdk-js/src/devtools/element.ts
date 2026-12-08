@@ -186,14 +186,16 @@ export class ToggleCtrlDevtools extends HTMLElement {
 
     const clients = getClients();
     this.clientSelect.hidden = clients.length < 2;
-    this.clientSelect.replaceChildren(
-      ...clients.map((_, index) => {
-        const option = create("option", "", `Client ${index + 1}`);
-        option.value = String(index);
-        option.selected = index === this.selected;
-        return option;
-      }),
-    );
+    if (this.clientSelect.options.length !== clients.length) {
+      this.clientSelect.replaceChildren(
+        ...clients.map((_, index) => {
+          const option = create("option", "", `Client ${index + 1}`);
+          option.value = String(index);
+          return option;
+        }),
+      );
+    }
+    this.clientSelect.value = String(this.selected);
 
     if (entry) {
       const info = entry.info();
@@ -229,7 +231,17 @@ export class ToggleCtrlDevtools extends HTMLElement {
       }
     }
     if (items.length === 0) items.push(create("li", "empty", "No flags to show."));
+
+    // Rows are rebuilt on every change, so give focus back to the same control.
+    const focused = this.shadowRoot?.activeElement?.getAttribute("aria-label");
     this.list.replaceChildren(...items);
+    if (focused) {
+      const label = (value: string) => `[aria-label="${CSS.escape(value)}"]`;
+      const target =
+        this.list.querySelector<HTMLElement>(label(focused)) ??
+        this.list.querySelector<HTMLElement>(label(focused.replace(/^Reset /, "")));
+      target?.focus();
+    }
   }
 
   private renderRow(entry: DevtoolsEntry, row: DevtoolsRow): HTMLElement {

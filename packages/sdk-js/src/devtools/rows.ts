@@ -8,7 +8,7 @@ export function buildRows(
   search: string,
 ): RowGroups {
   const info = entry.info();
-  const known = new Set(info.knownNames);
+  const onServer = new Set(info.serverNames);
   const needle = search.trim().toLowerCase();
   const names = [...new Set([...info.knownNames, ...info.overrideNames])]
     .filter((name) => name.toLowerCase().includes(needle))
@@ -25,7 +25,7 @@ export function buildRows(
     };
     const reason = details.reason?.kind ?? reasons[name];
     if (reason) row.reason = reason;
-    const gone = info.mode !== "local" && !known.has(name);
+    const gone = row.overridden && info.serverReady && !onServer.has(name);
     (gone ? groups.notOnServer : groups.rows).push(row);
   }
   return groups;

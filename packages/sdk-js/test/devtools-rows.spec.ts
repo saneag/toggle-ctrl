@@ -23,7 +23,13 @@ const serverDetails = {
 describe("buildRows", () => {
   it("sorts by name and keeps the source", () => {
     const entry = fakeEntry(
-      { mode: "client", overrideNames: ["alpha"], knownNames: ["zeta", "alpha"] },
+      {
+        mode: "client",
+        overrideNames: ["alpha"],
+        knownNames: ["zeta", "alpha"],
+        serverNames: [],
+        serverReady: false,
+      },
       serverDetails,
     );
     const { rows } = buildRows(entry, {}, "");
@@ -34,7 +40,13 @@ describe("buildRows", () => {
 
   it("filters by search text ignoring case", () => {
     const entry = fakeEntry(
-      { mode: "client", overrideNames: [], knownNames: ["zeta", "alpha"] },
+      {
+        mode: "client",
+        overrideNames: [],
+        knownNames: ["zeta", "alpha"],
+        serverNames: [],
+        serverReady: false,
+      },
       serverDetails,
     );
     expect(buildRows(entry, {}, "ZE").rows.map((row) => row.name)).toEqual(["zeta"]);
@@ -42,7 +54,13 @@ describe("buildRows", () => {
 
   it("attaches reasons", () => {
     const entry = fakeEntry(
-      { mode: "client", overrideNames: [], knownNames: ["zeta"] },
+      {
+        mode: "client",
+        overrideNames: [],
+        knownNames: ["zeta"],
+        serverNames: [],
+        serverReady: false,
+      },
       serverDetails,
     );
     expect(buildRows(entry, { zeta: "ROLLOUT" }, "").rows[0]?.reason).toBe("ROLLOUT");
@@ -50,7 +68,13 @@ describe("buildRows", () => {
 
   it("groups overrides for flags missing from the service", () => {
     const entry = fakeEntry(
-      { mode: "client", overrideNames: ["gone"], knownNames: ["zeta"] },
+      {
+        mode: "client",
+        overrideNames: ["gone"],
+        knownNames: ["zeta", "gone"],
+        serverNames: ["zeta"],
+        serverReady: true,
+      },
       serverDetails,
     );
     const groups = buildRows(entry, {}, "");
@@ -60,7 +84,13 @@ describe("buildRows", () => {
 
   it("keeps every flag in one list in local mode", () => {
     const entry = fakeEntry(
-      { mode: "local", overrideNames: ["gone"], knownNames: [] },
+      {
+        mode: "local",
+        overrideNames: ["gone"],
+        knownNames: [],
+        serverNames: [],
+        serverReady: false,
+      },
       serverDetails,
     );
     const groups = buildRows(entry, {}, "");

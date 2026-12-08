@@ -105,6 +105,8 @@ export type DevtoolsInfo = {
   mode: ClientMode;
   overrideNames: string[];
   knownNames: string[];
+  serverNames: string[];
+  serverReady: boolean;
 };
 
 export type DevtoolsEntry = {

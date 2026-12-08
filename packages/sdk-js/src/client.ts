@@ -347,6 +347,8 @@ export function createClient(options: ClientOptions = {}): ToggleCtrlClient {
           ...Object.keys(serverFlags),
           ...toggles.keys(),
         ],
+        serverNames: [...Object.keys(serverFlags), ...toggles.keys()],
+        serverReady: status === "ready",
       }),
     });
     loadDevtools(logger);

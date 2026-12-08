@@ -71,6 +71,14 @@ describe("devtools element", () => {
     expect(find(".badge").textContent).toBe("1");
   });
 
+  it("keeps focus on the switch after flipping it", async () => {
+    await setup();
+    const toggle = find<HTMLButtonElement>('button[aria-label="alpha"]');
+    toggle.focus();
+    toggle.click();
+    expect(panelRoot().activeElement?.getAttribute("aria-label")).toBe("alpha");
+  });
+
   it("resets one override and all overrides", async () => {
     const client = await setup();
     client.overrides.set("alpha", true);
