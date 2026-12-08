@@ -32,6 +32,7 @@ import { PendingInvitations } from "./pending-invitations.js";
 import { Sidebar, workspaceLimitMessage } from "./sidebar.js";
 import { Button } from "./ui/button.js";
 import { Dialog, DialogContent } from "./ui/dialog.js";
+import { UsageCard } from "./usage-card.js";
 import { WorkspaceSettingsDialog } from "./workspace-settings-dialog.js";
 import { WorkspaceUnavailable } from "./workspace-unavailable.js";
 import type { DashboardProps } from "./workspace.types.js";
@@ -149,9 +150,12 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
           ) : organization ? (
             <>
               {section === null ? (
-                <DashboardSectionCards
-                  onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
-                />
+                <>
+                  <DashboardSectionCards
+                    onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
+                  />
+                  <UsageCard organizationId={activeId} />
+                </>
               ) : (
                 <>
                   <DashboardSectionHeader

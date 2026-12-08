@@ -7,3 +7,4 @@ export type * from "./workspace.js";
 export type * from "./targeting.js";
 export type * from "./environment.js";
 export type * from "./sdk-key.js";
+export type * from "./usage.js";
