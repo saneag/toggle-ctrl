@@ -1,5 +1,6 @@
 import type { WorkspaceColor, WorkspaceIcon } from "../types.js";
 import type { WorkspaceSettingsDialogProps } from "./dashboard.types.js";
+import { EnvironmentsSection } from "./environments-section.js";
 import { Button } from "./ui/button.js";
 import {
   Dialog,
@@ -28,7 +29,7 @@ export function WorkspaceSettingsDialog({
   return (
     <Dialog open={open && Boolean(organization)} onOpenChange={onOpenChange}>
       {organization && (
-        <DialogContent className="border-0">
+        <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto border-0 sm:max-w-xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold">Workspace settings</DialogTitle>
             <DialogDescription className="text-muted-foreground text-sm">
@@ -114,6 +115,11 @@ export function WorkspaceSettingsDialog({
               </Button>
             </DialogFooter>
           </form>
+          {organization.role === "ADMIN" && (
+            <div className="border-border border-t pt-5">
+              <EnvironmentsSection organizationId={organization.id} />
+            </div>
+          )}
         </DialogContent>
       )}
     </Dialog>
