@@ -154,7 +154,7 @@ describe("FeatureTogglePanel", () => {
     renderPanel();
 
     await screen.findByRole("heading", { name: "checkout-flow" });
-    expect(screen.getByTestId("search")).toHaveTextContent("?env=env-prod");
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("?env=env-prod"));
     expect(screen.getByLabelText("Development: on")).toBeInTheDocument();
     expect(screen.getByLabelText("Production: off")).toBeInTheDocument();
 
