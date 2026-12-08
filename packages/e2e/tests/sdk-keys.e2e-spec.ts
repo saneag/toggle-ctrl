@@ -1,3 +1,4 @@
+import { SdkKeyAuthService } from "../../../apps/api/src/auth/sdk-key-auth.service.js";
 import { PrismaService } from "../../../apps/api/src/prisma/prisma.service.js";
 import type { TestClient, TestContext } from "./support/e2e.types.js";
 import { api, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
@@ -11,6 +12,7 @@ type KeyBody = {
   secretHint: string;
   allowedOrigins: string[];
   expiresAt: string | null;
+  usedFromBrowser: boolean;
   createdBy: string | null;
 };
 
@@ -262,5 +264,51 @@ describe("SDK keys", () => {
       where: { environmentId: environment.id, action: "REVOKE" },
     });
     expect(events.map((event) => event.keyId).sort()).toEqual([server.keyId, client!.keyId].sort());
+  });
+
+  it("authenticates keys in the real database, including the rotation grace period", async () => {
+    const auth = context.app.get(SdkKeyAuthService);
+    const server = await createServerKey({ label: "grace" });
+    const rotated = (
+      await api(owner, "post", `${keysPath()}/${server.id}/rotate`).send({}).expect(201)
+    ).body.key as KeyBody & { key: string };
+    const options = (key: string) => ({ key, allowedTypes: ["SERVER" as const] });
+
+    const result = await auth.authenticate(options(server.key));
+    expect(result).toMatchObject({ keyId: server.keyId, type: "SERVER", organizationId });
+    expect(result.environmentId).toBe(developmentId);
+    await expect(auth.authenticate(options(rotated.key))).resolves.toBeDefined();
+
+    await prisma.sdkKey.update({
+      where: { keyId: server.keyId },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+    await expect(auth.authenticate(options(server.key))).rejects.toThrow(
+      "A valid SDK key is required",
+    );
+    await expect(auth.authenticate(options(rotated.key))).resolves.toBeDefined();
+    await expect(auth.authenticate(options(`${rotated.key.slice(0, -4)}AAAA`))).rejects.toThrow(
+      "A valid SDK key is required",
+    );
+  });
+
+  it("flags a server key used with an Origin header and records its last use", async () => {
+    const auth = context.app.get(SdkKeyAuthService);
+    const server = await createServerKey();
+    const [client] = await listKeys();
+
+    await auth.authenticate({
+      key: server.key,
+      origin: "https://app.example.com",
+      allowedTypes: ["SERVER"],
+    });
+    await auth.authenticate({ key: client!.key!, allowedTypes: ["CLIENT"] });
+
+    const stored = await prisma.sdkKey.findUniqueOrThrow({ where: { keyId: server.keyId } });
+    expect(stored.usedFromBrowserAt).not.toBeNull();
+    expect(stored.lastUsedAt).not.toBeNull();
+    expect((await listKeys()).find((item) => item.keyId === server.keyId) as never).toMatchObject({
+      usedFromBrowser: true,
+    });
   });
 });
