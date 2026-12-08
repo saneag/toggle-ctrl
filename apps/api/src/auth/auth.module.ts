@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { PlansModule } from "../plans/plans.module.js";
 import { SdkModule } from "../sdk/sdk.module.js";
 import { UsageModule } from "../usage/usage.module.js";
 import { AuthController } from "./auth.controller.js";
@@ -26,7 +27,7 @@ import { UsageReportService } from "./usage-report.service.js";
 import { UsageController } from "./usage.controller.js";
 
 @Module({
-  imports: [SdkModule, UsageModule],
+  imports: [PlansModule, SdkModule, UsageModule],
   controllers: [
     AuthController,
     OrganizationController,

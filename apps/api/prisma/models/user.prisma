@@ -4,6 +4,7 @@ model User {
   name                       String
   passwordHash               String?
   plan                       Plan                            @default(FREE)
+  planSource                 PlanSource                      @default(DEFAULT)
   isSuperAdmin               Boolean                         @default(false)
   emailVerifiedAt            DateTime?
   deactivatedAt              DateTime?
@@ -11,6 +12,7 @@ model User {
   createdAt                  DateTime                        @default(now())
   updatedAt                  DateTime                        @default(now()) @updatedAt
   memberships                Membership[]
+  ownedOrganizations         Organization[]                  @relation("OwnedOrganizations")
   sessions                   Session[]
   tokens                     AccountToken[]
   invitationsSent            Invitation[]                    @relation("InvitationSender")

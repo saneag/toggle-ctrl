@@ -1,5 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 
+import { PlanLimitsService } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { defaultEnvironmentData } from "./environment.util.js";
 import {
@@ -18,7 +19,10 @@ import { requireWorkspaceRole } from "./workspace-access.util.js";
 
 @Injectable()
 export class OrganizationService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly planLimits: PlanLimitsService,
+  ) {}
 
   async getFavoriteIds(userId: string): Promise<string[]> {
     const favorites = await this.prisma.workspaceFavorite.findMany({
@@ -208,24 +212,10 @@ export class OrganizationService {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
 
-      const user = await tx.user.findUniqueOrThrow({
-        where: { id: userId },
-        select: { plan: true, isSuperAdmin: true },
-      });
-      if (user.plan === "FREE" && !user.isSuperAdmin) {
-        const adminWorkspaceCount = await tx.membership.count({
-          where: { userId, role: "ADMIN" },
-        });
-        if (adminWorkspaceCount >= 1) {
-          throw new HttpException(
-            "Your free tier includes only one workspace. Upgrade to Pro for unlimited workspaces.",
-            HttpStatus.PAYMENT_REQUIRED,
-          );
-        }
-      }
+      await this.planLimits.assertCanCreate("workspaces", { userId }, tx);
 
       const organization = await tx.organization.create({
-        data: { name, environments: { create: defaultEnvironmentData(userId) } },
+        data: { name, ownerId: userId, environments: { create: defaultEnvironmentData(userId) } },
       });
       await tx.membership.create({
         data: { userId, organizationId: organization.id, role: "ADMIN" },

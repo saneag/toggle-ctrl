@@ -1,3 +1,4 @@
+import type { PlanLimitsService } from "../plans/plan-limits.service.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { EmailService } from "./email.service.js";
 import { MembershipService } from "./membership.service.js";
@@ -26,7 +27,12 @@ function createService(existingUser: Record<string, unknown> | null) {
     send: vi.fn().mockRejectedValue(new Error("smtp down")),
     webUrl: () => "http://app.test",
   } as unknown as EmailService;
-  return { service: new MembershipService(prisma, email), deleteUser };
+  return {
+    service: new MembershipService(prisma, email, {
+      assertWritable: vi.fn().mockResolvedValue(undefined),
+    } as unknown as PlanLimitsService),
+    deleteUser,
+  };
 }
 
 describe("MembershipService.add when email delivery fails", () => {

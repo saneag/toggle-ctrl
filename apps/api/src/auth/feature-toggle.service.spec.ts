@@ -1,5 +1,6 @@
 import { ForbiddenException } from "@nestjs/common";
 
+import type { PlanLimitsService } from "../plans/plan-limits.service.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { FeatureToggleService } from "./feature-toggle.service.js";
@@ -79,7 +80,9 @@ function makeService(role = "ADMIN", states = { dev: false, prod: false }) {
   } as unknown as PrismaService;
   const rulesCache = { invalidate: vi.fn() } as unknown as RulesCacheService;
   return {
-    service: new FeatureToggleService(prisma, rulesCache),
+    service: new FeatureToggleService(prisma, rulesCache, {
+      assertWritable: vi.fn().mockResolvedValue(undefined),
+    } as unknown as PlanLimitsService),
     prisma,
     createStates,
     createEvent,

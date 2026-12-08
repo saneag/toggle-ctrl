@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 
+import type { PlanLimitsService } from "../plans/plan-limits.service.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { EnvironmentService } from "./environment.service.js";
@@ -42,16 +43,31 @@ function makeService(role = "ADMIN", environmentCount = 2) {
       typeof arg === "function" ? (arg as (t: typeof tx) => unknown)(tx) : Promise.all(arg as []),
     ),
   } as unknown as PrismaService;
+  const planLimits = {
+    assertCanCreate: vi.fn().mockResolvedValue(undefined),
+    assertWritable: vi.fn().mockResolvedValue(undefined),
+  };
   return {
-    service: new EnvironmentService(prisma, {
-      invalidate: vi.fn(),
-    } as unknown as RulesCacheService),
+    service: new EnvironmentService(
+      prisma,
+      { invalidate: vi.fn() } as unknown as RulesCacheService,
+      planLimits as unknown as PlanLimitsService,
+    ),
     tx,
     createMany,
+    planLimits,
   };
 }
 
 describe("EnvironmentService", () => {
+  it("does not create an environment when the plan limit is reached", async () => {
+    const { service, planLimits, tx } = makeService();
+    planLimits.assertCanCreate.mockRejectedValue(new Error("limit"));
+
+    await expect(service.create("user-1", orgId, { name: "Staging" })).rejects.toThrow("limit");
+    expect(tx.environment.create).not.toHaveBeenCalled();
+  });
+
   it("creates an off state for every existing toggle in a new environment", async () => {
     const { service, createMany } = makeService();
 
