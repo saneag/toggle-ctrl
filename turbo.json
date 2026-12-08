@@ -14,6 +14,13 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
+    "@toggle-ctrl/angular#typecheck": {
+      "dependsOn": ["^typecheck", "react-vite-example#typecheck"]
+    },
+    "@toggle-ctrl/angular#test": {
+      "dependsOn": ["@toggle-ctrl/react#test"],
+      "inputs": ["$TURBO_DEFAULT$", "**/*.{test,spec}.{ts,tsx}", "**/vitest.config.ts"]
+    },
     "test": {
       "inputs": ["$TURBO_DEFAULT$", "**/*.{test,spec}.{ts,tsx}", "**/vitest.config.ts"]
     },

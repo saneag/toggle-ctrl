@@ -6,9 +6,9 @@
   "scripts": {
     "build": "ng build",
     "lint": "eslint \"src/**/*.ts\"",
-    "pretypecheck": "pnpm --filter @toggle-ctrl/angular build",
+    "pretypecheck": "pnpm --filter \"@toggle-ctrl/angular...\" build",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "presmoke": "pnpm --filter @toggle-ctrl/angular build",
+    "presmoke": "pnpm --filter \"@toggle-ctrl/angular...\" build",
     "smoke": "node smoke/browser.mjs"
   },
   "dependencies": {
