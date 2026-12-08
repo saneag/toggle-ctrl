@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { chromium } from "playwright";
@@ -10,15 +10,16 @@ const root = join(import.meta.dirname, "..", "dist", "browser");
 
 execFileSync("pnpm", ["exec", "ng", "build"], { stdio: "inherit" });
 
+const files = new Set(await readdir(root));
+
 const server = createServer(async (request, response) => {
-  const path = request.url === "/" ? "/index.html" : request.url.split("?")[0];
-  try {
-    const body = await readFile(join(root, path));
-    response.writeHead(200, { "content-type": types[extname(path)] ?? "text/plain" });
-    response.end(body);
-  } catch {
+  const name = request.url === "/" ? "index.html" : request.url.slice(1).split("?")[0];
+  if (!files.has(name)) {
     response.writeHead(404).end();
+    return;
   }
+  response.writeHead(200, { "content-type": types[extname(name)] ?? "text/plain" });
+  response.end(await readFile(join(root, name)));
 });
 await new Promise((resolve) => server.listen(0, resolve));
 const url = `http://localhost:${server.address().port}`;

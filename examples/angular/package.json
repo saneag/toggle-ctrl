@@ -16,6 +16,7 @@
     "@angular/compiler": "^22.3.2",
     "@angular/core": "^22.3.2",
     "@angular/platform-browser": "^22.3.2",
+    "@toggle-ctrl/angular": "workspace:*",
     "@toggle-ctrl/js": "workspace:*",
     "rxjs": "^7.8.2",
     "tslib": "^2.9.1"
