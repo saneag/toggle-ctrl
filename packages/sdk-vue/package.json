@@ -1,0 +1,64 @@
+{
+  "name": "@toggle-ctrl/vue",
+  "version": "0.0.0",
+  "description": "Vue bindings for the Toggle Ctrl JavaScript SDK.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saneag/toggle-ctrl.git",
+    "directory": "packages/sdk-vue"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" tsup.config.ts",
+    "pretest": "pnpm --filter @toggle-ctrl/js build",
+    "test": "vitest run --maxWorkers=1",
+    "pretypecheck": "pnpm --filter @toggle-ctrl/js build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@toggle-ctrl/js": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "@size-limit/file": "^12.0.0",
+    "@toggle-ctrl/eslint-config": "workspace:*",
+    "@toggle-ctrl/typescript-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "10.9.1",
+    "jsdom": "^28.0.0",
+    "size-limit": "^12.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2",
+    "vue": "3.5.47"
+  }
+}
