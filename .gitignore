@@ -26,3 +26,6 @@ public/dist
 # .NET build output
 bin
 obj
+
+# Angular build cache
+.angular
