@@ -10,9 +10,9 @@ import { api, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
 const run = promisify(execFile);
 const examples = fileURLToPath(new URL("../../../examples", import.meta.url));
 
-function hasDotnet(): boolean {
+function hasCommand(command: string): boolean {
   try {
-    execFileSync("dotnet", ["--version"], { stdio: "ignore" });
+    execFileSync(command, ["--version"], { stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -56,7 +56,29 @@ describe("Backend examples", () => {
     await run("bash", [`${examples}/curl/flags.sh`], { env });
   });
 
-  it.skipIf(!hasDotnet())(
+  it("runs the Node example", async () => {
+    const script = `
+      import { isEnabled } from "${examples}/node/toggle-ctrl.mjs";
+      const user = { key: "user-123" };
+      if (!(await isEnabled("new-checkout", user, false))) throw new Error("expected enabled");
+      if (await isEnabled("unknown-flag", user, false)) throw new Error("expected the default");
+    `;
+    await run("node", ["--input-type=module", "-e", script], { env });
+  });
+
+  it.skipIf(!hasCommand("python3"))("runs the Python example", async () => {
+    const script = `
+import sys
+sys.path.insert(0, "${examples}/python")
+from toggle_ctrl import is_enabled
+user = {"key": "user-123"}
+assert is_enabled("new-checkout", user, False)
+assert not is_enabled("unknown-flag", user, False)
+`;
+    await run("python3", ["-c", script], { env });
+  });
+
+  it.skipIf(!hasCommand("dotnet"))(
     "runs the C# example",
     async () => {
       await run("dotnet", ["test", `${examples}/dotnet/ToggleCtrl.Example.Tests`], { env });

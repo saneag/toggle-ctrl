@@ -1,3 +1,5 @@
+import { Suspense, lazy } from "react";
+
 import { createRoot } from "react-dom/client";
 
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -10,6 +12,10 @@ import { VersionPage } from "./components/version-page.js";
 import "./style.css";
 import { setupOverlayScrollbars } from "./utils/overlay-scrollbars.js";
 
+const DocsRoutes = lazy(() =>
+  import("./components/docs/docs-routes.js").then((m) => ({ default: m.DocsRoutes })),
+);
+
 setupOverlayScrollbars();
 
 const queryClient = new QueryClient();
@@ -19,6 +25,14 @@ createRoot(document.getElementById("app")!).render(
     <QueryClientProvider client={queryClient}>
       <Routes>
         <Route path="/version" element={<VersionPage />} />
+        <Route
+          path="/docs/*"
+          element={
+            <Suspense fallback={null}>
+              <DocsRoutes />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<App />} />
       </Routes>
       <Toaster position="bottom-right" />

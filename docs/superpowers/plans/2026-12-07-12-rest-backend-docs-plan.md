@@ -31,28 +31,28 @@
 ### Task 1: curl and C# examples
 
 - [x] Write `examples/curl/flags.sh`: reads `TOGGLE_CTRL_URL` and `TOGGLE_CTRL_SERVER_KEY`, calls `/health`, `POST /flags`, `GET /rules`, and a second `GET /rules` with `If-None-Match` expecting `304`. Exits non-zero on any failure.
-- [ ] Write `examples/dotnet/ToggleCtrl.Example` (`ToggleCtrlClient`, `ToggleCtrlOptions`, `ToggleCtrlUser`, `AddToggleCtrl` extension, `Program.cs` sample minimal API).
-- [ ] Write `examples/dotnet/ToggleCtrl.Example.Tests` (xunit) that reads `TOGGLE_CTRL_URL`, `TOGGLE_CTRL_SERVER_KEY`, `TOGGLE_CTRL_FLAG` and checks `IsEnabledAsync` for an enabled flag, an unknown flag (default), a bad key (default), and the cache.
-- [ ] Verify: `dotnet build examples/dotnet`. Commit.
+- [x] Write `examples/dotnet/ToggleCtrl.Example` (`ToggleCtrlClient`, `ToggleCtrlOptions`, `ToggleCtrlUser`, `AddToggleCtrl` extension, `Program.cs` sample minimal API).
+- [x] Write `examples/dotnet/ToggleCtrl.Example.Tests` (xunit) that reads `TOGGLE_CTRL_URL`, `TOGGLE_CTRL_SERVER_KEY`, `TOGGLE_CTRL_FLAG` and checks `IsEnabledAsync` for an enabled flag, an unknown flag (default), a bad key (default), and the cache.
+- [x] Verify: `dotnet build examples/dotnet`. Commit.
 
 ### Task 2: e2e that runs the examples
 
-- [ ] Write `packages/e2e/tests/backend-examples.e2e-spec.ts`: sign up, create toggle `example-flag` enabled in Production, create server key, listen on a random port, run `bash examples/curl/flags.sh` and `dotnet test` (skipped when `dotnet --version` fails) with the env variables.
-- [ ] Verify: `E2E_DATABASE_URL=.../toggle-ctrl-12-test pnpm --filter @toggle-ctrl/e2e exec vitest run tests/backend-examples.e2e-spec.ts --maxWorkers=1`. Commit.
+- [x] Write `packages/e2e/tests/backend-examples.e2e-spec.ts`: sign up, create toggle `example-flag` enabled in Production, create server key, listen on a random port, run `bash examples/curl/flags.sh` and `dotnet test` (skipped when `dotnet --version` fails) with the env variables.
+- [x] Verify: `E2E_DATABASE_URL=.../toggle-ctrl-12-test pnpm --filter @toggle-ctrl/e2e exec vitest run tests/backend-examples.e2e-spec.ts --maxWorkers=1`. Commit.
 
 ### Task 3: golden.json download
 
-- [ ] Write `golden-copy.spec.ts`: the public copy equals `packages/evaluator/test/golden.json`.
-- [ ] Copy the file to `apps/web/public/docs/golden.json`. Verify with the spec. Commit.
+- [x] Write `golden-copy.spec.ts`: the public copy equals `packages/evaluator/test/golden.json`.
+- [x] Copy the file to `apps/web/public/docs/golden.json`. Verify with the spec. Commit.
 
 ### Task 4: Docs pages
 
-- [ ] Write `docs-pages.spec.tsx`: each route renders its heading without a session request; the REST reference lists endpoints from a mocked openapi response; the golden link points to `/docs/golden.json`; internal links stay inside `/docs`.
-- [ ] Implement `DocsLayout` (header, side navigation), `CodeBlock` (copy button), pages: overview, REST reference, evaluation algorithm, guides (curl, C#, Node, Python tabs). Register `/docs/*` in `main.tsx`.
-- [ ] Verify the spec, `typecheck`, `lint`. Commit.
+- [x] Write `docs-pages.spec.tsx`: each route renders its heading without a session request; the REST reference lists endpoints from a mocked openapi response; the golden link points to `/docs/golden.json`; internal links stay inside `/docs`.
+- [x] Implement `DocsLayout` (header, side navigation), `CodeBlock` (copy button), pages: overview, REST reference, evaluation algorithm, guides (curl, C#, Node, Python tabs). Register `/docs/*` in `main.tsx`.
+- [x] Verify the spec, `typecheck`, `lint`. Commit.
 
 ### Task 5: CI, docs, checks
 
-- [ ] Add `actions/setup-dotnet` (8.0.x) to the e2e CI job. Update `AGENTS.md` (public docs and examples).
-- [ ] Verify: format check, lint, typecheck, unit tests of changed packages one by one, the e2e spec. Check the page in a browser on port 3107 for screenshots.
-- [ ] Push, open the PR, watch `gh pr checks`, fix failures.
+- [x] Add `actions/setup-dotnet` (8.0.x) to the e2e CI job. Update `AGENTS.md` (public docs and examples).
+- [x] Verify: format check, lint, typecheck, unit tests of changed packages one by one, the e2e spec. Check the page in a browser on port 3107 for screenshots.
+- [x] Push, open the PR, watch `gh pr checks`, fix failures.
