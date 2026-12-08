@@ -2,6 +2,7 @@ model FeatureToggleAuditEvent {
   id              String        @id @default(uuid())
   featureToggleId String
   actorId         String?
+  environmentId   String?
   action          String
   beforeState     Json?
   afterState      Json?
@@ -9,5 +10,8 @@ model FeatureToggleAuditEvent {
   actor           User?         @relation(fields: [actorId], references: [id], onDelete: Restrict)
   featureToggle   FeatureToggle @relation(fields: [featureToggleId], references: [id], onDelete: Cascade)
 
+  environment Environment? @relation(fields: [environmentId], references: [id], onDelete: SetNull)
+
   @@index([featureToggleId, createdAt])
+  @@index([environmentId])
 }
