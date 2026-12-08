@@ -307,8 +307,7 @@ describe("SDK keys", () => {
     const stored = await prisma.sdkKey.findUniqueOrThrow({ where: { keyId: server.keyId } });
     expect(stored.usedFromBrowserAt).not.toBeNull();
     expect(stored.lastUsedAt).not.toBeNull();
-    expect((await listKeys()).find((item) => item.keyId === server.keyId) as never).toMatchObject({
-      usedFromBrowser: true,
-    });
+    const listed = (await listKeys()).find((item) => item.keyId === server.keyId);
+    expect(listed?.usedFromBrowser).toBe(true);
   });
 });

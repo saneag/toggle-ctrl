@@ -8,7 +8,6 @@ import type {
   FeatureToggle,
   FeatureToggleAuditEvent,
   FeatureToggleInput,
-  FeatureToggleSdkKey,
 } from "../types.js";
 
 export type FeatureTogglePanelProps = {
@@ -46,20 +45,6 @@ export type DeletedFeatureTogglesDialogProps = {
   canManage: boolean;
   isRestoring: boolean;
   onRestore: (toggleId: string) => void;
-};
-
-export type FeatureToggleSdkKeyCardProps = {
-  organizationId: string;
-  sdkKeyQuery: UseQueryResult<FeatureToggleSdkKey>;
-  isRotating: boolean;
-  onRotate: () => void;
-};
-
-export type RotateSdkKeyDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  isPending: boolean;
-  onConfirm: () => void;
 };
 
 export type FeatureToggleFormDialogProps = {

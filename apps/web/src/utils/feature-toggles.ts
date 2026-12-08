@@ -5,7 +5,6 @@ import type {
   FeatureToggleEnvironmentInput,
   FeatureToggleInput,
   FeatureTogglePage,
-  FeatureToggleSdkKey,
 } from "../types.js";
 import type { EvaluationRequest, EvaluationResult } from "../types.js";
 import { apiRequest } from "./api-request.js";
@@ -86,20 +85,6 @@ export async function restoreFeatureToggle(
 ): Promise<FeatureToggle> {
   const csrfToken = await getCsrfToken();
   return apiRequest(`${togglePath(organizationId)}/${toggleId}/restore`, {
-    method: "POST",
-    headers: { "X-CSRF-Token": csrfToken },
-  });
-}
-
-export function getFeatureToggleSdkKey(organizationId: string): Promise<FeatureToggleSdkKey> {
-  return apiRequest(`/organizations/${organizationId}/feature-toggle-sdk-key`);
-}
-
-export async function rotateFeatureToggleSdkKey(
-  organizationId: string,
-): Promise<FeatureToggleSdkKey> {
-  const csrfToken = await getCsrfToken();
-  return apiRequest(`/organizations/${organizationId}/feature-toggle-sdk-key/rotate`, {
     method: "POST",
     headers: { "X-CSRF-Token": csrfToken },
   });

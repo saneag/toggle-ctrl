@@ -12,10 +12,8 @@ import {
   deleteFeatureToggle,
   getDeletedFeatureToggles,
   getFeatureToggleHistory,
-  getFeatureToggleSdkKey,
   getFeatureToggles,
   restoreFeatureToggle,
-  rotateFeatureToggleSdkKey,
   updateFeatureToggleEnvironment,
 } from "../utils/feature-toggles.js";
 import { DeletedFeatureTogglesDialog } from "./deleted-feature-toggles-dialog.js";
@@ -24,10 +22,10 @@ import { FeatureToggleFormDialog } from "./feature-toggle-form-dialog.js";
 import { FeatureToggleHistoryDialog } from "./feature-toggle-history-dialog.js";
 import { FeatureToggleList } from "./feature-toggle-list.js";
 import type { FeatureTogglePanelProps } from "./feature-toggle-panel.types.js";
-import { FeatureToggleSdkKeyCard } from "./feature-toggle-sdk-key-card.js";
-import { RotateSdkKeyDialog } from "./rotate-sdk-key-dialog.js";
+import { SdkKeysSection } from "./sdk-keys-section.js";
 import { TargetingDialog } from "./targeting-dialog.js";
 import { Button } from "./ui/button.js";
+import { Tabs, TabsList, TabsTrigger } from "./ui/tabs.js";
 
 export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelProps) {
   const isAdmin = role === "ADMIN";
@@ -35,7 +33,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
   const [historyToggle, setHistoryToggle] = useState<FeatureToggle | null>(null);
   const [targetingToggle, setTargetingToggle] = useState<FeatureToggle | null>(null);
   const [isDeletedDialogOpen, setIsDeletedDialogOpen] = useState(false);
-  const [isRotateDialogOpen, setIsRotateDialogOpen] = useState(false);
+  const [view, setView] = useState("toggles");
   const queryClient = useQueryClient();
   const queryKey = ["feature-toggles", organizationId];
   const deletedQueryKey = ["deleted-feature-toggles", organizationId];
@@ -67,12 +65,6 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
     queryKey: deletedQueryKey,
     queryFn: () => getDeletedFeatureToggles(organizationId),
     enabled: isDeletedDialogOpen,
-  });
-  const sdkKeyQuery = useQuery({
-    queryKey: ["feature-toggle-sdk-key", organizationId],
-    queryFn: () => getFeatureToggleSdkKey(organizationId),
-    enabled: isAdmin,
-    retry: false,
   });
 
   const stateMutation = useMutation({
@@ -108,16 +100,6 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
     },
     onError: (error) => toast.error(error.message),
   });
-  const rotateMutation = useMutation({
-    mutationFn: () => rotateFeatureToggleSdkKey(organizationId),
-    onSuccess: (key) => {
-      queryClient.setQueryData(["feature-toggle-sdk-key", organizationId], key);
-      setIsRotateDialogOpen(false);
-      toast.success("Workspace SDK key rotated.");
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
   const toggles = togglesQuery.data?.pages.flatMap((page) => page.toggles) ?? [];
   const totalToggleCount = togglesQuery.data?.pages[0]?.total ?? 0;
 
@@ -130,79 +112,104 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
           selectedId={environment.id}
         />
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm">
-          {totalToggleCount} active feature toggle{totalToggleCount === 1 ? "" : "s"}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            aria-expanded={isDeletedDialogOpen}
-            aria-label={
-              isDeletedDialogOpen ? "Close deleted feature toggles" : "Show deleted feature toggles"
-            }
-            className="hover:bg-secondary hover:text-secondary-foreground"
-            onClick={() => setIsDeletedDialogOpen(true)}
-            variant="outline"
-          >
-            <Trash2 aria-hidden="true" className="size-4" />
-            Deleted toggles
-          </Button>
-          {canManage && (
-            <Button onClick={form.openCreate}>
-              <Plus aria-hidden="true" className="size-4" />
-              Create toggle
-            </Button>
-          )}
-        </div>
-      </div>
+      <Tabs onValueChange={setView} value={view}>
+        <TabsList aria-label="Section" variant="line">
+          <TabsTrigger value="toggles">Toggles</TabsTrigger>
+          <TabsTrigger value="keys">Keys</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-      {environmentsQuery.isError ? (
-        <div className="border-border bg-card rounded-xl border p-8 text-center">
-          <p className="text-destructive text-sm" role="alert">
-            {environmentsQuery.error.message}
-          </p>
-          <Button
-            className="mt-3"
-            onClick={() => void environmentsQuery.refetch()}
-            variant="outline"
-          >
-            Try again
-          </Button>
-        </div>
-      ) : !environment || togglesQuery.isPending ? (
-        <div
-          className="border-border bg-card text-muted-foreground rounded-xl border p-8 text-center text-sm"
-          role="status"
-        >
-          Loading feature toggles…
-        </div>
-      ) : togglesQuery.isError ? (
-        <div className="border-border bg-card rounded-xl border p-8 text-center">
-          <p className="text-destructive text-sm" role="alert">
-            {togglesQuery.error.message}
-          </p>
-          <Button className="mt-3" onClick={() => void togglesQuery.refetch()} variant="outline">
-            Try again
-          </Button>
-        </div>
+      {view === "keys" ? (
+        environment && (
+          <SdkKeysSection
+            environment={environment}
+            isAdmin={isAdmin}
+            organizationId={organizationId}
+          />
+        )
       ) : (
-        <FeatureToggleList
-          toggles={toggles}
-          environments={environments}
-          environment={environment}
-          canManage={canManage}
-          canChangeState={canChangeState}
-          isStatePending={stateMutation.isPending}
-          isDeletePending={deleteMutation.isPending}
-          hasNextPage={togglesQuery.hasNextPage}
-          isFetchingNextPage={togglesQuery.isFetchingNextPage}
-          onFetchNextPage={() => void togglesQuery.fetchNextPage()}
-          onToggleState={(toggle) => stateMutation.mutate(toggle)}
-          onViewHistory={setHistoryToggle}
-          onEdit={form.openEdit}
-          onEditTargeting={setTargetingToggle}
-          onDelete={(toggleId) => deleteMutation.mutate(toggleId)}
-        />
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground text-sm">
+              {totalToggleCount} active feature toggle{totalToggleCount === 1 ? "" : "s"}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                aria-expanded={isDeletedDialogOpen}
+                aria-label={
+                  isDeletedDialogOpen
+                    ? "Close deleted feature toggles"
+                    : "Show deleted feature toggles"
+                }
+                className="hover:bg-secondary hover:text-secondary-foreground"
+                onClick={() => setIsDeletedDialogOpen(true)}
+                variant="outline"
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
+                Deleted toggles
+              </Button>
+              {canManage && (
+                <Button onClick={form.openCreate}>
+                  <Plus aria-hidden="true" className="size-4" />
+                  Create toggle
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {environmentsQuery.isError ? (
+            <div className="border-border bg-card rounded-xl border p-8 text-center">
+              <p className="text-destructive text-sm" role="alert">
+                {environmentsQuery.error.message}
+              </p>
+              <Button
+                className="mt-3"
+                onClick={() => void environmentsQuery.refetch()}
+                variant="outline"
+              >
+                Try again
+              </Button>
+            </div>
+          ) : !environment || togglesQuery.isPending ? (
+            <div
+              className="border-border bg-card text-muted-foreground rounded-xl border p-8 text-center text-sm"
+              role="status"
+            >
+              Loading feature toggles…
+            </div>
+          ) : togglesQuery.isError ? (
+            <div className="border-border bg-card rounded-xl border p-8 text-center">
+              <p className="text-destructive text-sm" role="alert">
+                {togglesQuery.error.message}
+              </p>
+              <Button
+                className="mt-3"
+                onClick={() => void togglesQuery.refetch()}
+                variant="outline"
+              >
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <FeatureToggleList
+              toggles={toggles}
+              environments={environments}
+              environment={environment}
+              canManage={canManage}
+              canChangeState={canChangeState}
+              isStatePending={stateMutation.isPending}
+              isDeletePending={deleteMutation.isPending}
+              hasNextPage={togglesQuery.hasNextPage}
+              isFetchingNextPage={togglesQuery.isFetchingNextPage}
+              onFetchNextPage={() => void togglesQuery.fetchNextPage()}
+              onToggleState={(toggle) => stateMutation.mutate(toggle)}
+              onViewHistory={setHistoryToggle}
+              onEdit={form.openEdit}
+              onEditTargeting={setTargetingToggle}
+              onDelete={(toggleId) => deleteMutation.mutate(toggleId)}
+            />
+          )}
+        </>
       )}
 
       <DeletedFeatureTogglesDialog
@@ -213,15 +220,6 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         isRestoring={restoreMutation.isPending}
         onRestore={(toggleId) => restoreMutation.mutate(toggleId)}
       />
-
-      {isAdmin && (
-        <FeatureToggleSdkKeyCard
-          organizationId={organizationId}
-          sdkKeyQuery={sdkKeyQuery}
-          isRotating={rotateMutation.isPending}
-          onRotate={() => setIsRotateDialogOpen(true)}
-        />
-      )}
 
       <FeatureToggleFormDialog
         open={form.isOpen}
@@ -251,13 +249,6 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         toggle={targetingToggle}
         environment={environment}
         onClose={() => setTargetingToggle(null)}
-      />
-
-      <RotateSdkKeyDialog
-        open={isRotateDialogOpen}
-        onOpenChange={setIsRotateDialogOpen}
-        isPending={rotateMutation.isPending}
-        onConfirm={() => rotateMutation.mutate()}
       />
     </div>
   );
