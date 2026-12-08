@@ -1,0 +1,58 @@
+{
+  "name": "@toggle-ctrl/js",
+  "version": "0.0.0",
+  "description": "Toggle Ctrl JavaScript SDK for feature flags in browsers, Node, Deno, Bun, and edge runtimes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saneag/toggle-ctrl.git",
+    "directory": "packages/sdk-js"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prebuild": "pnpm --filter @toggle-ctrl/evaluator build",
+    "build": "tsup",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" \"smoke/**/*.{ts,mjs}\" tsup.config.ts",
+    "pretest": "pnpm --filter @toggle-ctrl/evaluator build",
+    "test": "vitest run --maxWorkers=1",
+    "pretypecheck": "pnpm --filter @toggle-ctrl/evaluator build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "size": "size-limit",
+    "smoke": "node smoke/node.mjs"
+  },
+  "devDependencies": {
+    "@size-limit/file": "^12.0.0",
+    "@toggle-ctrl/eslint-config": "workspace:*",
+    "@toggle-ctrl/evaluator": "workspace:*",
+    "@toggle-ctrl/typescript-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "eslint": "10.9.1",
+    "size-limit": "^12.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2"
+  }
+}
