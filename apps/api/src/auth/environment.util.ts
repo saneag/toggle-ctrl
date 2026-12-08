@@ -49,3 +49,10 @@ export function pickDefaultEnvironment<T extends Pick<EnvironmentSummary, "name"
   const sorted = [...environments].sort((a, b) => a.position - b.position);
   return sorted.find((item) => item.name.toLowerCase() === "production") ?? sorted.at(-1)!;
 }
+
+export function defaultEnvironmentData() {
+  return [
+    { publicId: generatePublicId(), name: "Development", position: 0, isProtected: false },
+    { publicId: generatePublicId(), name: "Production", position: 1, isProtected: true },
+  ];
+}
