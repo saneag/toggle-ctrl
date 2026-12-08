@@ -1,8 +1,8 @@
-import { type ExecutionContext, ForbiddenException, UnauthorizedException } from "@nestjs/common";
+import { type ExecutionContext, UnauthorizedException } from "@nestjs/common";
 
 import { EventEmitter } from "node:events";
 
-import type { SdkKeyAuthService } from "../auth/sdk-key-auth.service.js";
+import { OriginNotAllowedException, type SdkKeyAuthService } from "../auth/sdk-key-auth.service.js";
 import type { QuotaService } from "../usage/quota.service.js";
 import type { RateLimitService } from "../usage/rate-limit.service.js";
 import type { UsageService } from "../usage/usage.service.js";
@@ -80,11 +80,11 @@ describe("SdkAuthGuard", () => {
     });
   });
 
-  it("maps a forbidden origin to ORIGIN_NOT_ALLOWED", async () => {
-    const authenticate = vi.fn().mockRejectedValue(new ForbiddenException());
-    const error = (await run({ authorization: "Bearer k" }, authenticate).result.catch(
-      (caught) => caught,
-    )) as SdkError;
+  it("maps a forbidden origin to ORIGIN_NOT_ALLOWED and records it as rejected", async () => {
+    const authenticate = vi.fn().mockRejectedValue(new OriginNotAllowedException(authenticated));
+    const { result, usage } = run({ authorization: "Bearer k" }, authenticate);
+    const error = (await result.catch((caught) => caught)) as SdkError;
+    expect(usage.record).toHaveBeenCalledWith(authenticated, "rejected");
     expect(error.code).toBe("ORIGIN_NOT_ALLOWED");
     expect(error.getStatus()).toBe(403);
   });

@@ -8,7 +8,7 @@ import {
 
 import type { Response } from "express";
 
-import { SdkKeyAuthService } from "../auth/sdk-key-auth.service.js";
+import { OriginNotAllowedException, SdkKeyAuthService } from "../auth/sdk-key-auth.service.js";
 import type { AuthenticatedSdkKey } from "../auth/types/sdk-key.types.js";
 import { clientIp } from "../usage/client-ip.util.js";
 import { QuotaService } from "../usage/quota.service.js";
@@ -57,6 +57,7 @@ export class SdkAuthGuard implements CanActivate {
         throw invalidKey();
       }
       if (error instanceof ForbiddenException) {
+        if (error instanceof OriginNotAllowedException) this.usage.record(error.key, "rejected");
         throw new SdkError(403, "ORIGIN_NOT_ALLOWED", "This origin is not allowed for this key.");
       }
       throw error;
