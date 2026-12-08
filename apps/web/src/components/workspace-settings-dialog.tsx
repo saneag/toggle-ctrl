@@ -1,6 +1,7 @@
 import type { WorkspaceColor, WorkspaceIcon } from "../types.js";
 import type { WorkspaceSettingsDialogProps } from "./dashboard.types.js";
 import { EnvironmentsSection } from "./environments-section.js";
+import { TransferOwnershipSection } from "./transfer-ownership-section.js";
 import { Button } from "./ui/button.js";
 import {
   Dialog,
@@ -116,9 +117,20 @@ export function WorkspaceSettingsDialog({
             </DialogFooter>
           </form>
           {organization.role === "ADMIN" && (
-            <div className="border-border border-t pt-5">
-              <EnvironmentsSection organizationId={organization.id} />
-            </div>
+            <>
+              <fieldset
+                className="border-border min-w-0 border-t pt-5"
+                disabled={organization.readOnly}
+              >
+                <EnvironmentsSection organizationId={organization.id} />
+              </fieldset>
+              <div className="border-border border-t pt-5">
+                <TransferOwnershipSection
+                  organization={organization}
+                  onTransferred={() => onOpenChange(false)}
+                />
+              </div>
+            </>
           )}
         </DialogContent>
       )}

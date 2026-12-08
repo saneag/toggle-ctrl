@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import type { InvitationFormValues } from "../types/invitation.js";
 import { createInvitation } from "../utils/create-invitation.js";
+import { showApiError } from "../utils/show-api-error.js";
 import { validateEmail } from "../utils/validate-email.js";
 import type { InviteFormProps } from "./auth.types.js";
 import { Button } from "./ui/button.js";
@@ -30,7 +31,7 @@ export function InviteForm({ organizationId, onInvited, onCancel }: InviteFormPr
       reset({ email: "", role: "VIEWER" });
       onInvited("Invitation sent. Your teammate will receive an email shortly.");
     },
-    onError: (error) => toast.error(error.message),
+    onError: showApiError,
   });
 
   const submit = handleSubmit(

@@ -1,1 +1,1 @@
-export type ApiErrorResponse = { message?: unknown };
+export type ApiErrorResponse = { message?: unknown; code?: unknown };

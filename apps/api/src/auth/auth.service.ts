@@ -135,7 +135,14 @@ export class AuthService {
     return this.prisma.user.update({
       where: { id: userId },
       data: { name },
-      select: { id: true, name: true, email: true, plan: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        plan: true,
+        planSource: true,
+        isSuperAdmin: true,
+      },
     });
   }
 

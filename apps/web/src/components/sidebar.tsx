@@ -8,16 +8,22 @@ import { Plus, Search, X } from "lucide-react";
 import { useWorkspaceFavorites } from "../hooks/use-workspace-favorites.js";
 import { searchWorkspaces } from "../utils/search-workspaces.js";
 import { BrandMark } from "./brand-mark.js";
+import { LimitNotice } from "./limit-notice.js";
 import { SidebarAccountPanel } from "./sidebar-account-panel.js";
 import { SidebarFavoriteSearch } from "./sidebar-favorite-search.js";
 import { SidebarFavoritesList } from "./sidebar-favorites-list.js";
 import { Button } from "./ui/button.js";
 import type { SidebarProps } from "./workspace.types.js";
 
-export const workspaceLimitMessage =
-  "Your free tier includes only one workspace. Please upgrade to Pro for unlimited workspaces.";
-
-export function Sidebar({ user, activeId, onSelect, onCreate, canCreate, onLogout }: SidebarProps) {
+export function Sidebar({
+  user,
+  activeId,
+  onSelect,
+  onCreate,
+  canCreate,
+  limitMessage,
+  onLogout,
+}: SidebarProps) {
   const { favoriteIds, favoriteWorkspaces, isFavoritePending, toggleFavorite } =
     useWorkspaceFavorites(user.id);
   const [isAddFavoriteOpen, setIsAddFavoriteOpen] = useState(false);
@@ -91,7 +97,7 @@ export function Sidebar({ user, activeId, onSelect, onCreate, canCreate, onLogou
               )}
             </Button>
           )}
-          <span title={canCreate ? undefined : workspaceLimitMessage}>
+          <LimitNotice message={canCreate ? null : limitMessage}>
             <Button
               variant="ghost"
               size="icon-xs"
@@ -101,7 +107,7 @@ export function Sidebar({ user, activeId, onSelect, onCreate, canCreate, onLogou
             >
               <Plus aria-hidden="true" className="size-4" />
             </Button>
-          </span>
+          </LimitNotice>
         </div>
       </div>
 

@@ -8,14 +8,17 @@ import { toast } from "sonner";
 
 import { useHomeWorkspaceSection, workspacePageSize } from "../hooks/use-home-workspace-section.js";
 import { usePendingInvitations } from "../hooks/use-pending-invitations.js";
+import { useWorkspaceCreationLimit } from "../hooks/use-plan-report.js";
 import { useWorkspaceFavorites } from "../hooks/use-workspace-favorites.js";
 import { createOrganization } from "../utils/create-organization.js";
 import { getOrganizationSummary } from "../utils/get-organization-summary.js";
 import { searchWorkspaces } from "../utils/search-workspaces.js";
+import { showApiError } from "../utils/show-api-error.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
+import { LimitNotice } from "./limit-notice.js";
 import { PendingInvitations } from "./pending-invitations.js";
-import { Sidebar, workspaceLimitMessage } from "./sidebar.js";
+import { Sidebar } from "./sidebar.js";
 import { Button } from "./ui/button.js";
 import { WorkspaceGroup } from "./workspace-group.js";
 import { WorkspaceHomeCreateDialog } from "./workspace-home-create-dialog.js";
@@ -47,8 +50,7 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
     staleTime: 30_000,
   });
   const summary = summaryQuery.data;
-  const hasAdminWorkspace = (summary?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
+  const creationLimit = useWorkspaceCreationLimit();
 
   useEffect(() => {
     const debounceTimer = window.setTimeout(() => {
@@ -111,13 +113,14 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: ["organization-summary"] }),
         queryClient.invalidateQueries({ queryKey: ["workspace-search"] }),
+        queryClient.invalidateQueries({ queryKey: ["plan"] }),
       ]);
       setIsCreateDialogOpen(false);
       setWorkspaceName("");
       toast.success("New workspace was created.");
       navigate("/workspaces/" + created.id);
     },
-    onError: (error) => toast.error(error.message),
+    onError: showApiError,
   });
   const signOutMutation = useMutation({
     mutationFn: signOut,
@@ -143,19 +146,20 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
         activeId=""
         onSelect={(id) => navigate("/workspaces/" + id)}
         onCreate={openCreateDialog}
-        canCreate={canCreateWorkspace}
+        canCreate={creationLimit.canCreate}
+        limitMessage={creationLimit.limitMessage}
         onLogout={() => signOutMutation.mutate()}
       />
       <main className="min-w-0 flex-1 px-5 py-10 sm:px-8 md:ml-[264px]">
         <section className="mx-auto w-full max-w-5xl">
           <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-2xl font-bold tracking-tight">Your workspaces</h1>
-            <span title={canCreateWorkspace ? undefined : workspaceLimitMessage}>
-              <Button disabled={!canCreateWorkspace} onClick={openCreateDialog} type="button">
+            <LimitNotice message={creationLimit.canCreate ? null : creationLimit.limitMessage}>
+              <Button disabled={!creationLimit.canCreate} onClick={openCreateDialog} type="button">
                 <Plus aria-hidden="true" className="size-4" />
                 Create workspace
               </Button>
-            </span>
+            </LimitNotice>
           </div>
           {pendingInvitations.invitations.length > 0 && (
             <PendingInvitations

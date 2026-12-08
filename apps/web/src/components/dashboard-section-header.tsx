@@ -3,11 +3,13 @@ import { useRef } from "react";
 import { ArrowLeft, RefreshCw, UserPlus } from "lucide-react";
 
 import type { DashboardSectionHeaderProps } from "./dashboard.types.js";
+import { LimitNotice } from "./limit-notice.js";
 import { Button } from "./ui/button.js";
 
 export function DashboardSectionHeader({
   section,
   isAdmin,
+  inviteLimitMessage,
   onBack,
   onRefresh,
   onInvite,
@@ -53,10 +55,12 @@ export function DashboardSectionHeader({
             Refresh
           </Button>
           {isAdmin && (
-            <Button onClick={onInvite}>
-              <UserPlus aria-hidden="true" className="size-4" />
-              Invite member
-            </Button>
+            <LimitNotice message={inviteLimitMessage}>
+              <Button disabled={Boolean(inviteLimitMessage)} onClick={onInvite}>
+                <UserPlus aria-hidden="true" className="size-4" />
+                Invite member
+              </Button>
+            </LimitNotice>
           )}
         </div>
       )}
