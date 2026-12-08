@@ -4,9 +4,10 @@ import "dotenv/config";
 
 import { AppModule } from "./app.module.js";
 import { configureApp } from "./config/app.config.js";
+import { PinoNestLogger } from "./logging/pino-nest-logger.js";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { logger: new PinoNestLogger() });
 
   configureApp(app);
 
