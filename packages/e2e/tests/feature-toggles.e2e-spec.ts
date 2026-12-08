@@ -47,6 +47,35 @@ describe("Feature toggles", () => {
       .expect((response) => expect([400, 409]).toContain(response.status));
   });
 
+  it("filters the list by search, state, and targeting", async () => {
+    const own = async (name: string, description: string) =>
+      (await api(owner, "post", base).send({ name, description }).expect(201)).body.id as string;
+    const alpha = await own("filter-alpha", "Handles Payments");
+    const beta = await own("filter-beta", "Handles emails");
+    await api(owner, "patch", `${base}/${alpha}/environments/${developmentId}`)
+      .send({ enabled: true })
+      .expect(200);
+    await api(owner, "patch", `${base}/${beta}/environments/${developmentId}`)
+      .send({ targeting: { allowKeys: ["vip"], denyKeys: [], rules: [], defaultRollout: 100 } })
+      .expect(200);
+    const names = async (query: string) =>
+      (
+        (await api(owner, "get", `${base}?environmentId=${developmentId}&${query}`).expect(200))
+          .body.toggles as { name: string }[]
+      ).map((toggle) => toggle.name);
+
+    expect(await names("search=PAYMENTS")).toEqual(["filter-alpha"]);
+    expect(await names("search=filter-b")).toEqual(["filter-beta"]);
+    expect(await names("search=filter&state=on")).toEqual(["filter-alpha"]);
+    expect(await names("search=filter&state=off")).toEqual(["filter-beta"]);
+    expect(await names("search=filter&targeted=true")).toEqual(["filter-beta"]);
+    expect(await names("search=filter&state=on&targeted=true")).toEqual([]);
+    const page = await api(owner, "get", `${base}?environmentId=${developmentId}&search=filter`);
+    expect(page.body.total).toBe(2);
+    await api(owner, "get", `${base}?state=maybe`).expect(400);
+    await api(owner, "get", `${base}?targeted=false`).expect(400);
+  });
+
   it("enforces roles: managers change toggles, viewers only read, outsiders get 403", async () => {
     const created = await api(owner, "post", base).send({ name: "role-checks" }).expect(201);
     const id = created.body.id;

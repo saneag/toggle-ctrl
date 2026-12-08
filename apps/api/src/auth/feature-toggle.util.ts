@@ -9,6 +9,7 @@ import type {
   FeatureToggleEnvironmentPatch,
   FeatureToggleFields,
   FeatureToggleInput,
+  FeatureToggleListFilters,
   FeatureToggleRecord,
   FeatureToggleSnapshot,
   FeatureToggleView,
@@ -39,6 +40,34 @@ export function readFeatureTogglePatch(input: FeatureToggleInput): Partial<Featu
     throw new HttpException("At least one toggle field is required", HttpStatus.BAD_REQUEST);
   }
   return patch;
+}
+
+export function readFeatureToggleListFilters(
+  filters: FeatureToggleListFilters,
+  environmentId: string,
+): Prisma.FeatureToggleWhereInput {
+  const where: Prisma.FeatureToggleWhereInput = {};
+  const search = filters.search?.trim();
+  if (search) {
+    if (search.length > 120) {
+      throw new HttpException("Search must be 120 characters or fewer", HttpStatus.BAD_REQUEST);
+    }
+    where.OR = [
+      { name: { contains: search, mode: "insensitive" } },
+      { description: { contains: search, mode: "insensitive" } },
+    ];
+  }
+  if (filters.state !== undefined && filters.state !== "on" && filters.state !== "off") {
+    throw new HttpException("State must be on or off", HttpStatus.BAD_REQUEST);
+  }
+  if (filters.targeted !== undefined && filters.targeted !== "true") {
+    throw new HttpException("Targeted must be true", HttpStatus.BAD_REQUEST);
+  }
+  const stateFilter: Prisma.FeatureToggleEnvironmentStateWhereInput = { environmentId };
+  if (filters.state) stateFilter.enabled = filters.state === "on";
+  if (filters.targeted) stateFilter.targeting = { not: Prisma.JsonNull };
+  if (filters.state || filters.targeted) where.environmentStates = { some: stateFilter };
+  return where;
 }
 
 export function readEnvironmentStatePatch(
