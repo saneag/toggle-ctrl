@@ -28,8 +28,7 @@ export function DeleteFeatureToggleDialog({
         <DialogHeader>
           <DialogTitle>Delete {toggle?.name}?</DialogTitle>
           <DialogDescription>
-            Delete {toggle?.name}? It is turned off in every environment and can be restored for 7
-            days.
+            It is turned off in every environment and can be restored for 7 days.
           </DialogDescription>
         </DialogHeader>
         {enabledEnvironments.length > 0 && (
