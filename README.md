@@ -133,7 +133,7 @@ User attributes are used only for that evaluation and are not stored.
 
 ### Rate limits and usage
 
-Every key has a token-bucket rate limit (default 50 requests per second with a burst of 200), every key and client IP pair has a smaller one (10 per second, burst 30), and an IP that sends too many invalid keys is blocked briefly (20 per minute). Over a limit the API answers `429` with `{"error":{"code":"RATE_LIMITED"}}` and a `Retry-After` header in seconds. Free workspaces also have 50,000 SDK requests per calendar month (UTC) summed over all their keys; after that the API answers `429` with `QUOTA_EXCEEDED` until the 1st of next month. A workspace counts as Free unless one of its admins is on Pro. Workspace admins get an email at 80% and 100% of the quota, once per month each. SDKs should keep using cached values and defaults on `429`.
+Every key has a token-bucket rate limit (default 50 requests per second with a burst of 200), every key and client IP pair has a smaller one (10 per second, burst 30), and an IP that sends too many invalid keys is blocked briefly (20 per minute). Over a limit the API answers `429` with `{"error":{"code":"RATE_LIMITED"}}` and a `Retry-After` header in seconds. Free workspaces also have 50,000 SDK requests per calendar month (UTC) summed over all their keys; after that the API answers `429` with `QUOTA_EXCEEDED` until the 1st of next month. A workspace counts as Free unless its owner is on Pro (see Plans and limits). Workspace admins get an email at 80% and 100% of the quota, once per month each. SDKs should keep using cached values and defaults on `429`.
 
 Requests (`POST /flags` and `GET /rules`, including `304`) are counted per key and day in memory and written to PostgreSQL every 60 seconds and on shutdown, so a crash can lose up to a minute of counts. Rows are kept for 13 months. Members read daily totals per environment with `GET /api/organizations/:id/usage?from=YYYY-MM-DD&to=YYYY-MM-DD` (at most 93 days), which also returns `monthToDate`, `quota` (`null` for Pro), and `resetsAt`. Limits are in-process, so they are per API instance.
 
@@ -146,6 +146,19 @@ Requests (`POST /flags` and `GET /rules`, including `304`) are counted per key a
 | `SDK_RATE_LIMIT_FAILED_AUTH_PER_MINUTE` | `20`    | Invalid-key attempts per IP per minute.                                           |
 | `SDK_FREE_MONTHLY_QUOTA`                | `50000` | SDK requests per month for Free workspaces.                                       |
 | `TRUST_PROXY`                           | unset   | Set to `true` behind a reverse proxy to use the client IP from `X-Forwarded-For`. |
+
+### Plans and limits
+
+Limits live in one file, `apps/api/src/plans/plan-limits.ts`. A workspace uses the plan of its owner (`Organization.ownerId`, the workspace admin); super admins' workspaces count as Pro.
+
+| Limit                                                 | Free   | Pro                |
+| ----------------------------------------------------- | ------ | ------------------ |
+| Owned workspaces                                      | 1      | Unlimited          |
+| Environments per workspace                            | 2      | Unlimited          |
+| Members per workspace (including pending invitations) | 3      | Unlimited          |
+| SDK requests per month per workspace                  | 50,000 | No quota, fair use |
+
+Creating something over a limit answers `402` with `{ "code": "PLAN_LIMIT", "limit": "environments", "max": 2, "message": "..." }`. After a downgrade nothing is deleted: the oldest owned workspace stays editable, and the other owned workspaces become read-only in the dashboard API (`402` with `WORKSPACE_READ_ONLY` for toggle, environment, and member changes). Their SDK keys keep working within the Free quota. `GET /api/plan` returns the plan, limits, and usage per owned workspace for the `/settings/plan` page. `POST /api/organizations/:id/transfer-ownership` with `{ "userId": "..." }` makes another active member the admin and owner and turns the previous owner into a manager. An account that owns workspaces cannot be deleted until they are transferred or deleted. Upgrade buttons show "Coming soon" until billing exists.
 
 The old `POST /api/public/workspaces/:id/evaluate` and `GET /api/public/workspaces/:id/feature-toggles` routes (legacy `x-workspace-sdk-key`) still work and answer with `Deprecation` and `Sunset` headers. They resolve to the Production environment.
 
