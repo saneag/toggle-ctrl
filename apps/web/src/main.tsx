@@ -8,6 +8,9 @@ import { App } from "./app.js";
 import { Toaster } from "./components/ui/sonner.js";
 import { VersionPage } from "./components/version-page.js";
 import "./style.css";
+import { setupOverlayScrollbars } from "./utils/overlay-scrollbars.js";
+
+setupOverlayScrollbars();
 
 const queryClient = new QueryClient();
 

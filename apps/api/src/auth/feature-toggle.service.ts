@@ -18,7 +18,10 @@ import {
   snapshotFeatureToggle,
   throwOnDuplicateFeatureToggleName,
   toFeatureToggleView,
+  toTargetingData,
 } from "./feature-toggle.util.js";
+import { readEvaluationUser, readTargeting } from "./targeting-validation.util.js";
+import { evaluateToggle } from "./targeting.util.js";
 import type {
   DeletedFeatureToggleView,
   FeatureToggleAuditView,
@@ -27,6 +30,7 @@ import type {
   FeatureToggleState,
 } from "./types/feature-toggle.types.js";
 import type { SessionUser } from "./types/session-user.js";
+import type { EvaluationResult, Targeting } from "./types/targeting.types.js";
 
 export { featureToggleRetentionMs };
 
@@ -81,7 +85,10 @@ export class FeatureToggleService {
         const toggle = await tx.featureToggle.create({
           data: {
             organizationId,
-            ...state,
+            name: state.name,
+            description: state.description,
+            enabled: state.enabled,
+            targeting: toTargetingData(state.targeting),
             createdById: user.id,
             updatedById: user.id,
           },
@@ -120,10 +127,12 @@ export class FeatureToggleService {
 
     try {
       return await this.prisma.$transaction(async (tx) => {
+        const { targeting, ...fields } = patch;
         const toggle = await tx.featureToggle.update({
           where: { id: toggleId },
           data: {
-            ...patch,
+            ...fields,
+            ...(targeting !== undefined ? { targeting: toTargetingData(targeting) } : {}),
             updatedById: user.id,
           },
           include: featureToggleUserInclude,
@@ -264,5 +273,35 @@ export class FeatureToggleService {
       orderBy: { name: "asc" },
     });
     return { toggles };
+  }
+
+  async evaluatePublic(organizationId: string, sdkKey: string | undefined, body: unknown) {
+    await assertSdkKey(this.prisma, organizationId, sdkKey);
+    const user = readEvaluationUser((body as { user?: unknown } | null)?.user);
+    const toggles = await this.prisma.featureToggle.findMany({
+      where: { organizationId, archivedAt: null },
+      select: { id: true, name: true, enabled: true, targeting: true },
+      orderBy: { name: "asc" },
+    });
+    const flags: Record<string, EvaluationResult> = {};
+    for (const toggle of toggles) {
+      flags[toggle.name] = evaluateToggle(
+        { ...toggle, targeting: toggle.targeting as Targeting | null },
+        user,
+      );
+    }
+    return { flags };
+  }
+
+  async evaluateDraft(userId: string, organizationId: string, toggleId: string, body: unknown) {
+    await requireFeatureToggleMembership(this.prisma, userId, organizationId);
+    const toggle = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
+    const input = (body ?? {}) as { user?: unknown; targeting?: unknown };
+    const user = readEvaluationUser(input.user);
+    const targeting =
+      input.targeting === undefined
+        ? (toggle.targeting as Targeting | null)
+        : readTargeting(input.targeting);
+    return evaluateToggle({ id: toggle.id, enabled: toggle.enabled, targeting }, user);
   }
 }

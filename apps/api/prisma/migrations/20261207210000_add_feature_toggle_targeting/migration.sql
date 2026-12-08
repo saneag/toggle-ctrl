@@ -1,0 +1,1 @@
+ALTER TABLE "FeatureToggle" ADD COLUMN IF NOT EXISTS "targeting" JSONB;

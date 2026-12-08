@@ -23,12 +23,14 @@ import { FeatureToggleList } from "./feature-toggle-list.js";
 import type { FeatureTogglePanelProps } from "./feature-toggle-panel.types.js";
 import { FeatureToggleSdkKeyCard } from "./feature-toggle-sdk-key-card.js";
 import { RotateSdkKeyDialog } from "./rotate-sdk-key-dialog.js";
+import { TargetingDialog } from "./targeting-dialog.js";
 import { Button } from "./ui/button.js";
 
 export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelProps) {
   const isAdmin = role === "ADMIN";
   const canManage = role === "ADMIN" || role === "MANAGER";
   const [historyToggle, setHistoryToggle] = useState<FeatureToggle | null>(null);
+  const [targetingToggle, setTargetingToggle] = useState<FeatureToggle | null>(null);
   const [isDeletedDialogOpen, setIsDeletedDialogOpen] = useState(false);
   const [isRotateDialogOpen, setIsRotateDialogOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -159,6 +161,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
           onToggleState={(toggle) => stateMutation.mutate(toggle)}
           onViewHistory={setHistoryToggle}
           onEdit={form.openEdit}
+          onEditTargeting={setTargetingToggle}
           onDelete={(toggleId) => deleteMutation.mutate(toggleId)}
         />
       )}
@@ -200,6 +203,12 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
         toggle={historyToggle}
         historyQuery={historyQuery}
         onClose={() => setHistoryToggle(null)}
+      />
+
+      <TargetingDialog
+        organizationId={organizationId}
+        toggle={targetingToggle}
+        onClose={() => setTargetingToggle(null)}
       />
 
       <RotateSdkKeyDialog

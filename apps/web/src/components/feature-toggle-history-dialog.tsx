@@ -45,6 +45,12 @@ export function FeatureToggleHistoryDialog({
                   <time className="text-muted-foreground text-xs" dateTime={event.createdAt}>
                     {dateFormatter.format(new Date(event.createdAt))}
                   </time>
+                  {event.beforeState &&
+                    event.afterState &&
+                    JSON.stringify(event.beforeState.targeting ?? null) !==
+                      JSON.stringify(event.afterState.targeting ?? null) && (
+                      <p className="text-primary mt-1 text-xs font-medium">Targeting changed</p>
+                    )}
                   {event.afterState && (
                     <p className="text-muted-foreground mt-1 text-xs">
                       {event.afterState.name} · {event.afterState.enabled ? "On" : "Off"}

@@ -89,6 +89,28 @@ pnpm --filter api build
 
 The web production build is written to `apps/web/dist`; the API build is written to `apps/api/dist`. After building, the API can be started in production mode with `pnpm --filter api start:prod`.
 
+## Feature toggles, targeting, and rollouts
+
+Each workspace has boolean feature toggles. The on/off switch is a master switch: when a toggle is off it is off for everyone. When it is on, optional targeting decides who gets it, in this order:
+
+1. The user key is on the deny list, so the toggle is off.
+2. The user key is on the allow list, so the toggle is on.
+3. The first matching rule applies. A rule has one or more conditions (`is`, `is not`, `is one of`, `contains`, `starts with`, `ends with` on a user attribute; all must match) and serves on, off, or a percentage rollout. A condition on an attribute the user does not have never matches.
+4. Otherwise the default rollout percentage applies (100% by default).
+
+Percentages use a stable hash of the toggle and the user key, so a user always gets the same answer and raising a percentage only adds users. Targeting is edited from the people icon on a toggle (managers and admins), where you can also test a user before saving.
+
+Applications ask the API for a user's flags with the workspace SDK key (admins can copy it from the toggles page):
+
+```sh
+curl -X POST "$API_URL/api/public/workspaces/$WORKSPACE_ID/evaluate" \
+  -H "x-workspace-sdk-key: $SDK_KEY" -H "Content-Type: application/json" \
+  -d '{"user":{"key":"user-123","attributes":{"country":"US","plan":"pro"}}}'
+# {"flags":{"new-checkout":{"value":true,"reason":{"kind":"RULE_MATCH","ruleIndex":0,"bucket":3634}}}}
+```
+
+User attributes are used only for that evaluation and are not stored. `GET /api/public/workspaces/:id/feature-toggles` still lists toggles with their master switch state and does not include targeting rules.
+
 ## Workspace commands
 
 Run these commands from the repository root:

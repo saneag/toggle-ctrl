@@ -1,12 +1,14 @@
 import { ConflictException, HttpException, HttpStatus } from "@nestjs/common";
 
 import { Prisma } from "../generated/prisma/client.js";
+import { readTargeting } from "./targeting-validation.util.js";
 import type {
   FeatureToggleInput,
   FeatureToggleRecord,
   FeatureToggleState,
   FeatureToggleView,
 } from "./types/feature-toggle.types.js";
+import type { Targeting } from "./types/targeting.types.js";
 
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const featureToggleRetentionMs = 7 * 24 * 60 * 60 * 1000;
@@ -22,6 +24,7 @@ export function readFeatureToggleState(input: FeatureToggleInput): FeatureToggle
     name: readName(input.name),
     description: input.description === undefined ? null : readDescription(input.description),
     enabled: input.enabled === undefined ? false : readEnabled(input.enabled),
+    targeting: input.targeting === undefined ? null : readTargeting(input.targeting),
   };
 }
 
@@ -30,6 +33,7 @@ export function readFeatureTogglePatch(input: FeatureToggleInput): Partial<Featu
   if (input.name !== undefined) patch.name = readName(input.name);
   if (input.description !== undefined) patch.description = readDescription(input.description);
   if (input.enabled !== undefined) patch.enabled = readEnabled(input.enabled);
+  if (input.targeting !== undefined) patch.targeting = readTargeting(input.targeting);
   if (!Object.keys(patch).length) {
     throw new HttpException("At least one toggle field is required", HttpStatus.BAD_REQUEST);
   }
@@ -61,12 +65,19 @@ function readEnabled(value: unknown): boolean {
   return value;
 }
 
-export function snapshotFeatureToggle(toggle: FeatureToggleState): FeatureToggleState {
+export function snapshotFeatureToggle(
+  toggle: Omit<FeatureToggleState, "targeting"> & { targeting?: unknown },
+): FeatureToggleState {
   return {
     name: toggle.name,
     description: toggle.description,
     enabled: toggle.enabled,
+    targeting: (toggle.targeting ?? null) as Targeting | null,
   };
+}
+
+export function toTargetingData(targeting: Targeting | null) {
+  return targeting ? (targeting as Prisma.InputJsonValue) : Prisma.JsonNull;
 }
 
 export function toFeatureToggleView(toggle: FeatureToggleRecord): FeatureToggleView {

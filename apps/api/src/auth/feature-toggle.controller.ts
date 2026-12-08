@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Headers,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -93,6 +94,20 @@ export class FeatureToggleController {
     return this.toggles.restore(user, organizationId, toggleId);
   }
 
+  @Post(":toggleId/evaluate")
+  @HttpCode(200)
+  async evaluate(
+    @Req() request: Request,
+    @Headers("x-csrf-token") csrf: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
+    @Param("toggleId", IdParamPipe) toggleId: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.sessions.authenticate(readSessionCookie(request));
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    return this.toggles.evaluateDraft(user.id, organizationId, toggleId, body);
+  }
+
   @Get(":toggleId/history")
   async history(
     @Req() request: Request,
@@ -132,6 +147,16 @@ export class FeatureToggleSdkKeyController {
 @Controller("public/workspaces")
 export class PublicFeatureToggleController {
   constructor(private readonly toggles: FeatureToggleService) {}
+
+  @Post(":organizationId/evaluate")
+  @HttpCode(200)
+  async evaluate(
+    @Param("organizationId", IdParamPipe) organizationId: string,
+    @Body() body: unknown,
+    @Headers("x-workspace-sdk-key") sdkKey?: string,
+  ) {
+    return this.toggles.evaluatePublic(organizationId, sdkKey, body);
+  }
 
   @Get(":organizationId/feature-toggles")
   async list(
