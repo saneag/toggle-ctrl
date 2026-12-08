@@ -72,6 +72,7 @@ describe("Feature toggles", () => {
     expect(await names("search=filter&state=on&targeted=true")).toEqual([]);
     const page = await api(owner, "get", `${base}?environmentId=${developmentId}&search=filter`);
     expect(page.body.total).toBe(2);
+    await api(owner, "get", `${base}?search=a&search=b`).expect(400);
     await api(owner, "get", `${base}?state=maybe`).expect(400);
     await api(owner, "get", `${base}?targeted=false`).expect(400);
   });

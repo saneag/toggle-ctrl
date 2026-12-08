@@ -47,6 +47,9 @@ export function readFeatureToggleListFilters(
   environmentId: string,
 ): Prisma.FeatureToggleWhereInput {
   const where: Prisma.FeatureToggleWhereInput = {};
+  if (filters.search !== undefined && typeof filters.search !== "string") {
+    throw new HttpException("Search must be text", HttpStatus.BAD_REQUEST);
+  }
   const search = filters.search?.trim();
   if (search) {
     if (search.length > 120) {
