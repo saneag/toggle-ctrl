@@ -58,3 +58,11 @@ export type FeatureToggleEnvironmentInput = {
   enabled?: boolean;
   targeting?: Targeting | null;
 };
+
+export type FeatureToggleStateFilter = "on" | "off";
+
+export type FeatureToggleFilters = {
+  search: string;
+  state: FeatureToggleStateFilter | null;
+  targeted: boolean;
+};

@@ -6,6 +6,7 @@ export class ApiRequestError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly code?: string,
   ) {
     super(message);
     this.name = "ApiRequestError";
@@ -25,7 +26,11 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
       : typeof body.message === "string"
         ? body.message
         : "Something went wrong. Please try again.";
-    throw new ApiRequestError(message, response.status);
+    throw new ApiRequestError(
+      message,
+      response.status,
+      typeof body.code === "string" ? body.code : undefined,
+    );
   }
   return response.json() as Promise<T>;
 }

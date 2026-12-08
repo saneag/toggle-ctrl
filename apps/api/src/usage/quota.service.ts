@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 
 import { quotaEmail } from "../auth/email-templates.js";
 import { EmailService } from "../auth/email.service.js";
+import { PlanLimitsService } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Clock } from "./clock.js";
 import type { OrganizationQuotaState, QuotaStatus } from "./types/usage.types.js";
@@ -21,6 +22,7 @@ export class QuotaService {
     private readonly usage: UsageService,
     private readonly email: EmailService,
     private readonly clock: Clock,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   async check(organizationId: string): Promise<QuotaStatus> {
@@ -77,13 +79,11 @@ export class QuotaService {
     ) {
       return cached;
     }
-    const proAdmins = await this.prisma.membership.count({
-      where: { organizationId, role: "ADMIN", user: { plan: "PRO" } },
-    });
+    const free = await this.planLimits.isFree(organizationId);
     const state: OrganizationQuotaState = {
-      free: proAdmins === 0,
+      free,
       month: this.currentMonth(),
-      count: proAdmins === 0 ? await this.usage.monthToDate(organizationId) : 0,
+      count: free ? await this.usage.monthToDate(organizationId) : 0,
       loadedAt: this.clock.now(),
       notified: cached?.month === this.currentMonth() ? cached.notified : new Set(),
     };

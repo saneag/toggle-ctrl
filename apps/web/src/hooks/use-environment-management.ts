@@ -9,6 +9,7 @@ import {
   reorderEnvironments,
   updateEnvironment,
 } from "../utils/environments.js";
+import { showApiError } from "../utils/show-api-error.js";
 
 export function useEnvironmentManagement(organizationId: string) {
   const queryClient = useQueryClient();
@@ -16,10 +17,11 @@ export function useEnvironmentManagement(organizationId: string) {
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: environmentsKey }),
+      queryClient.invalidateQueries({ queryKey: ["plan"] }),
       queryClient.invalidateQueries({ queryKey: ["feature-toggles", organizationId] }),
     ]);
   };
-  const onError = (error: Error) => toast.error(error.message);
+  const onError = showApiError;
 
   const environmentsQuery = useQuery({
     queryKey: environmentsKey,

@@ -44,6 +44,8 @@ export type Organization = {
   color: WorkspaceColor;
   role: string;
   updatedAt?: string;
+  isOwner?: boolean;
+  readOnly?: boolean;
 };
 export type OrganizationSummary = {
   total: number;

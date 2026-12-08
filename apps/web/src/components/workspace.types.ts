@@ -14,9 +14,10 @@ export type SidebarProps = {
   onSelect: (id: string) => void;
   onCreate: () => void;
   canCreate: boolean;
+  limitMessage: string | null;
   onLogout: () => void;
 };
-export type WorkspaceSection = "members" | "feature-toggles";
+export type WorkspaceSection = "members" | "feature-toggles" | "connect";
 export type DashboardProps = {
   user: CurrentUser;
   organizationId?: string;

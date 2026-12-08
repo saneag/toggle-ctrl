@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useWorkspaceCreationLimit, useWorkspaceLimitHints } from "../hooks/use-plan-report.js";
 import { useWorkspaceCreation } from "../hooks/use-workspace-creation.js";
 import { useWorkspaceDeletion } from "../hooks/use-workspace-deletion.js";
 import { useWorkspaceMembers } from "../hooks/use-workspace-members.js";
@@ -13,11 +14,11 @@ import { useWorkspaceTheme } from "../hooks/use-workspace-theme.js";
 import type { WorkspaceColor } from "../types.js";
 import { acceptInvitation } from "../utils/accept-invitation.js";
 import { getInvitations } from "../utils/get-invitations.js";
-import { getOrganizationSummary } from "../utils/get-organization-summary.js";
 import { getOrganization } from "../utils/get-organization.js";
 import { removeMembers } from "../utils/remove-members.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
+import { ConnectPage } from "./connect-page.js";
 import { CreateWorkspaceDialog } from "./create-workspace-dialog.js";
 import { DashboardHeader, DashboardLoading } from "./dashboard-header.js";
 import { DashboardSectionCards } from "./dashboard-section-cards.js";
@@ -25,12 +26,16 @@ import { DashboardSectionHeader } from "./dashboard-section-header.js";
 import { DashboardWelcome } from "./dashboard-welcome.js";
 import { DeleteWorkspaceDialog } from "./delete-workspace-dialog.js";
 import { FeatureTogglePanel } from "./feature-toggle-panel.js";
+import { FirstRunChecklist } from "./first-run-checklist.js";
 import { InviteForm } from "./invite-form.js";
+import { LimitNotice } from "./limit-notice.js";
 import { MembersPanel } from "./members-panel.js";
 import { PendingInvitations } from "./pending-invitations.js";
-import { Sidebar, workspaceLimitMessage } from "./sidebar.js";
+import { ReadOnlyBanner } from "./read-only-banner.js";
+import { Sidebar } from "./sidebar.js";
 import { Button } from "./ui/button.js";
 import { Dialog, DialogContent } from "./ui/dialog.js";
+import { UsageCard } from "./usage-card.js";
 import { WorkspaceSettingsDialog } from "./workspace-settings-dialog.js";
 import { WorkspaceUnavailable } from "./workspace-unavailable.js";
 import type { DashboardProps } from "./workspace.types.js";
@@ -54,13 +59,10 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
   const workspaceThemeColor = settings.isOpen
     ? settings.color
     : ((organization?.color || "teal") as WorkspaceColor);
-  const organizationSummaryQuery = useQuery({
-    queryKey: ["organization-summary"],
-    queryFn: getOrganizationSummary,
-    staleTime: 30_000,
-  });
-  const hasAdminWorkspace = (organizationSummaryQuery.data?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
+  const creationLimit = useWorkspaceCreationLimit();
+  const limitHints = useWorkspaceLimitHints(activeId);
+  const isReadOnly = organization?.readOnly ?? false;
+  const canManageMembers = isAdmin && !isReadOnly;
 
   useWorkspaceTheme(activeId, organization, workspaceThemeColor);
   const memberDirectory = useWorkspaceMembers(activeId);
@@ -109,7 +111,8 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
         activeId={activeId}
         onSelect={(id) => navigate("/workspaces/" + id)}
         onCreate={creation.open}
-        canCreate={canCreateWorkspace}
+        canCreate={creationLimit.canCreate}
+        limitMessage={creationLimit.limitMessage}
         onLogout={() => signOutMutation.mutate()}
       />
       <main className="min-w-0 flex-1 md:ml-[264px]">
@@ -147,15 +150,21 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
             <DashboardLoading />
           ) : organization ? (
             <>
+              {isReadOnly && <ReadOnlyBanner organization={organization} />}
               {section === null ? (
-                <DashboardSectionCards
-                  onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
-                />
+                <>
+                  <DashboardSectionCards
+                    onSelectSection={(target) => navigate(`/workspaces/${activeId}/${target}`)}
+                  />
+                  <FirstRunChecklist organizationId={activeId} userId={user.id} />
+                  <UsageCard organizationId={activeId} />
+                </>
               ) : (
                 <>
                   <DashboardSectionHeader
                     section={section}
-                    isAdmin={isAdmin}
+                    isAdmin={canManageMembers}
+                    inviteLimitMessage={limitHints.members}
                     onBack={() => navigate(`/workspaces/${activeId}`)}
                     onRefresh={memberDirectory.refetch}
                     onInvite={() => setIsInviteDialogOpen(true)}
@@ -167,7 +176,7 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                       hasMoreMembers={memberDirectory.hasNextPage}
                       isLoadingMoreMembers={memberDirectory.isFetchingNextPage}
                       onLoadMoreMembers={memberDirectory.loadNextMembers}
-                      isAdmin={isAdmin}
+                      isAdmin={canManageMembers}
                       currentUserId={user.id}
                       isRemovingMembers={removeMembersMutation.isPending}
                       onRemoveMembers={async (selection) => {
@@ -183,12 +192,17 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                       selectedStatuses={memberDirectory.selectedStatuses}
                       onSelectedStatusesChange={memberDirectory.setSelectedStatuses}
                     />
+                  ) : section === "connect" ? (
+                    <ConnectPage organizationId={activeId} />
                   ) : (
-                    <FeatureTogglePanel organizationId={activeId} role={organization.role} />
+                    <FeatureTogglePanel
+                      organizationId={activeId}
+                      role={isReadOnly ? "VIEWER" : organization.role}
+                    />
                   )}
                 </>
               )}
-              {isAdmin && (
+              {canManageMembers && (
                 <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                   <DialogContent className="border-0 p-0 sm:max-w-2xl">
                     <InviteForm
@@ -197,6 +211,7 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                       onInvited={(message) => {
                         setNotice(message);
                         memberDirectory.refetch();
+                        void queryClient.invalidateQueries({ queryKey: ["plan"] });
                         setIsInviteDialogOpen(false);
                       }}
                     />
@@ -219,15 +234,15 @@ export function Dashboard({ user, organizationId = "", section }: DashboardProps
                 You can create one whenever you’re ready, or accept an invitation to join an
                 existing workspace.
               </p>
-              <span title={canCreateWorkspace ? undefined : workspaceLimitMessage}>
+              <LimitNotice message={creationLimit.canCreate ? null : creationLimit.limitMessage}>
                 <Button
                   className="mt-5"
                   onClick={creation.open}
-                  disabled={!canCreateWorkspace || creation.mutation.isPending}
+                  disabled={!creationLimit.canCreate || creation.mutation.isPending}
                 >
                   {creation.mutation.isPending ? "Creating workspace…" : "Create workspace"}
                 </Button>
-              </span>
+              </LimitNotice>
             </div>
           )}
         </section>

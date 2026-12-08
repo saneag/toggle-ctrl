@@ -1,10 +1,13 @@
 import { type FormEvent, useState } from "react";
 
+import { Link } from "react-router-dom";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { updateProfile } from "../utils/update-profile.js";
+import { PlanBadge } from "./plan-badge.js";
 import { Button } from "./ui/button.js";
 import { Input } from "./ui/input.js";
 import type { AccountSettingsProps } from "./workspace.types.js";
@@ -76,9 +79,9 @@ export function AccountProfileCard({ user }: AccountSettingsProps) {
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold">
-              {user.plan} plan
-            </span>
+            <Link aria-label="View your plan and limits" to="/settings/plan">
+              <PlanBadge user={user} />
+            </Link>
             <Button
               onClick={() => {
                 setEditedName(user.name);

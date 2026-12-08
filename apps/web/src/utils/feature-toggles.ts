@@ -3,6 +3,7 @@ import type {
   FeatureToggle,
   FeatureToggleAuditEvent,
   FeatureToggleEnvironmentInput,
+  FeatureToggleFilters,
   FeatureToggleInput,
   FeatureTogglePage,
 } from "../types.js";
@@ -16,9 +17,14 @@ export function getFeatureToggles(
   organizationId: string,
   page: number,
   environmentId?: string,
+  filters?: FeatureToggleFilters,
 ): Promise<FeatureTogglePage> {
-  const environment = environmentId ? `&environmentId=${environmentId}` : "";
-  return apiRequest(`${togglePath(organizationId)}?page=${page}${environment}`);
+  const params = new URLSearchParams({ page: String(page) });
+  if (environmentId) params.set("environmentId", environmentId);
+  if (filters?.search) params.set("search", filters.search);
+  if (filters?.state) params.set("state", filters.state);
+  if (filters?.targeted) params.set("targeted", "true");
+  return apiRequest(`${togglePath(organizationId)}?${params}`);
 }
 
 export function getDeletedFeatureToggles(organizationId: string): Promise<DeletedFeatureToggle[]> {

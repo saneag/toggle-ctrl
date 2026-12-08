@@ -53,9 +53,13 @@ export class ApiExceptionFilter implements ExceptionFilter {
             ? body.message
             : exception.message;
 
+      // Plan errors carry code, limit, and max so the dashboard can react to them.
+      const codedFields = typeof body === "object" && "code" in body ? body : {};
+
       response.status(status).json({
         statusCode: status,
         error: HttpStatus[status],
+        ...codedFields,
         message,
       });
       return;

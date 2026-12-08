@@ -35,6 +35,9 @@ export class FeatureToggleController {
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Query("page") page?: string,
     @Query("environmentId") environmentId?: string,
+    @Query("search") search?: string,
+    @Query("state") state?: string,
+    @Query("targeted") targeted?: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     return this.toggles.list(
@@ -42,6 +45,7 @@ export class FeatureToggleController {
       organizationId,
       page === undefined ? 1 : Number(page),
       environmentId,
+      { search, state, targeted },
     );
   }
 

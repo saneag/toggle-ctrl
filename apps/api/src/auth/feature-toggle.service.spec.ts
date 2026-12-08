@@ -1,5 +1,6 @@
 import { ForbiddenException } from "@nestjs/common";
 
+import type { PlanLimitsService } from "../plans/plan-limits.service.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { FeatureToggleService } from "./feature-toggle.service.js";
@@ -79,7 +80,9 @@ function makeService(role = "ADMIN", states = { dev: false, prod: false }) {
   } as unknown as PrismaService;
   const rulesCache = { invalidate: vi.fn() } as unknown as RulesCacheService;
   return {
-    service: new FeatureToggleService(prisma, rulesCache),
+    service: new FeatureToggleService(prisma, rulesCache, {
+      assertWritable: vi.fn().mockResolvedValue(undefined),
+    } as unknown as PlanLimitsService),
     prisma,
     createStates,
     createEvent,
@@ -226,6 +229,33 @@ describe("FeatureToggleService", () => {
         { environmentId: prodId, enabled: false, hasTargeting: false },
       ],
     });
+  });
+
+  it("filters the list by search, state, and targeting in the selected environment", async () => {
+    const { service, prisma } = makeService();
+
+    await service.list(user.id, orgId, 1, devId, {
+      search: " Check ",
+      state: "on",
+      targeted: "true",
+    });
+
+    expect(prisma.featureToggle.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: [
+            { name: { contains: "Check", mode: "insensitive" } },
+            { description: { contains: "Check", mode: "insensitive" } },
+          ],
+          environmentStates: {
+            some: expect.objectContaining({ environmentId: devId, enabled: true }),
+          },
+        }),
+      }),
+    );
+    await expect(service.list(user.id, orgId, 1, devId, { state: "maybe" })).rejects.toThrow(
+      "State must be on or off",
+    );
   });
 
   it("requires the workspace SDK key and reads the Production environment", async () => {

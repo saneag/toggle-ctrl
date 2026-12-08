@@ -3,6 +3,7 @@ export type CurrentUser = {
   name: string;
   email: string;
   plan: "FREE" | "PRO";
+  planSource: "DEFAULT" | "MANUAL" | "SUBSCRIPTION";
   isSuperAdmin: boolean;
 };
 

@@ -8,6 +8,7 @@ import {
 import { type EvaluationResult, type Targeting, evaluateToggle } from "@toggle-ctrl/evaluator";
 
 import type { Prisma } from "../generated/prisma/client.js";
+import { PlanLimitsService } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { RulesCacheService } from "../sdk/rules-cache.service.js";
 import {
@@ -28,6 +29,7 @@ import {
   featureToggleUserInclude,
   readEnvironmentStatePatch,
   readFeatureToggleFields,
+  readFeatureToggleListFilters,
   readFeatureTogglePatch,
   snapshotFeatureToggle,
   throwOnDuplicateFeatureToggleName,
@@ -43,6 +45,7 @@ import type {
   FeatureToggleAuditView,
   FeatureToggleEnvironmentInput,
   FeatureToggleInput,
+  FeatureToggleListFilters,
   FeatureTogglePageView,
   FeatureToggleSnapshot,
 } from "./types/feature-toggle.types.js";
@@ -62,6 +65,7 @@ export class FeatureToggleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rulesCache: RulesCacheService,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   async list(
@@ -69,13 +73,18 @@ export class FeatureToggleService {
     organizationId: string,
     page = 1,
     environmentId?: string,
+    filters: FeatureToggleListFilters = {},
   ): Promise<FeatureTogglePageView> {
     await requireFeatureToggleMembership(this.prisma, userId, organizationId);
     if (!Number.isSafeInteger(page) || page < 1 || page > 10_000) {
       throw new BadRequestException("Feature toggle page must be between 1 and 10,000");
     }
     const environment = await this.resolveEnvironment(organizationId, environmentId);
-    const where = { organizationId, archivedAt: null };
+    const where = {
+      organizationId,
+      archivedAt: null,
+      ...readFeatureToggleListFilters(filters, environment.id),
+    };
     const [total, toggles] = await Promise.all([
       this.prisma.featureToggle.count({ where }),
       this.prisma.featureToggle.findMany({
@@ -123,6 +132,7 @@ export class FeatureToggleService {
     environmentId?: string,
   ) {
     const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    await this.planLimits.assertWritable(organizationId);
     const fields = readFeatureToggleFields(input);
     const enabledIn =
       input.enabledIn === undefined ? [] : readIds(input.enabledIn, "Environment ID");
@@ -194,6 +204,7 @@ export class FeatureToggleService {
     environmentId?: string,
   ) {
     await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    await this.planLimits.assertWritable(organizationId);
     const environment = await this.resolveEnvironment(organizationId, environmentId);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
     const patch = readFeatureTogglePatch(input);
@@ -240,6 +251,7 @@ export class FeatureToggleService {
     input: FeatureToggleEnvironmentInput,
   ) {
     const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    await this.planLimits.assertWritable(organizationId);
     const environment = await this.resolveEnvironment(organizationId, readId(environmentId, "ID"));
     this.assertCanChange(role, environment);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
@@ -304,6 +316,7 @@ export class FeatureToggleService {
 
   async delete(user: SessionUser, organizationId: string, toggleId: string) {
     const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    await this.planLimits.assertWritable(organizationId);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
     const protectedEnvironments = await this.prisma.environment.findMany({
       where: { organizationId, isProtected: true },
@@ -351,6 +364,7 @@ export class FeatureToggleService {
     environmentId?: string,
   ) {
     await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    await this.planLimits.assertWritable(organizationId);
     const environment = await this.resolveEnvironment(organizationId, environmentId);
     const retentionCutoff = new Date(Date.now() - featureToggleRetentionMs);
     const existing = await this.prisma.featureToggle.findFirst({
