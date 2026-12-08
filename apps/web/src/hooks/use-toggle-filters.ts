@@ -34,8 +34,6 @@ export function useToggleFilters() {
     if (value === urlSearch) return;
     const timeout = window.setTimeout(() => updateParams({ search: value }), searchDelayMs);
     return () => window.clearTimeout(timeout);
-    // updateParams only wraps setSearchParams, so it is safe to leave out.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput, urlSearch]);
 
   const filters: FeatureToggleFilters = { search: urlSearch, state, targeted };
