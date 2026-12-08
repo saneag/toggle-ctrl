@@ -1,0 +1,5864 @@
+{
+  "hashes": [
+    {
+      "input": "",
+      "seed": 0,
+      "hash": 0
+    },
+    {
+      "input": "a",
+      "seed": 0,
+      "hash": 1009084850
+    },
+    {
+      "input": "ü",
+      "seed": 0,
+      "hash": 2017519274
+    },
+    {
+      "input": "😀",
+      "seed": 0,
+      "hash": 3199479546
+    },
+    {
+      "input": "日本語",
+      "seed": 0,
+      "hash": 2779017879
+    },
+    {
+      "input": "café",
+      "seed": 0,
+      "hash": 605818632
+    },
+    {
+      "input": "naïve:key",
+      "seed": 0,
+      "hash": 479142070
+    },
+    {
+      "input": "user@example.com",
+      "seed": 0,
+      "hash": 1104125020
+    },
+    {
+      "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seed": 0,
+      "hash": 231365789
+    },
+    {
+      "input": "𝒳y",
+      "seed": 0,
+      "hash": 3160439521
+    },
+    {
+      "input": "€uro",
+      "seed": 0,
+      "hash": 819477825
+    },
+    {
+      "input": "toggle:with:colons",
+      "seed": 0,
+      "hash": 2800493201
+    },
+    {
+      "input": "c",
+      "seed": 0,
+      "hash": 3778205279
+    },
+    {
+      "input": ":Z",
+      "seed": 0,
+      "hash": 1444862483
+    },
+    {
+      "input": "-9😀0😀b日Z.@é:€ é9ba: _@.",
+      "seed": 0,
+      "hash": 3648636593
+    },
+    {
+      "input": "Z€Z11aZ_ZYéé:é€Z",
+      "seed": 0,
+      "hash": 3181932486
+    },
+    {
+      "input": ".é:日:: Z@ é1ü9",
+      "seed": 0,
+      "hash": 806009765
+    },
+    {
+      "input": "éé:  :日€ ü1_Z😀9",
+      "seed": 0,
+      "hash": 135715227
+    },
+    {
+      "input": "ü--é€éé😀日.-0üé:😀c_a0Xb日b",
+      "seed": 0,
+      "hash": 1564499558
+    },
+    {
+      "input": "日1XéY910",
+      "seed": 0,
+      "hash": 112175192
+    },
+    {
+      "input": ".",
+      "seed": 0,
+      "hash": 2941713443
+    },
+    {
+      "input": "bb::Z1acXcaba:9YZZéa@日",
+      "seed": 0,
+      "hash": 865843647
+    },
+    {
+      "input": "1",
+      "seed": 0,
+      "hash": 2484513939
+    },
+    {
+      "input": "ba:😀",
+      "seed": 0,
+      "hash": 2915643215
+    },
+    {
+      "input": "X-_üa- €😀b9@😀Yü1c_Xa",
+      "seed": 0,
+      "hash": 1954758800
+    },
+    {
+      "input": "Yé日@üé_Y_99😀.a",
+      "seed": 0,
+      "hash": 2209189639
+    },
+    {
+      "input": "€Yb9bYZZX 1éb11 c9c日1😀",
+      "seed": 0,
+      "hash": 4170829033
+    },
+    {
+      "input": ":9.9éaYb@.ZXéc1XXaZ",
+      "seed": 0,
+      "hash": 508506122
+    },
+    {
+      "input": "1X0aé  -€@00..éa日日b.é日ZX",
+      "seed": 0,
+      "hash": 3205316743
+    },
+    {
+      "input": "ü:aéX😀:-:-a.XX-0a b.ü",
+      "seed": 0,
+      "hash": 2860752806
+    },
+    {
+      "input": "0日😀ca-a:-c1ü0X",
+      "seed": 0,
+      "hash": 1558762586
+    },
+    {
+      "input": ":@ Y:@X9XXc😀_@0Xa😀",
+      "seed": 0,
+      "hash": 218329283
+    },
+    {
+      "input": "übü-: Y:9üéü.ü-@1Zü😀9",
+      "seed": 0,
+      "hash": 1733594369
+    },
+    {
+      "input": ".c日日Xc:Z€Y.ccbY-@",
+      "seed": 0,
+      "hash": 3062834632
+    },
+    {
+      "input": "_ Zé-XY",
+      "seed": 0,
+      "hash": 1728250756
+    },
+    {
+      "input": ".X_é1é9ZZ 1@:日Y  ",
+      "seed": 0,
+      "hash": 2972123126
+    },
+    {
+      "input": "a😀@Z@ébü9@9.ü:€_c1€😀0@@",
+      "seed": 0,
+      "hash": 1808817933
+    },
+    {
+      "input": "a_ é ZXa@0日😀@0X@€09日",
+      "seed": 0,
+      "hash": 3772140558
+    },
+    {
+      "input": "0ü😀Ya😀.ü9é日Z 0c:aü",
+      "seed": 0,
+      "hash": 737599494
+    },
+    {
+      "input": "c日ü_ 9é ac😀:Z@9Yb",
+      "seed": 0,
+      "hash": 3637514454
+    },
+    {
+      "input": "ü@ -Y",
+      "seed": 0,
+      "hash": 2939924365
+    },
+    {
+      "input": "",
+      "seed": 0,
+      "hash": 0
+    },
+    {
+      "input": "€ a:b€@日 ",
+      "seed": 0,
+      "hash": 1897398881
+    },
+    {
+      "input": "-üYü€-",
+      "seed": 0,
+      "hash": 4112431273
+    },
+    {
+      "input": "9_",
+      "seed": 0,
+      "hash": 1534301175
+    },
+    {
+      "input": "_-@écé0@😀",
+      "seed": 0,
+      "hash": 1792421733
+    },
+    {
+      "input": "Yéc-b1 €1é9bXX@:",
+      "seed": 0,
+      "hash": 1968518167
+    },
+    {
+      "input": "_:c_ :",
+      "seed": 0,
+      "hash": 474180061
+    },
+    {
+      "input": "ü - Y",
+      "seed": 0,
+      "hash": 4143512830
+    },
+    {
+      "input": " 09_ZX1ü0:Z:YY19€@@_9😀",
+      "seed": 0,
+      "hash": 2871836518
+    },
+    {
+      "input": "日_@-€😀c:-@üZ9: ü",
+      "seed": 0,
+      "hash": 2456372225
+    },
+    {
+      "input": "Z_",
+      "seed": 0,
+      "hash": 1141442379
+    },
+    {
+      "input": "YaX:Z:c.a€_1",
+      "seed": 0,
+      "hash": 3647054617
+    },
+    {
+      "input": "@€-üY:_0üXY0_9Y.:9c",
+      "seed": 0,
+      "hash": 4005847028
+    },
+    {
+      "input": "011😀b_:😀bY",
+      "seed": 0,
+      "hash": 560808212
+    },
+    {
+      "input": "c. 9Y",
+      "seed": 0,
+      "hash": 1629299870
+    },
+    {
+      "input": "é日X_😀@1b@ü",
+      "seed": 0,
+      "hash": 1591375041
+    },
+    {
+      "input": "😀_€😀😀c日é€ü@ Z.@",
+      "seed": 0,
+      "hash": 3139582839
+    },
+    {
+      "input": " bX 日YXéZc@- a9X",
+      "seed": 0,
+      "hash": 2410614776
+    },
+    {
+      "input": ":1ZaY.c_ bü1cüY€aYé€b",
+      "seed": 0,
+      "hash": 131985035
+    },
+    {
+      "input": "0",
+      "seed": 0,
+      "hash": 3530670207
+    },
+    {
+      "input": "aé_é1Y:üaY€X1X 0b",
+      "seed": 0,
+      "hash": 3423612060
+    },
+    {
+      "input": "0@_😀@ééZéXY0Z@0-_.Y",
+      "seed": 0,
+      "hash": 2606015311
+    },
+    {
+      "input": "Y@_-X€Xü9-éü9",
+      "seed": 0,
+      "hash": 2960059334
+    },
+    {
+      "input": ".Y€Xa😀€",
+      "seed": 0,
+      "hash": 1316245320
+    },
+    {
+      "input": "000@日bYa9ü€b1Y😀_b0XY€Zc ",
+      "seed": 0,
+      "hash": 3720343029
+    },
+    {
+      "input": "-0Z_9é日c..b -X9a0._9",
+      "seed": 0,
+      "hash": 131313901
+    },
+    {
+      "input": "@日é0.YZ  :@ü😀9😀0日",
+      "seed": 0,
+      "hash": 567152774
+    },
+    {
+      "input": " 0ü日_-cZ:😀ü1😀日Y",
+      "seed": 0,
+      "hash": 263684841
+    },
+    {
+      "input": "-0€-Xaa0_b_€9_ c.üa-日",
+      "seed": 0,
+      "hash": 216218570
+    },
+    {
+      "input": "Y0YZ😀@c日 9cüü1Y日-1",
+      "seed": 0,
+      "hash": 4055897630
+    },
+    {
+      "input": "😀_日😀@é",
+      "seed": 0,
+      "hash": 1387930650
+    },
+    {
+      "input": "10€b91Y😀@.X @",
+      "seed": 0,
+      "hash": 2198163930
+    },
+    {
+      "input": "ü@-011b€éc😀€",
+      "seed": 0,
+      "hash": 1900045799
+    },
+    {
+      "input": "ab@.@1é9X:é:éü日c 19aa",
+      "seed": 0,
+      "hash": 1599997579
+    },
+    {
+      "input": "bYY0_1€b😀Y-X€€c",
+      "seed": 0,
+      "hash": 2291485380
+    },
+    {
+      "input": "Y.Yb-é9üb€:_X😀:X😀::9ü",
+      "seed": 0,
+      "hash": 417644370
+    },
+    {
+      "input": "é😀Yab_.a:",
+      "seed": 0,
+      "hash": 3369164111
+    },
+    {
+      "input": "€bc€é😀...1ZZ😀ba日:Z-ab",
+      "seed": 0,
+      "hash": 3002312345
+    },
+    {
+      "input": "日1@c:X😀",
+      "seed": 0,
+      "hash": 985656149
+    },
+    {
+      "input": "11",
+      "seed": 0,
+      "hash": 2560416690
+    },
+    {
+      "input": "0Xa@cé9日1bééé@.YY",
+      "seed": 0,
+      "hash": 739042082
+    },
+    {
+      "input": "Y :b日Zé .😀 Zü",
+      "seed": 0,
+      "hash": 3530235312
+    },
+    {
+      "input": "Y:Ya9ZY.日9 ü 0..91:",
+      "seed": 0,
+      "hash": 362974733
+    },
+    {
+      "input": "b@😀a.-a€ü日991  :é😀 1€€Z ",
+      "seed": 0,
+      "hash": 2213667152
+    },
+    {
+      "input": ":.Xé1@X.😀",
+      "seed": 0,
+      "hash": 4284191834
+    },
+    {
+      "input": "😀é c@ 😀:€:ZY1Z",
+      "seed": 0,
+      "hash": 3926194331
+    },
+    {
+      "input": " üZ.9_日@-9_a@",
+      "seed": 0,
+      "hash": 2815665915
+    },
+    {
+      "input": "b0 XXa:_😀_@Z_cé😀ü@",
+      "seed": 0,
+      "hash": 1163653939
+    },
+    {
+      "input": "1 X😀a:a-üYba_@ü😀aü日",
+      "seed": 0,
+      "hash": 3201258009
+    },
+    {
+      "input": "1😀_Z_-",
+      "seed": 0,
+      "hash": 1857805422
+    },
+    {
+      "input": "@日😀ü 9cé0日:1::Z1€😀10日 1@",
+      "seed": 0,
+      "hash": 3876115755
+    },
+    {
+      "input": "日0éZa@ü:",
+      "seed": 0,
+      "hash": 3233989730
+    },
+    {
+      "input": "Z0😀Zü😀aY00a😀c 0Z9@😀a",
+      "seed": 0,
+      "hash": 3733812981
+    },
+    {
+      "input": "",
+      "seed": 0,
+      "hash": 0
+    },
+    {
+      "input": "X-b日:ü@Xc Z",
+      "seed": 0,
+      "hash": 3525411196
+    },
+    {
+      "input": " c9Y",
+      "seed": 0,
+      "hash": 1120145891
+    },
+    {
+      "input": "€cé--a€€0c.YZ日-",
+      "seed": 0,
+      "hash": 343615220
+    },
+    {
+      "input": "0b_ bY1😀:-X0Y1",
+      "seed": 0,
+      "hash": 2242086085
+    },
+    {
+      "input": "",
+      "seed": 0,
+      "hash": 0
+    },
+    {
+      "input": "X9X:cé😀Y:Y",
+      "seed": 0,
+      "hash": 760015424
+    },
+    {
+      "input": "0-€aa_Yc€bYü.",
+      "seed": 0,
+      "hash": 2631992580
+    },
+    {
+      "input": ":ü--cYXacY:Y-日€Yc1日1_",
+      "seed": 0,
+      "hash": 3016602323
+    },
+    {
+      "input": "Z.",
+      "seed": 0,
+      "hash": 3016492992
+    },
+    {
+      "input": ".b_.ü€",
+      "seed": 0,
+      "hash": 2148804803
+    },
+    {
+      "input": "ZéXbY@Y.19😀",
+      "seed": 0,
+      "hash": 1137701886
+    },
+    {
+      "input": "Xcé日😀Z0😀c€_Yé11 @",
+      "seed": 0,
+      "hash": 2978960653
+    },
+    {
+      "input": "X_1b:X@a日X9:€1",
+      "seed": 0,
+      "hash": 514528392
+    },
+    {
+      "input": ".1bYZYZ@YX",
+      "seed": 0,
+      "hash": 2931497057
+    },
+    {
+      "input": "-. aX.aXb0.a0@_YZ999",
+      "seed": 0,
+      "hash": 4218749888
+    },
+    {
+      "input": "1é--日.üü@-@Z.-日 é.",
+      "seed": 0,
+      "hash": 2185111077
+    },
+    {
+      "input": "_€c日a9.日 cé€üé9Z0:",
+      "seed": 0,
+      "hash": 2749843170
+    }
+  ],
+  "buckets": [
+    {
+      "toggleId": "107e",
+      "userKey": "é@Zc- Y",
+      "bucket": 8103
+    },
+    {
+      "toggleId": "c5f1b7b631f6101-2",
+      "userKey": "😀9Za😀@ébb",
+      "bucket": 9324
+    },
+    {
+      "toggleId": "043b84f8b05282-2",
+      "userKey": "_a",
+      "bucket": 5576
+    },
+    {
+      "toggleId": "1f69e73cfb7cea",
+      "userKey": ":",
+      "bucket": 1695
+    },
+    {
+      "toggleId": "974dac0",
+      "userKey": "é",
+      "bucket": 3613
+    },
+    {
+      "toggleId": "aea32daa52d6f7a10",
+      "userKey": "😀.€b日9",
+      "bucket": 910
+    },
+    {
+      "toggleId": "11b0",
+      "userKey": "Z😀aZX日01",
+      "bucket": 2136
+    },
+    {
+      "toggleId": "4c0e1d59f0",
+      "userKey": "@-ac1日-",
+      "bucket": 3145
+    },
+    {
+      "toggleId": "33b3c9-e5377",
+      "userKey": "€Z😀1",
+      "bucket": 7648
+    },
+    {
+      "toggleId": "ec8ce9ae6095-e70d443",
+      "userKey": "Y1日9ü_abaX0-b ",
+      "bucket": 3546
+    },
+    {
+      "toggleId": "101cbad6d77-aafd0",
+      "userKey": "c9é€9XZ😀",
+      "bucket": 788
+    },
+    {
+      "toggleId": "0cfaad88aa",
+      "userKey": "_c19XZ0c",
+      "bucket": 4421
+    },
+    {
+      "toggleId": "29d2e4611098d9",
+      "userKey": "_b b. 1€.€bé@",
+      "bucket": 7695
+    },
+    {
+      "toggleId": "d83371f1d",
+      "userKey": "9",
+      "bucket": 875
+    },
+    {
+      "toggleId": "e67bebb0b2ff95c7fd",
+      "userKey": "-1a09b10üéü ab",
+      "bucket": 7025
+    },
+    {
+      "toggleId": "7--07d88-f",
+      "userKey": "-😀Y€Xé",
+      "bucket": 8368
+    },
+    {
+      "toggleId": "a4b264",
+      "userKey": "c日1Y日",
+      "bucket": 354
+    },
+    {
+      "toggleId": "4b0b05ba96e",
+      "userKey": "😀.",
+      "bucket": 5775
+    },
+    {
+      "toggleId": "4f-",
+      "userKey": "X99_ü9 0",
+      "bucket": 8385
+    },
+    {
+      "toggleId": "aad777827a2",
+      "userKey": "a",
+      "bucket": 118
+    },
+    {
+      "toggleId": "500c53",
+      "userKey": "bX_-ZY99üé€",
+      "bucket": 5059
+    },
+    {
+      "toggleId": "234-876c6c-ed469c7",
+      "userKey": " 😀9üa€ü€:.0😀c",
+      "bucket": 7858
+    },
+    {
+      "toggleId": "f",
+      "userKey": "a-b.-@1.é",
+      "bucket": 7461
+    },
+    {
+      "toggleId": "662a2f3a0",
+      "userKey": "0",
+      "bucket": 5614
+    },
+    {
+      "toggleId": "42046e",
+      "userKey": "b",
+      "bucket": 1631
+    },
+    {
+      "toggleId": "17d6",
+      "userKey": "Y90@b.._c0",
+      "bucket": 884
+    },
+    {
+      "toggleId": "e8692178192096a",
+      "userKey": "é9-_0日.bc",
+      "bucket": 2232
+    },
+    {
+      "toggleId": "ff43",
+      "userKey": "0cXé9é _",
+      "bucket": 1819
+    },
+    {
+      "toggleId": "e01d3-998-43e88a7",
+      "userKey": "Z1😀_é.- Y9:.b",
+      "bucket": 7545
+    },
+    {
+      "toggleId": "5-0740",
+      "userKey": "Y-日😀1日ca€",
+      "bucket": 9073
+    },
+    {
+      "toggleId": "a0ac4f6f374ea-8a",
+      "userKey": "ZZ1X 0_1c-bX9",
+      "bucket": 2739
+    },
+    {
+      "toggleId": "dd0607190cec50",
+      "userKey": ":ü:9Z é",
+      "bucket": 8017
+    },
+    {
+      "toggleId": "ca-e41111",
+      "userKey": ".-Y-a.é Y-_é日X",
+      "bucket": 7466
+    },
+    {
+      "toggleId": "-65b7",
+      "userKey": "@ccü übZ1:@_😀_😀9",
+      "bucket": 8053
+    },
+    {
+      "toggleId": "877e-e000dbb7c68f46",
+      "userKey": "aa@.😀",
+      "bucket": 1641
+    },
+    {
+      "toggleId": "f3edd",
+      "userKey": "000X_b",
+      "bucket": 5044
+    },
+    {
+      "toggleId": "4b-e4b-3",
+      "userKey": "Y€11 b€é",
+      "bucket": 489
+    },
+    {
+      "toggleId": "39-bf1c5a9a7d",
+      "userKey": "@_😀üX1 c",
+      "bucket": 9455
+    },
+    {
+      "toggleId": "-1ea9848983e393cda7d",
+      "userKey": "b-a0日Y::Yc9",
+      "bucket": 4561
+    },
+    {
+      "toggleId": "dce1a3fb65c398fb1624",
+      "userKey": "日日 _c-",
+      "bucket": 5051
+    },
+    {
+      "toggleId": "t",
+      "userKey": "ü",
+      "bucket": 4284
+    },
+    {
+      "toggleId": "t",
+      "userKey": "😀",
+      "bucket": 7373
+    }
+  ],
+  "evaluations": [
+    {
+      "toggle": {
+        "id": "cm0",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "country": "DE",
+          "age": 42,
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 1673
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["pro", "free"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["4", "6"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["17"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 33.33
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5438
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm2",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["ü"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9602
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "age": 42,
+          "beta": true,
+          "plan": "pro",
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["42", "17"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["true", "false"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["t", "f"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 100
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "beta": false,
+          "age": 65,
+          "country": "CA",
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm6",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "country": "US",
+          "plan": "free"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 3028
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["true", "false"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["ü", "U"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["ü"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "beta": true,
+          "country": "ü",
+          "age": 17,
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["true", "false"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["ü"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["65"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["ü", "US"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["42"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["U", "ü"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["pro", "team"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["42"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 1067
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["42", "65"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "contains",
+                  "values": ["p", "t"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "user-70",
+        "attributes": {
+          "country": "US",
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "RULE_MATCH",
+          "ruleIndex": 0,
+          "bucket": 2364
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["true"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["42", "65"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["17"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["ü", "DE"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 99.99
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "user-852",
+        "attributes": {
+          "plan": "team",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 7086
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "beta": true,
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 6073
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm14",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["t", "f"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["DE", "ü"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["true"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["65", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "user-382",
+        "attributes": {
+          "country": "CA",
+          "plan": "pro",
+          "beta": false,
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5596
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "plan": "pro",
+          "age": 65,
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["f", "p"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["t"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["p", "t"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["DE"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "user-218",
+        "attributes": {
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 7395
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm17",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["42"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["4"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["42", "65"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["p"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "user-100",
+        "attributes": {
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 4616
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm18",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "user-642",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 4780
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["free", "team"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["t"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["p", "t"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["U"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "user-426",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 3426
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "beta": false,
+          "plan": "pro",
+          "country": "ü",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 1067
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm21",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["free", "pro"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["42"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 99.99
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "age": 42,
+          "country": "ü"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["u2"],
+          "rules": [],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "beta": false,
+          "plan": "free"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["17", "65"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["6"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["65"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["US"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["ü", "DE"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["pro", "team"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "country": "US"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 3464
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["65", "42"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["1", "6"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "beta": true,
+          "plan": "pro",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5194
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["1", "4"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["U"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["1"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["U"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["team", "pro"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "country": "DE",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9370
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "user-827",
+        "attributes": {
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm27",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5457
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm28",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["6"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["DE"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "plan": "pro",
+          "country": "ü"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5483
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["1", "6"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["t"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["t", "f"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9370
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["true", "false"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["US", "ü"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["pro"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "plan": "free",
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm31",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["65"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["p"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["C"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "user-372",
+        "attributes": {
+          "beta": true,
+          "plan": "pro",
+          "country": "ü",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 8306
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["ü", "D"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["1"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "beta": false,
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm34",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["pro", "free"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["ü", "C"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "beta": false,
+          "plan": "free",
+          "age": 17,
+          "country": "US"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm35",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["t", "f"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "contains",
+                  "values": ["team", "pro"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["17"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["65", "17"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["free", "team"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "CA",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 2088
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "age": 42,
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 6073
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm37",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["17", "65"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["U"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["pro"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["t", "f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["65", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 6581
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["42"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 100
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro", "team"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["true"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["team", "pro"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["17", "42"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 1067
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["US", "DE"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 99.99
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["U"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["17", "65"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["DE"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["17", "42"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["US"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["4", "6"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9370
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["team", "free"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["42"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5438
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm42",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["team", "pro"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["6", "1"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["CA", "DE"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "user-391",
+        "attributes": {
+          "beta": false,
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 230
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "US",
+          "beta": true,
+          "plan": "team",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm44",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["DE", "ü"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["17", "42"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["US"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["team", "pro"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["US"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "plan": "pro",
+          "beta": true
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm45",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "DE",
+          "plan": "pro",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["free"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["17"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["4"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["ü"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "user-471",
+        "attributes": {
+          "country": "US",
+          "plan": "free",
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 3788
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm48",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["1"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["p", "f"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "beta": true
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm49",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["team"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["ü", "DE"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["U"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "country": "ü",
+          "beta": true,
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm51",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "country": "CA",
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm52",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["u2"],
+          "rules": [],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "plan": "team",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["65"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["true"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["ü", "CA"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "age": 17,
+          "country": "DE",
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "RULE_MATCH",
+          "ruleIndex": 2,
+          "bucket": 6073
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["ü", "US"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["CA", "ü"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["true"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["1", "4"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["ü", "DE"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["U"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["f"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 33.33
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["f"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 7731
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["ü", "DE"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["4"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["US", "CA"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 50
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["D", "U"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["ü", "CA"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["US"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["team", "free"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["65", "42"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 100
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "user-800",
+        "attributes": {
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 4765
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["C", "ü"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["42", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 33.33
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "DE",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "RULE_MATCH",
+          "ruleIndex": 1,
+          "bucket": 7731
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["t"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["65", "42"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["D", "U"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 8082
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm59",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "user-194",
+        "attributes": {
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 4816
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "age": 42,
+          "country": "CA",
+          "beta": true
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5438
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["4"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["DE"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["US", "CA"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["65", "42"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["team", "free"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "plan": "pro",
+          "beta": false,
+          "country": "CA",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5194
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "user-746",
+        "attributes": {
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "beta": true,
+          "plan": "free",
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["CA"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["CA"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["team", "free"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 99.99
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 7731
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["t", "f"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 99.99
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["team", "free"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["f", "t"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["free", "team"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 33.33
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "user-405",
+        "attributes": {
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5989
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm66",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["42"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["42", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "plan": "free",
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 7844
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm67",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 484
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm68",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["p"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["t"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["17", "42"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "country": "US",
+          "beta": true
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9224
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "beta": true,
+          "country": "US",
+          "plan": "free",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 6073
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "user-351",
+        "attributes": {
+          "plan": "team",
+          "age": 42,
+          "beta": false,
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5797
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm71",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "age": 65,
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9433
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["17"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "contains",
+                  "values": ["t"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["team"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["6"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "beta": false,
+          "country": "DE",
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 1067
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm73",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["ü", "US"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["p"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["free", "pro"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["1"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["65", "42"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "plan": "pro",
+          "beta": true,
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["u2"],
+          "rules": [],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {
+          "age": 17,
+          "beta": true
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": ["😀"],
+          "rules": [],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "plan": "free",
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 1067
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "user-447",
+        "attributes": {
+          "plan": "free",
+          "country": "US",
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["D", "C"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "in",
+                  "values": ["65"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["free", "pro"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 33.33
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "DE",
+          "age": 42,
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "RULE_MATCH",
+          "ruleIndex": 0,
+          "bucket": 8082
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm78",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["free"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 100
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["DE", "ü"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["t", "f"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["17"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["ü"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["4", "1"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "beta": true,
+          "plan": "free",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "RULE_MATCH",
+          "ruleIndex": 0,
+          "bucket": 9026
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["😀"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["team"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["17"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false", "true"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {}
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["pro"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["65", "17"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "age": 17,
+          "country": "ü",
+          "plan": "team"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5438
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm81",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "age": 42,
+          "plan": "free",
+          "country": "CA",
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["42", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "startsWith",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["US", "ü"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "US",
+          "plan": "pro",
+          "age": 42,
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm83",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["C"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["DE"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["42"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 478
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["US", "ü"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "user-201",
+        "attributes": {
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 2762
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm85",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["f", "t"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "startsWith",
+                  "values": ["US"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "startsWith",
+                  "values": ["1", "6"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["6"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["true", "false"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "equals",
+                  "values": ["p"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "beta": false,
+          "plan": "team",
+          "country": "DE"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ALLOW_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9602
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm87",
+        "enabled": false,
+        "targeting": null
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "plan": "free"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["42", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "endsWith",
+                  "values": ["U", "C"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "in",
+                  "values": ["free", "pro"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "equals",
+                  "values": ["D"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "plan": "team",
+          "beta": true,
+          "country": "US",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "RULE_MATCH",
+          "ruleIndex": 0,
+          "bucket": 1067
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "contains",
+                  "values": ["team", "free"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "contains",
+                  "values": ["pro", "free"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 99.99
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "user-803",
+        "attributes": {
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 4813
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["f", "t"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["free"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["t", "f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["f"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["true", "false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 12.5
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "日本",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 5782
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm91",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["t"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "notEquals",
+                  "values": ["false", "true"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "age": 17,
+          "country": "DE",
+          "beta": true
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9126
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm92",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["u1"],
+          "denyKeys": [],
+          "rules": [],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "😀",
+        "attributes": {
+          "country": "CA",
+          "age": 42,
+          "beta": false,
+          "plan": "free"
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 680
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm93",
+        "enabled": true,
+        "targeting": null
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "country": "US",
+          "age": 17
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {
+          "plan": "pro",
+          "age": 42
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 9602
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": [],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "notEquals",
+                  "values": ["DE"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["free", "team"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["t", "f"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["t"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 33.33
+              }
+            }
+          ],
+          "defaultRollout": 0
+        }
+      },
+      "user": {
+        "key": "u2",
+        "attributes": {
+          "age": 17,
+          "plan": "pro"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DENY_LIST"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm96",
+        "enabled": true,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["true"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["free", "team"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "in",
+                  "values": ["false"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["free"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            }
+          ],
+          "defaultRollout": 100
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "beta": false,
+          "country": "DE",
+          "age": 65
+        }
+      },
+      "expected": {
+        "value": true,
+        "reason": {
+          "kind": "ROLLOUT",
+          "bucket": 8812
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "cm97",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": ["日本"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["false"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "notEquals",
+                  "values": ["free", "team"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "startsWith",
+                  "values": ["free"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 0.01
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["true"]
+                },
+                {
+                  "attribute": "beta",
+                  "operator": "equals",
+                  "values": ["t", "f"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["US"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 75.5
+        }
+      },
+      "user": {
+        "key": "ü",
+        "attributes": {}
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "toggle-1",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": [],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "endsWith",
+                  "values": ["true", "false"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "equals",
+                  "values": ["65", "17"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "country",
+                  "operator": "contains",
+                  "values": ["U", "ü"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["U"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "contains",
+                  "values": ["pro"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            }
+          ],
+          "defaultRollout": 50
+        }
+      },
+      "user": {
+        "key": "user-672",
+        "attributes": {
+          "country": "ü",
+          "beta": true,
+          "plan": "team"
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    },
+    {
+      "toggle": {
+        "id": "ü-toggle",
+        "enabled": false,
+        "targeting": {
+          "allowKeys": ["ü"],
+          "denyKeys": ["u2"],
+          "rules": [
+            {
+              "conditions": [
+                {
+                  "attribute": "beta",
+                  "operator": "contains",
+                  "values": ["f", "t"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["ü", "CA"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "endsWith",
+                  "values": ["42"]
+                }
+              ],
+              "outcome": {
+                "type": "off"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "age",
+                  "operator": "notEquals",
+                  "values": ["42", "65"]
+                },
+                {
+                  "attribute": "country",
+                  "operator": "in",
+                  "values": ["DE"]
+                },
+                {
+                  "attribute": "age",
+                  "operator": "contains",
+                  "values": ["65"]
+                }
+              ],
+              "outcome": {
+                "type": "on"
+              }
+            },
+            {
+              "conditions": [
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["pro"]
+                },
+                {
+                  "attribute": "plan",
+                  "operator": "endsWith",
+                  "values": ["pro"]
+                }
+              ],
+              "outcome": {
+                "type": "rollout",
+                "percentage": 100
+              }
+            }
+          ],
+          "defaultRollout": 25
+        }
+      },
+      "user": {
+        "key": "u1",
+        "attributes": {
+          "country": "CA",
+          "age": 65,
+          "plan": "pro",
+          "beta": false
+        }
+      },
+      "expected": {
+        "value": false,
+        "reason": {
+          "kind": "DISABLED"
+        }
+      }
+    }
+  ]
+}

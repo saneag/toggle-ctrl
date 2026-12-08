@@ -21,3 +21,8 @@ skills-lock.json
 __pycache__/
 server/dist
 public/dist
+.deployed-tag
+
+# .NET build output
+bin
+obj

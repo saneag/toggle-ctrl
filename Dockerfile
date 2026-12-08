@@ -34,6 +34,8 @@ CMD ["node", "dist/main.js"]
 
 FROM dependencies AS web-build
 COPY apps/web ./apps/web
+# The docs page shows the example files from this folder.
+COPY examples ./examples
 ARG GIT_COMMIT=unknown
 ARG BUILT_AT=
 ENV VITE_API_URL=/api GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
