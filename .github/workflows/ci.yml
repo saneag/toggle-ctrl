@@ -127,3 +127,35 @@ jobs:
 
       - name: Smoke test in Node 20
         run: node packages/sdk-js/smoke/node.mjs
+
+  sdk-react:
+    name: React bindings size and example
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.24.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.20.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm --filter "@toggle-ctrl/react..." build
+
+      - name: Check size budget
+        run: pnpm --filter @toggle-ctrl/react size
+
+      - name: Smoke test the example app
+        run: |
+          pnpm --filter react-vite-example exec playwright install --with-deps chromium
+          pnpm --filter react-vite-example smoke
