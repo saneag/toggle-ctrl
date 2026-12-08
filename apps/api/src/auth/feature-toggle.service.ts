@@ -16,11 +16,10 @@ import {
 import {
   findActiveFeatureToggle,
   findFeatureToggle,
-  requireFeatureToggleAdmin,
   requireFeatureToggleManager,
   requireFeatureToggleMembership,
 } from "./feature-toggle-access.util.js";
-import { assertSdkKey, ensureSdkKey, generateSdkKey } from "./feature-toggle-sdk-key.util.js";
+import { assertSdkKey } from "./feature-toggle-sdk-key.util.js";
 import {
   featureTogglePageSize,
   featureToggleRetentionMs,
@@ -404,23 +403,6 @@ export class FeatureToggleService {
       afterState: event.afterState as FeatureToggleSnapshot | null,
       createdAt: event.createdAt,
     }));
-  }
-
-  async getSdkKey(userId: string, organizationId: string) {
-    await requireFeatureToggleAdmin(this.prisma, userId, organizationId);
-    const key = await ensureSdkKey(this.prisma, organizationId);
-    return { key: key.key, rotatedAt: key.rotatedAt };
-  }
-
-  async rotateSdkKey(userId: string, organizationId: string) {
-    await requireFeatureToggleAdmin(this.prisma, userId, organizationId);
-    const key = generateSdkKey();
-    const rotated = await this.prisma.featureToggleSdkKey.upsert({
-      where: { organizationId },
-      create: { organizationId, key },
-      update: { key, rotatedAt: new Date() },
-    });
-    return { key: rotated.key, rotatedAt: rotated.rotatedAt };
   }
 
   async listPublic(organizationId: string, sdkKey?: string) {

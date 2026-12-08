@@ -6,6 +6,7 @@ import request from "supertest";
 import { AppModule } from "../../../../apps/api/src/app.module.js";
 import { EmailService } from "../../../../apps/api/src/auth/email.service.js";
 import { configureApp } from "../../../../apps/api/src/config/app.config.js";
+import { PrismaService } from "../../../../apps/api/src/prisma/prisma.service.js";
 import type { SentEmail, SignUpOptions, TestClient, TestContext } from "./e2e.types.js";
 
 export const password = "Str0ng!Passw0rd#1";
@@ -66,4 +67,16 @@ export function lastLink(context: TestContext, to: string): string {
   const match = mail?.text.match(/https?:\/\/\S+/);
   if (!match) throw new Error(`No email with a link was sent to ${to}`);
   return match[0];
+}
+
+// The dashboard no longer creates legacy workspace keys; the deprecated public routes still read them.
+export async function createLegacySdkKey(
+  context: TestContext,
+  organizationId: string,
+): Promise<string> {
+  const key = `tc_live_${randomUUID()}`;
+  await context.app
+    .get(PrismaService)
+    .featureToggleSdkKey.create({ data: { organizationId, key } });
+  return key;
 }

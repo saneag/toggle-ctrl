@@ -1,7 +1,7 @@
 import request from "supertest";
 
 import type { TestClient, TestContext } from "./support/e2e.types.js";
-import { api, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
+import { api, createLegacySdkKey, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
 
 type EnvironmentBody = {
   id: string;
@@ -157,9 +157,7 @@ describe("Environments", () => {
     await api(owner, "patch", `${toggles}/${toggle.id}/environments/${production.id}`)
       .send({ enabled: true })
       .expect(200);
-    const key = (
-      await api(owner, "get", `/organizations/${organizationId}/feature-toggle-sdk-key`).expect(200)
-    ).body.key;
+    const key = await createLegacySdkKey(context, organizationId);
     const evaluated = await request(context.app.getHttpServer())
       .post(`/api/public/workspaces/${organizationId}/evaluate`)
       .set("x-workspace-sdk-key", key)

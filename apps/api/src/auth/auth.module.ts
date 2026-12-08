@@ -8,7 +8,6 @@ import { EnvironmentService } from "./environment.service.js";
 import { FeatureToggleRetentionService } from "./feature-toggle-retention.service.js";
 import {
   FeatureToggleController,
-  FeatureToggleSdkKeyController,
   PublicFeatureToggleController,
 } from "./feature-toggle.controller.js";
 import { FeatureToggleService } from "./feature-toggle.service.js";
@@ -18,6 +17,8 @@ import { MembershipController } from "./membership.controller.js";
 import { MembershipService } from "./membership.service.js";
 import { OrganizationController } from "./organization.controller.js";
 import { OrganizationService } from "./organization.service.js";
+import { SdkKeyController } from "./sdk-key.controller.js";
+import { SdkKeyService } from "./sdk-key.service.js";
 import { SessionService } from "./session.service.js";
 
 @Module({
@@ -28,7 +29,7 @@ import { SessionService } from "./session.service.js";
     InvitationController,
     EnvironmentController,
     FeatureToggleController,
-    FeatureToggleSdkKeyController,
+    SdkKeyController,
     PublicFeatureToggleController,
   ],
   providers: [
@@ -39,6 +40,7 @@ import { SessionService } from "./session.service.js";
     InvitationService,
     EmailService,
     EnvironmentService,
+    SdkKeyService,
     FeatureToggleService,
     FeatureToggleRetentionService,
   ],

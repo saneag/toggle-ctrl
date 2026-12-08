@@ -1,7 +1,7 @@
 import request from "supertest";
 
 import type { TestClient, TestContext } from "./support/e2e.types.js";
-import { api, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
+import { api, createLegacySdkKey, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
 
 describe("Targeting and rollouts", () => {
   let context: TestContext;
@@ -30,9 +30,7 @@ describe("Targeting and rollouts", () => {
     await api(owner, "post", `/organizations/${organizationId}/members`)
       .send({ email: viewer.email, role: "VIEWER" })
       .expect(201);
-    sdkKey = (
-      await api(owner, "get", `/organizations/${organizationId}/feature-toggle-sdk-key`).expect(200)
-    ).body.key;
+    sdkKey = await createLegacySdkKey(context, organizationId);
     const environments = (await api(owner, "get", `/organizations/${organizationId}/environments`))
       .body as { id: string; name: string }[];
     productionId = environments.find((item) => item.name === "Production")!.id;
