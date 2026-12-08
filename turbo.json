@@ -9,7 +9,7 @@
       "outputs": ["dist/**", ".next/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint", "^build"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

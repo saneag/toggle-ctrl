@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 
+import { type EvaluationResult, type Targeting, evaluateToggle } from "@toggle-ctrl/evaluator";
+
 import { PrismaService } from "../prisma/prisma.service.js";
 import {
   canChangeEnvironmentState,
@@ -34,7 +36,6 @@ import {
 import { readId, readIds } from "./http.util.js";
 import { lockOrganization } from "./organization-lock.util.js";
 import { readEvaluationUser, readTargeting } from "./targeting-validation.util.js";
-import { evaluateToggle } from "./targeting.util.js";
 import type { EnvironmentSummary } from "./types/environment.types.js";
 import type {
   DeletedFeatureToggleView,
@@ -45,7 +46,6 @@ import type {
   FeatureToggleSnapshot,
 } from "./types/feature-toggle.types.js";
 import type { SessionUser } from "./types/session-user.js";
-import type { EvaluationResult, Targeting } from "./types/targeting.types.js";
 
 export { featureToggleRetentionMs };
 

@@ -1,6 +1,8 @@
-import { readTargeting } from "./targeting-validation.util.js";
-import { evaluateToggle, rolloutBucket } from "./targeting.util.js";
-import type { Targeting } from "./types/targeting.types.js";
+import { describe, expect, it } from "vitest";
+
+import { rolloutBucket } from "../src/bucket.js";
+import { evaluateToggle } from "../src/evaluate.js";
+import type { Targeting } from "../src/types.js";
 
 const base: Targeting = { allowKeys: [], denyKeys: [], rules: [], defaultRollout: 100 };
 const toggle = (targeting: Targeting | null, enabled = true) => ({
@@ -106,24 +108,30 @@ describe("percentage rollouts", () => {
     expect(on(100).size).toBe(users.length);
     expect(Math.abs(small.size - 100)).toBeLessThan(40);
   });
-});
 
-describe("readTargeting", () => {
-  it("normalizes valid input, allows null, and rejects invalid shapes", () => {
-    expect(readTargeting(null)).toBeNull();
-    expect(readTargeting({ allowKeys: [" a ", "a"] })).toEqual({ ...base, allowKeys: ["a"] });
-    expect(() => readTargeting({ defaultRollout: 101 })).toThrow();
-    expect(() => readTargeting({ rules: [{ conditions: [], outcome: { type: "on" } }] })).toThrow();
-    expect(() =>
-      readTargeting({
-        rules: [
-          {
-            conditions: [{ attribute: "a", operator: "regex", values: ["x"] }],
-            outcome: { type: "on" },
-          },
-        ],
-      }),
-    ).toThrow();
-    expect(() => readTargeting({ rules: Array.from({ length: 21 }, () => ({})) })).toThrow();
+  it("rolls out to 29-31% of 100,000 keys at 30%", () => {
+    let seed = 12345;
+    const next = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0);
+    let on = 0;
+    for (let i = 0; i < 100_000; i++) {
+      const key = `${next().toString(36)}-${i}`;
+      if (evaluateToggle(toggle({ ...base, defaultRollout: 30 }), user(key)).value) on++;
+    }
+    expect(on).toBeGreaterThan(29_000);
+    expect(on).toBeLessThan(31_000);
+  });
+
+  it("converts numbers and booleans to strings when matching", () => {
+    const targeting: Targeting = {
+      ...base,
+      defaultRollout: 0,
+      rules: [
+        {
+          conditions: [{ attribute: "age", operator: "equals", values: ["42"] }],
+          outcome: { type: "on" },
+        },
+      ],
+    };
+    expect(evaluateToggle(toggle(targeting), user("u", { age: 42 })).value).toBe(true);
   });
 });

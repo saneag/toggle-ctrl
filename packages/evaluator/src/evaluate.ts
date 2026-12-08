@@ -1,18 +1,5 @@
-import { createHash } from "node:crypto";
-
-import type {
-  EvaluationResult,
-  EvaluationUser,
-  Targeting,
-  TargetingCondition,
-} from "./types/targeting.types.js";
-
-const bucketCount = 10_000;
-
-export function rolloutBucket(toggleId: string, userKey: string): number {
-  const digest = createHash("sha256").update(`${toggleId}:${userKey}`).digest();
-  return digest.readUInt32BE(0) % bucketCount;
-}
+import { bucketCount, rolloutBucket } from "./bucket.js";
+import type { EvaluationResult, EvaluationUser, TargetingCondition, ToggleRules } from "./types.js";
 
 function isInRollout(bucket: number, percentage: number): boolean {
   return bucket < Math.round(percentage * (bucketCount / 100));
@@ -38,12 +25,9 @@ function matchesCondition(condition: TargetingCondition, user: EvaluationUser): 
   }
 }
 
-export function evaluateToggle(
-  toggle: { id: string; enabled: boolean; targeting: Targeting | null },
-  user: EvaluationUser,
-): EvaluationResult {
-  if (!toggle.enabled) return { value: false, reason: { kind: "DISABLED" } };
-  const targeting = toggle.targeting;
+export function evaluateToggle(rules: ToggleRules, user: EvaluationUser): EvaluationResult {
+  if (!rules.enabled) return { value: false, reason: { kind: "DISABLED" } };
+  const targeting = rules.targeting;
   if (!targeting) return { value: true, reason: { kind: "ROLLOUT" } };
 
   if (targeting.denyKeys.includes(user.key)) {
@@ -53,7 +37,7 @@ export function evaluateToggle(
     return { value: true, reason: { kind: "ALLOW_LIST" } };
   }
 
-  const bucket = rolloutBucket(toggle.id, user.key);
+  const bucket = rolloutBucket(rules.id, user.key);
   for (const [ruleIndex, rule] of targeting.rules.entries()) {
     if (!rule.conditions.every((condition) => matchesCondition(condition, user))) continue;
     const { outcome } = rule;

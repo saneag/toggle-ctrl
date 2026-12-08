@@ -1,5 +1,6 @@
+import type { Targeting } from "@toggle-ctrl/evaluator";
+
 import type { EnvironmentStateView } from "./environment.types.js";
-import type { Targeting } from "./targeting.types.js";
 
 export type FeatureToggleInput = {
   name?: unknown;

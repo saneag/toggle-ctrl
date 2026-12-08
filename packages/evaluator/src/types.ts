@@ -32,7 +32,21 @@ export type EvaluationUser = {
 export type EvaluationReasonKind =
   "DISABLED" | "DENY_LIST" | "ALLOW_LIST" | "RULE_MATCH" | "ROLLOUT";
 
+export type EvaluationReason = {
+  kind: EvaluationReasonKind;
+  ruleIndex?: number;
+  bucket?: number;
+};
+
 export type EvaluationResult = {
   value: boolean;
-  reason: { kind: EvaluationReasonKind; ruleIndex?: number; bucket?: number };
+  reason: EvaluationReason;
 };
+
+export type ToggleRules = {
+  id: string;
+  enabled: boolean;
+  targeting: Targeting | null;
+};
+
+export type ParseResult<T> = { ok: true; value: T } | { ok: false; message: string };
