@@ -22,7 +22,7 @@
     "pretest": "pnpm --filter @toggle-ctrl/js build",
     "test": "vitest run --maxWorkers=1",
     "pretypecheck": "pnpm --filter @toggle-ctrl/js build",
-    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit",
     "size": "size-limit"
   },
   "dependencies": {

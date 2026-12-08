@@ -3,12 +3,12 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
-    "types": [],
+    "types": ["node"],
     "noEmit": true,
     "experimentalDecorators": true,
     "useDefineForClassFields": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src"]
+  "include": ["src", "test", "vitest.config.ts"]
 }

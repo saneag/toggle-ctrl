@@ -25,7 +25,7 @@
 
 ## File Structure
 
-- `packages/sdk-angular/package.json`, `ng-package.json`, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `tsconfig.test.json`, `vitest.config.ts`, `eslint.config.js`, `.size-limit.json`, `README.md`.
+- `packages/sdk-angular/package.json`, `ng-package.json`, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `vitest.config.ts`, `eslint.config.js`, `.size-limit.json`, `README.md`.
 - `packages/sdk-angular/src/tokens.ts`: `TOGGLE_CTRL_CLIENT` injection token.
 - `packages/sdk-angular/src/provide.ts`: `provideToggleCtrl`.
 - `packages/sdk-angular/src/service.ts`: `ToggleCtrlService`.
@@ -38,9 +38,9 @@
 
 **Files:** Create the package files listed above (except `src/*` beyond `index.ts`); modify `pnpm-workspace.yaml` (`allowBuilds` for `@parcel/watcher: false`).
 
-- [x] Create `package.json` (`name` `@toggle-ctrl/angular`, version `0.0.0`, `type: module`, `sideEffects: false`, `publishConfig: { access: public, provenance: true, directory: dist }`, dependency `@toggle-ctrl/js: workspace:*`, peers `@angular/core: >=17.0.0`, `rxjs: ^6.5.3 || ^7.4.0`, dev dependencies Angular 22, `ng-packagr`, `typescript ~6.0`, `vitest`, `jsdom`, `zone.js`, `tslib`, shared configs). Scripts: `build` = `ng-packagr -p ng-package.json -c tsconfig.lib.prod.json`, `pretest`/`pretypecheck`/`prebuild` build `@toggle-ctrl/js` first, `test` = `vitest run --maxWorkers=1`, `typecheck` = `tsc --noEmit -p tsconfig.test.json`, `lint`, `size`.
+- [x] Create `package.json` (`name` `@toggle-ctrl/angular`, version `0.0.0`, `type: module`, `sideEffects: false`, `publishConfig: { access: public, provenance: true, directory: dist }`, dependency `@toggle-ctrl/js: workspace:*`, peers `@angular/core: >=17.0.0`, `rxjs: ^6.5.3 || ^7.4.0`, dev dependencies Angular 22, `ng-packagr`, `typescript ~6.0`, `vitest`, `jsdom`, `zone.js`, `tslib`, shared configs). Scripts: `build` = `ng-packagr -p ng-package.json -c tsconfig.lib.prod.json`, `pretest`/`pretypecheck`/`prebuild` build `@toggle-ctrl/js` first, `test` = `vitest run --maxWorkers=1`, `typecheck` = `tsc --noEmit`, `lint`, `size`.
 - [x] `ng-package.json` with `dest: dist`, `allowedNonPeerDependencies: ["@toggle-ctrl/js"]`, `lib.entryFile: src/index.ts`.
-- [x] `tsconfig.json` extends `@toggle-ctrl/typescript-config/base.json` with `experimentalDecorators: true`, `useDefineForClassFields: false`, ES2022. `tsconfig.lib.json` adds `angularCompilerOptions` (`compilationMode: partial`, `strictTemplates: true`).
+- [x] `tsconfig.json` (includes `src`, `test`, and the Vitest config, so tests get the decorator settings) extends `@toggle-ctrl/typescript-config/base.json` with `experimentalDecorators: true`, `useDefineForClassFields: false`, ES2022. `tsconfig.lib.json` adds `angularCompilerOptions` (`compilationMode: partial`, `strictTemplates: true`).
 - [x] `vitest.config.ts` (jsdom, `test/setup.ts`) and `test/setup.ts` (import `@angular/compiler`, `zone.js`, `zone.js/testing`; `getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting())`). Tests run in JIT mode, so the Angular Vite plugin is not needed.
 - [x] Verify: `pnpm --filter @toggle-ctrl/angular build` produces `dist/fesm2022` and `dist/package.json`.
 - [x] Commit.
@@ -98,9 +98,9 @@ export class ToggleCtrlService implements OnDestroy {
 
 **Interfaces:** Consumes `ToggleCtrlService.flag(name)`. Produces standalone `TcFeatureDirective` with selector `[tcFeature]`, inputs `tcFeature: string` and `tcFeatureElse: TemplateRef<unknown> | null` (the `else` microsyntax).
 
-- [ ] Tests (host component with an inline template): content is rendered when the flag is on and removed when off; `else` template shows when off; changing the bound flag name re-evaluates; override changes re-render after `fixture.detectChanges()` / `await fixture.whenStable()`; no else template renders nothing when off.
-- [ ] Implement with `@Input()` setters writing to signals and an `effect` that clears the container and creates the matching embedded view inside `untracked`.
-- [ ] Run, commit and push.
+- [x] Tests (host component with an inline template): content is rendered when the flag is on and removed when off; `else` template shows when off; changing the bound flag name re-evaluates; override changes re-render after `fixture.detectChanges()` / `await fixture.whenStable()`; no else template renders nothing when off.
+- [x] Implement with `@Input()` setters writing to signals and an `effect` that clears the container and creates the matching embedded view inside `untracked`.
+- [x] Run, commit and push.
 
 ### Task 5: Example app and smoke test
 
