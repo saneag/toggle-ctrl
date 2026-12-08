@@ -23,6 +23,7 @@ import {
   restoreFeatureToggle,
   updateFeatureToggleEnvironment,
 } from "../utils/feature-toggles.js";
+import { DeleteFeatureToggleDialog } from "./delete-feature-toggle-dialog.js";
 import { DeletedFeatureTogglesDialog } from "./deleted-feature-toggles-dialog.js";
 import { EnvironmentSwitcher } from "./environment-switcher.js";
 import { FeatureToggleFormDialog } from "./feature-toggle-form-dialog.js";
@@ -39,6 +40,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
   const isAdmin = role === "ADMIN";
   const canManage = role === "ADMIN" || role === "MANAGER";
   const [historyToggle, setHistoryToggle] = useState<FeatureToggle | null>(null);
+  const [deletingToggle, setDeletingToggle] = useState<FeatureToggle | null>(null);
   const [targetingToggle, setTargetingToggle] = useState<FeatureToggle | null>(null);
   const [isDeletedDialogOpen, setIsDeletedDialogOpen] = useState(false);
   const [view, setView] = useState("toggles");
@@ -94,6 +96,7 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
   const deleteMutation = useMutation({
     mutationFn: (toggleId: string) => deleteFeatureToggle(organizationId, toggleId),
     onSuccess: async () => {
+      setDeletingToggle(null);
       await queryClient.invalidateQueries({ queryKey });
       await queryClient.invalidateQueries({ queryKey: deletedQueryKey });
       toast.success("Feature toggle moved to deleted toggles.");
@@ -223,7 +226,6 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
               canManage={canManage}
               canChangeState={canChangeState}
               isStatePending={stateMutation.isPending}
-              isDeletePending={deleteMutation.isPending}
               hasNextPage={togglesQuery.hasNextPage}
               isFetchingNextPage={togglesQuery.isFetchingNextPage}
               onFetchNextPage={() => void togglesQuery.fetchNextPage()}
@@ -231,11 +233,19 @@ export function FeatureTogglePanel({ organizationId, role }: FeatureTogglePanelP
               onViewHistory={setHistoryToggle}
               onEdit={form.openEdit}
               onEditTargeting={setTargetingToggle}
-              onDelete={(toggleId) => deleteMutation.mutate(toggleId)}
+              onDelete={setDeletingToggle}
             />
           )}
         </>
       )}
+
+      <DeleteFeatureToggleDialog
+        toggle={deletingToggle}
+        environments={environments}
+        isPending={deleteMutation.isPending}
+        onConfirm={(toggle) => deleteMutation.mutate(toggle.id)}
+        onClose={() => setDeletingToggle(null)}
+      />
 
       <DeletedFeatureTogglesDialog
         open={isDeletedDialogOpen}

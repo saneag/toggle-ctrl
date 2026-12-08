@@ -28,7 +28,6 @@ export function FeatureToggleList({
   canManage,
   canChangeState,
   isStatePending,
-  isDeletePending,
   hasNextPage,
   isFetchingNextPage,
   onFetchNextPage,
@@ -163,8 +162,7 @@ export function FeatureToggleList({
                   <Button
                     aria-label={`Delete ${toggle.name}`}
                     className="text-muted-foreground hover:text-destructive"
-                    disabled={isDeletePending}
-                    onClick={() => onDelete(toggle.id)}
+                    onClick={() => onDelete(toggle)}
                     size="icon-sm"
                     variant="ghost"
                   >

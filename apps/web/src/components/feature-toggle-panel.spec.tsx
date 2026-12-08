@@ -1,13 +1,14 @@
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Environment, FeatureToggle, SdkKey } from "../types.js";
 import { getEnvironments } from "../utils/environments.js";
 import {
   createFeatureToggle,
+  deleteFeatureToggle,
   getFeatureToggleHistory,
   getFeatureToggles,
 } from "../utils/feature-toggles.js";
@@ -186,6 +187,25 @@ describe("FeatureTogglePanel", () => {
         state: null,
         targeted: false,
       }),
+    );
+  });
+
+  it("asks for confirmation before deleting and lists environments where it is on", async () => {
+    vi.mocked(deleteFeatureToggle).mockResolvedValue(undefined);
+    renderPanel();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete checkout-flow" }));
+    expect(await screen.findByText(/It is turned off in every environment/)).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("Development")).toBeInTheDocument();
+    expect(deleteFeatureToggle).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(deleteFeatureToggle).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete checkout-flow" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete toggle" }));
+    await waitFor(() =>
+      expect(deleteFeatureToggle).toHaveBeenCalledWith("workspace-1", "toggle-1"),
     );
   });
 

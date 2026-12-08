@@ -40,7 +40,6 @@ export type FeatureToggleListProps = {
   canManage: boolean;
   canChangeState: boolean;
   isStatePending: boolean;
-  isDeletePending: boolean;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   onFetchNextPage: () => void;
@@ -48,7 +47,15 @@ export type FeatureToggleListProps = {
   onViewHistory: (toggle: FeatureToggle) => void;
   onEdit: (toggle: FeatureToggle) => void;
   onEditTargeting: (toggle: FeatureToggle) => void;
-  onDelete: (toggleId: string) => void;
+  onDelete: (toggle: FeatureToggle) => void;
+};
+
+export type DeleteFeatureToggleDialogProps = {
+  toggle: FeatureToggle | null;
+  environments: Environment[];
+  isPending: boolean;
+  onConfirm: (toggle: FeatureToggle) => void;
+  onClose: () => void;
 };
 
 export type DeletedFeatureTogglesDialogProps = {
