@@ -14,104 +14,134 @@ const user: SessionUser = {
   csrfHash: "hash",
 };
 
-function makeService(role = "ADMIN") {
+const orgId = "00000000-0000-4000-8000-000000000001";
+const devId = "00000000-0000-4000-8000-0000000000d1";
+const prodId = "00000000-0000-4000-8000-0000000000d2";
+const environments = [
+  { id: devId, name: "Development", position: 0, isProtected: false },
+  { id: prodId, name: "Production", position: 1, isProtected: true },
+];
+
+function makeService(role = "ADMIN", states = { dev: false, prod: false }) {
   const toggle = {
     id: "toggle-1",
-    organizationId: "workspace-1",
+    organizationId: orgId,
     name: "checkout-flow",
     description: "Controls checkout",
-    enabled: false,
     createdAt: new Date("2026-10-24T10:00:00.000Z"),
     updatedAt: new Date("2026-10-24T10:00:00.000Z"),
-    createdById: user.id,
-    updatedById: user.id,
-    archivedAt: null,
-    archivedById: null,
     createdBy: { name: user.name },
     updatedBy: { name: user.name },
     archivedBy: null,
+    environmentStates: [
+      { environmentId: devId, enabled: states.dev, targeting: null },
+      { environmentId: prodId, enabled: states.prod, targeting: null },
+    ],
   };
-  const createToggle = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
-    ...toggle,
-    ...data,
-  }));
+  const createToggle = vi.fn().mockResolvedValue({ id: toggle.id });
+  const createStates = vi.fn().mockResolvedValue({ count: 2 });
+  const updateEnvironment = vi.fn().mockResolvedValue({});
+  const updateManyEnvironments = vi.fn().mockResolvedValue({ count: 1 });
+  const upsertState = vi.fn().mockResolvedValue({});
   const createEvent = vi.fn().mockResolvedValue({});
   const transaction = {
-    featureToggle: { create: createToggle },
+    $queryRaw: vi.fn().mockResolvedValue([]),
+    environment: {
+      findMany: vi.fn().mockResolvedValue(environments),
+      update: updateEnvironment,
+      updateMany: updateManyEnvironments,
+    },
+    featureToggle: {
+      create: createToggle,
+      findUniqueOrThrow: vi.fn().mockResolvedValue(toggle),
+      update: vi.fn().mockResolvedValue(toggle),
+    },
+    featureToggleEnvironmentState: {
+      createMany: createStates,
+      upsert: upsertState,
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
     featureToggleAuditEvent: { create: createEvent },
   };
   const prisma = {
     user: { findUnique: vi.fn().mockResolvedValue({ isSuperAdmin: false }) },
-    membership: {
-      findUnique: vi.fn().mockResolvedValue({ role }),
-    },
+    membership: { findUnique: vi.fn().mockResolvedValue({ role }) },
     $transaction: vi.fn((callback: (tx: typeof transaction) => unknown) => callback(transaction)),
+    environment: { findMany: vi.fn().mockResolvedValue(environments) },
     featureToggle: {
-      count: vi.fn().mockResolvedValue(0),
-      findMany: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(1),
+      findMany: vi.fn().mockResolvedValue([toggle]),
+      findFirst: vi.fn().mockResolvedValue(toggle),
     },
-    featureToggleSdkKey: {
-      findUnique: vi.fn().mockResolvedValue({ key: "tc_live_valid-key" }),
-    },
+    featureToggleEnvironmentState: { findMany: vi.fn().mockResolvedValue([]) },
+    featureToggleSdkKey: { findUnique: vi.fn().mockResolvedValue({ key: "tc_live_valid-key" }) },
   } as unknown as PrismaService;
-  return { service: new FeatureToggleService(prisma), prisma, createToggle, createEvent, toggle };
+  return {
+    service: new FeatureToggleService(prisma),
+    prisma,
+    createStates,
+    createEvent,
+    updateEnvironment,
+    updateManyEnvironments,
+    upsertState,
+  };
 }
 
 describe("FeatureToggleService", () => {
-  it("creates a toggle off and records its creator in the audit event", async () => {
-    const { service, createToggle, createEvent } = makeService();
+  it("creates a toggle off in every environment and records the creator", async () => {
+    const { service, createStates, createEvent, updateManyEnvironments } = makeService();
 
-    const result = await service.create(user, "workspace-1", {
+    const result = await service.create(user, orgId, {
       name: "checkout-flow",
       description: "Controls checkout",
     });
 
-    expect(createToggle).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        organizationId: "workspace-1",
-        name: "checkout-flow",
-        enabled: false,
-        createdById: user.id,
-      }),
-      include: {
-        createdBy: { select: { name: true } },
-        updatedBy: { select: { name: true } },
-        archivedBy: { select: { name: true } },
-      },
+    expect(createStates).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({ environmentId: devId, enabled: false }),
+        expect.objectContaining({ environmentId: prodId, enabled: false }),
+      ],
     });
+    expect(updateManyEnvironments).not.toHaveBeenCalled();
     expect(createEvent).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: "CREATE", actorId: user.id }),
     });
-    expect(result).toMatchObject({
-      name: "checkout-flow",
-      enabled: false,
-      createdBy: user.name,
-      updatedBy: user.name,
+    expect(result).toMatchObject({ name: "checkout-flow", environmentId: prodId });
+  });
+
+  it("turns a new toggle on in selected environments and bumps their rules version", async () => {
+    const { service, createStates, updateManyEnvironments } = makeService();
+
+    await service.create(user, orgId, { name: "new-checkout", enabledIn: [devId] });
+
+    expect(createStates).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({ environmentId: devId, enabled: true }),
+        expect.objectContaining({ environmentId: prodId, enabled: false }),
+      ],
+    });
+    expect(updateManyEnvironments).toHaveBeenCalledWith({
+      where: { id: { in: [devId] } },
+      data: { rulesVersion: { increment: 1 } },
     });
   });
 
-  it("creates an enabled toggle when requested and records that initial state", async () => {
-    const { service, createToggle, createEvent } = makeService();
+  it("only lets admins create a toggle that starts on in a protected environment", async () => {
+    const manager = makeService("MANAGER");
+    await expect(
+      manager.service.create(user, orgId, { name: "new-checkout", enabledIn: [prodId] }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
 
-    await service.create(user, "workspace-1", { name: "new-checkout", enabled: true });
-
-    expect(createToggle).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ name: "new-checkout", enabled: true }),
-      }),
-    );
-    expect(createEvent).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        action: "CREATE",
-        afterState: expect.objectContaining({ enabled: true }),
-      }),
-    });
+    const admin = makeService("ADMIN");
+    await expect(
+      admin.service.create(user, orgId, { name: "new-checkout", enabledIn: [prodId] }),
+    ).resolves.toBeDefined();
   });
 
   it("rejects names that are not lowercase kebab-case", async () => {
     const { service } = makeService();
 
-    await expect(service.create(user, "workspace-1", { name: "Checkout Flow" })).rejects.toThrow(
+    await expect(service.create(user, orgId, { name: "Checkout Flow" })).rejects.toThrow(
       "Use lowercase letters and numbers, separated by hyphens, like test-feature-toggle",
     );
   });
@@ -119,34 +149,92 @@ describe("FeatureToggleService", () => {
   it("denies viewers permission to create toggles", async () => {
     const { service } = makeService("VIEWER");
 
+    await expect(service.create(user, orgId, { name: "checkout-flow" })).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+
+  it("changes state in one environment, audits it, and bumps that rules version", async () => {
+    const { service, upsertState, updateEnvironment, createEvent } = makeService("MANAGER");
+
+    await service.updateEnvironmentState(user, orgId, "toggle-1", devId, { enabled: true });
+
+    expect(upsertState).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({ environmentId: devId, enabled: true }),
+      }),
+    );
+    expect(updateEnvironment).toHaveBeenCalledWith({
+      where: { id: devId },
+      data: { rulesVersion: { increment: 1 } },
+    });
+    expect(createEvent).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "TOGGLE",
+        environmentId: devId,
+        afterState: expect.objectContaining({ enabled: true }),
+      }),
+    });
+  });
+
+  it("does not bump the rules version when nothing changes", async () => {
+    const { service, updateEnvironment } = makeService("ADMIN");
+
+    await service.updateEnvironmentState(user, orgId, "toggle-1", devId, { enabled: false });
+
+    expect(updateEnvironment).not.toHaveBeenCalled();
+  });
+
+  it("blocks managers in protected environments and viewers everywhere", async () => {
+    const manager = makeService("MANAGER");
     await expect(
-      service.create(user, "workspace-1", { name: "checkout-flow" }),
+      manager.service.updateEnvironmentState(user, orgId, "toggle-1", prodId, { enabled: true }),
+    ).rejects.toThrow("Only admins can change Production");
+
+    const viewer = makeService("VIEWER");
+    await expect(
+      viewer.service.updateEnvironmentState(user, orgId, "toggle-1", devId, { enabled: true }),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
-  it("filters deleted toggles from workspace lists", async () => {
-    const { service, prisma } = makeService();
-
-    await service.list(user.id, "workspace-1");
-
-    expect(prisma.featureToggle.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { organizationId: "workspace-1", archivedAt: null } }),
+  it("blocks managers from deleting a toggle that is on in a protected environment", async () => {
+    const blocked = makeService("MANAGER", { dev: false, prod: true });
+    vi.mocked(blocked.prisma.environment.findMany).mockResolvedValue([{ id: prodId }] as never);
+    await expect(blocked.service.delete(user, orgId, "toggle-1")).rejects.toBeInstanceOf(
+      ForbiddenException,
     );
   });
 
-  it("requires the workspace SDK key and lists only active public fields", async () => {
-    const { service, prisma } = makeService();
+  it("lists toggles for one environment with a state summary for all", async () => {
+    const { service, prisma } = makeService("ADMIN", { dev: true, prod: false });
 
-    const result = await service.listPublic("workspace-1", "tc_live_valid-key");
+    const page = await service.list(user.id, orgId, 1, devId);
 
     expect(prisma.featureToggle.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { organizationId: orgId, archivedAt: null } }),
+    );
+    expect(page.toggles[0]).toMatchObject({
+      environmentId: devId,
+      enabled: true,
+      states: [
+        { environmentId: devId, enabled: true, hasTargeting: false },
+        { environmentId: prodId, enabled: false, hasTargeting: false },
+      ],
+    });
+  });
+
+  it("requires the workspace SDK key and reads the Production environment", async () => {
+    const { service, prisma } = makeService();
+
+    const result = await service.listPublic(orgId, "tc_live_valid-key");
+
+    expect(prisma.featureToggleEnvironmentState.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { organizationId: "workspace-1", archivedAt: null },
-        select: { id: true, name: true, description: true, enabled: true },
+        where: { environmentId: prodId, featureToggle: { archivedAt: null } },
       }),
     );
     expect(result).toEqual({ toggles: [] });
-    await expect(service.listPublic("workspace-1", "incorrect-key")).rejects.toThrow(
+    await expect(service.listPublic(orgId, "incorrect-key")).rejects.toThrow(
       "A valid workspace SDK key is required",
     );
   });

@@ -2,6 +2,7 @@ import type {
   DeletedFeatureToggle,
   FeatureToggle,
   FeatureToggleAuditEvent,
+  FeatureToggleEnvironmentInput,
   FeatureToggleInput,
   FeatureTogglePage,
   FeatureToggleSdkKey,
@@ -15,8 +16,10 @@ const togglePath = (organizationId: string) => `/organizations/${organizationId}
 export function getFeatureToggles(
   organizationId: string,
   page: number,
+  environmentId?: string,
 ): Promise<FeatureTogglePage> {
-  return apiRequest(`${togglePath(organizationId)}?page=${page}`);
+  const environment = environmentId ? `&environmentId=${environmentId}` : "";
+  return apiRequest(`${togglePath(organizationId)}?page=${page}${environment}`);
 }
 
 export function getDeletedFeatureToggles(organizationId: string): Promise<DeletedFeatureToggle[]> {
@@ -49,6 +52,20 @@ export async function updateFeatureToggle(
 ): Promise<FeatureToggle> {
   const csrfToken = await getCsrfToken();
   return apiRequest(`${togglePath(organizationId)}/${toggleId}`, {
+    method: "PATCH",
+    headers: { "X-CSRF-Token": csrfToken },
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateFeatureToggleEnvironment(
+  organizationId: string,
+  toggleId: string,
+  environmentId: string,
+  input: FeatureToggleEnvironmentInput,
+): Promise<FeatureToggle> {
+  const csrfToken = await getCsrfToken();
+  return apiRequest(`${togglePath(organizationId)}/${toggleId}/environments/${environmentId}`, {
     method: "PATCH",
     headers: { "X-CSRF-Token": csrfToken },
     body: JSON.stringify(input),

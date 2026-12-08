@@ -56,4 +56,5 @@ export type EvaluationResult = { value: boolean; reason: EvaluationReason };
 export type EvaluationRequest = {
   user: { key: string; attributes: Record<string, string | number | boolean> };
   targeting: Targeting;
+  environmentId: string;
 };

@@ -1,5 +1,6 @@
 import type {
   ConditionDraft,
+  Environment,
   EvaluationResult,
   FeatureToggle,
   RuleDraft,
@@ -9,6 +10,7 @@ import type {
 export type TargetingDialogProps = {
   organizationId: string;
   toggle: FeatureToggle | null;
+  environment: Environment | null;
   onClose: () => void;
 };
 
@@ -35,4 +37,11 @@ export type TargetingTestPanelProps = {
   result: EvaluationResult | undefined;
   errorMessage: string;
   onTest: () => void;
+};
+
+export type TargetingEditorProps = {
+  organizationId: string;
+  toggle: FeatureToggle;
+  environment: Environment;
+  onClose: () => void;
 };

@@ -1,8 +1,7 @@
 import { Plus } from "lucide-react";
 
 import { useTargetingEditor } from "../hooks/use-targeting-editor.js";
-import type { FeatureToggle } from "../types.js";
-import type { TargetingDialogProps } from "./targeting-dialog.types.js";
+import type { TargetingDialogProps, TargetingEditorProps } from "./targeting-dialog.types.js";
 import { TargetingRuleEditor } from "./targeting-rule-editor.js";
 import { TargetingTestPanel } from "./targeting-test-panel.js";
 import { Button } from "./ui/button.js";
@@ -17,24 +16,16 @@ import {
 import { Input } from "./ui/input.js";
 import { Textarea } from "./ui/textarea.js";
 
-function TargetingEditor({
-  organizationId,
-  toggle,
-  onClose,
-}: {
-  organizationId: string;
-  toggle: FeatureToggle;
-  onClose: () => void;
-}) {
-  const editor = useTargetingEditor(organizationId, toggle, onClose);
+function TargetingEditor({ organizationId, toggle, environment, onClose }: TargetingEditorProps) {
+  const editor = useTargetingEditor(organizationId, toggle, environment, onClose);
   const { draft } = editor;
   return (
     <>
       <DialogHeader>
         <DialogTitle className="text-lg font-semibold">Targeting</DialogTitle>
         <DialogDescription className="text-muted-foreground text-sm">
-          {toggle.name} is {toggle.enabled ? "on" : "off"}. Turning the toggle off always overrides
-          targeting. Rules are checked top to bottom.
+          {toggle.name} is {toggle.enabled ? "on" : "off"} in {environment.name}. Turning the toggle
+          off always overrides targeting. Rules are checked top to bottom.
         </DialogDescription>
       </DialogHeader>
 
@@ -149,13 +140,19 @@ function TargetingEditor({
   );
 }
 
-export function TargetingDialog({ organizationId, toggle, onClose }: TargetingDialogProps) {
+export function TargetingDialog({
+  organizationId,
+  toggle,
+  environment,
+  onClose,
+}: TargetingDialogProps) {
   return (
     <Dialog open={Boolean(toggle)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[calc(100vh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-0 sm:max-w-3xl">
-        {toggle && (
+        {toggle && environment && (
           <TargetingEditor
-            key={toggle.id}
+            environment={environment}
+            key={`${toggle.id}:${environment.id}`}
             onClose={onClose}
             organizationId={organizationId}
             toggle={toggle}

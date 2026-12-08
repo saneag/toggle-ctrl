@@ -1,11 +1,19 @@
 import type { Targeting } from "./targeting.js";
 
+export type FeatureToggleEnvironmentSummary = {
+  environmentId: string;
+  enabled: boolean;
+  hasTargeting: boolean;
+};
+
 export type FeatureToggle = {
   id: string;
   name: string;
   description: string | null;
+  environmentId: string;
   enabled: boolean;
   targeting: Targeting | null;
+  states: FeatureToggleEnvironmentSummary[];
   createdAt: string;
   updatedAt: string;
   createdBy: string;
@@ -24,7 +32,8 @@ export type DeletedFeatureToggle = FeatureToggle & {
   deletedBy: string;
 };
 
-export type FeatureToggleState = Pick<FeatureToggle, "name" | "description" | "enabled"> & {
+export type FeatureToggleState = Pick<FeatureToggle, "name" | "description"> & {
+  enabled?: boolean;
   targeting?: Targeting | null;
 };
 
@@ -32,6 +41,8 @@ export type FeatureToggleAuditEvent = {
   id: string;
   action: "CREATE" | "UPDATE" | "TOGGLE" | "ARCHIVE" | "DELETE" | "RESTORE";
   actor: string;
+  environmentId: string | null;
+  environmentName: string | null;
   beforeState: FeatureToggleState | null;
   afterState: FeatureToggleState | null;
   createdAt: string;
@@ -40,6 +51,10 @@ export type FeatureToggleAuditEvent = {
 export type FeatureToggleInput = {
   name?: string;
   description?: string | null;
+  enabledIn?: string[];
+};
+
+export type FeatureToggleEnvironmentInput = {
   enabled?: boolean;
   targeting?: Targeting | null;
 };

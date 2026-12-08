@@ -9,8 +9,9 @@ experimentation. Do not describe the product as a generic project or productivit
 
 The current implementation supports accounts, sessions, organizations, memberships, invitations,
 password setup and reset, boolean feature toggles per workspace (with history, soft delete, and SDK
-keys), and user targeting with percentage rollouts evaluated on the server. Experiments, multiple
-environments, reusable segments, and scheduled releases are not implemented yet. Treat those as
+keys), per-workspace environments (Development and Production by default, with protected
+environments), and user targeting with percentage rollouts evaluated on the server. Experiments,
+reusable segments, and scheduled releases are not implemented yet. Treat those as
 product direction, not existing functionality, unless the code has since added them. Keep
 documentation clear about the difference between the product goal and shipped behavior.
 

@@ -1,14 +1,30 @@
 import { Clock3, Pencil, ToggleLeft, Trash2, Users } from "lucide-react";
 
 import { featureToggleDateFormatter as dateFormatter } from "./feature-toggle-format.js";
-import type { FeatureToggleListProps } from "./feature-toggle-panel.types.js";
+import type { FeatureToggleListProps, LockedControlProps } from "./feature-toggle-panel.types.js";
 import { Badge } from "./ui/badge.js";
 import { Button } from "./ui/button.js";
 import { Switch } from "./ui/switch.js";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip.js";
+
+function LockedControl({ isLocked, reason, children }: LockedControlProps) {
+  if (!isLocked) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0}>{children}</span>
+      </TooltipTrigger>
+      <TooltipContent>{reason}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function FeatureToggleList({
   toggles,
+  environments,
+  environment,
   canManage,
+  canChangeState,
   isStatePending,
   isDeletePending,
   hasNextPage,
@@ -33,6 +49,8 @@ export function FeatureToggleList({
       </div>
     );
   }
+
+  const lockedReason = `Only admins can change ${environment.name}`;
 
   return (
     <div
@@ -59,6 +77,26 @@ export function FeatureToggleList({
                   {toggle.enabled ? "On" : "Off"}
                 </Badge>
                 {toggle.targeting && <Badge variant="secondary">Targeted</Badge>}
+                <ul
+                  aria-label="State in every environment"
+                  className="ml-1 flex items-center gap-1.5"
+                >
+                  {environments.map((item) => {
+                    const isOn = toggle.states.some(
+                      (state) => state.environmentId === item.id && state.enabled,
+                    );
+                    return (
+                      <li
+                        aria-label={`${item.name}: ${isOn ? "on" : "off"}`}
+                        className={`size-2.5 rounded-full border ${
+                          isOn ? "border-primary bg-primary" : "border-muted-foreground"
+                        }`}
+                        key={item.id}
+                        title={`${item.name}: ${isOn ? "on" : "off"}`}
+                      />
+                    );
+                  })}
+                </ul>
               </div>
               <p className="text-muted-foreground mt-1 text-sm">
                 {toggle.description || "No description"}
@@ -71,12 +109,14 @@ export function FeatureToggleList({
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {canManage && (
-                <Switch
-                  aria-label={`${toggle.enabled ? "Turn off" : "Turn on"} ${toggle.name}`}
-                  checked={toggle.enabled}
-                  disabled={isStatePending}
-                  onCheckedChange={() => onToggleState(toggle)}
-                />
+                <LockedControl isLocked={!canChangeState} reason={lockedReason}>
+                  <Switch
+                    aria-label={`${toggle.enabled ? "Turn off" : "Turn on"} ${toggle.name}`}
+                    checked={toggle.enabled}
+                    disabled={isStatePending || !canChangeState}
+                    onCheckedChange={() => onToggleState(toggle)}
+                  />
+                </LockedControl>
               )}
               <Button
                 aria-label={`View history for ${toggle.name}`}
@@ -88,14 +128,17 @@ export function FeatureToggleList({
               </Button>
               {canManage && (
                 <>
-                  <Button
-                    aria-label={`Edit targeting for ${toggle.name}`}
-                    onClick={() => onEditTargeting(toggle)}
-                    size="icon-sm"
-                    variant="ghost"
-                  >
-                    <Users aria-hidden="true" className="size-4" />
-                  </Button>
+                  <LockedControl isLocked={!canChangeState} reason={lockedReason}>
+                    <Button
+                      aria-label={`Edit targeting for ${toggle.name}`}
+                      disabled={!canChangeState}
+                      onClick={() => onEditTargeting(toggle)}
+                      size="icon-sm"
+                      variant="ghost"
+                    >
+                      <Users aria-hidden="true" className="size-4" />
+                    </Button>
+                  </LockedControl>
                   <Button
                     aria-label={`Edit ${toggle.name}`}
                     onClick={() => onEdit(toggle)}

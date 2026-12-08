@@ -1,8 +1,11 @@
+import { MemoryRouter, useLocation } from "react-router-dom";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FeatureToggle } from "../types.js";
+import type { Environment, FeatureToggle } from "../types.js";
+import { getEnvironments } from "../utils/environments.js";
 import {
   createFeatureToggle,
   getFeatureToggleHistory,
@@ -10,6 +13,8 @@ import {
   getFeatureToggles,
 } from "../utils/feature-toggles.js";
 import { FeatureTogglePanel } from "./feature-toggle-panel.js";
+
+vi.mock("../utils/environments.js", () => ({ getEnvironments: vi.fn() }));
 
 vi.mock("../utils/feature-toggles.js", () => ({
   createFeatureToggle: vi.fn(),
@@ -21,10 +26,39 @@ vi.mock("../utils/feature-toggles.js", () => ({
   restoreFeatureToggle: vi.fn(),
   rotateFeatureToggleSdkKey: vi.fn(),
   updateFeatureToggle: vi.fn(),
+  updateFeatureToggleEnvironment: vi.fn(),
 }));
+
+const environmentTimestamps = {
+  createdAt: "2026-10-24T10:00:00.000Z",
+  updatedAt: "2026-10-24T10:00:00.000Z",
+};
+const development: Environment = {
+  id: "env-dev",
+  publicId: "devpublicid1",
+  name: "Development",
+  position: 0,
+  isProtected: false,
+  rulesVersion: 1,
+  ...environmentTimestamps,
+};
+const production: Environment = {
+  id: "env-prod",
+  publicId: "prodpublicid",
+  name: "Production",
+  position: 1,
+  isProtected: true,
+  rulesVersion: 1,
+  ...environmentTimestamps,
+};
 
 const toggle: FeatureToggle = {
   id: "toggle-1",
+  environmentId: "env-prod",
+  states: [
+    { environmentId: "env-dev", enabled: true, hasTargeting: false },
+    { environmentId: "env-prod", enabled: false, hasTargeting: false },
+  ],
   name: "checkout-flow",
   description: "Controls checkout",
   enabled: false,
@@ -35,19 +69,32 @@ const toggle: FeatureToggle = {
   updatedBy: "Morgan Admin",
 };
 
+function LocationProbe() {
+  return <p data-testid="search">{useLocation().search}</p>;
+}
+
 function renderPanel(role = "ADMIN") {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={queryClient}>
-      <FeatureTogglePanel organizationId="workspace-1" role={role} />
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <FeatureTogglePanel organizationId="workspace-1" role={role} />
+        <LocationProbe />
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 
 describe("FeatureTogglePanel", () => {
   beforeEach(() => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    vi.mocked(getEnvironments).mockResolvedValue([development, production]);
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -98,8 +145,43 @@ describe("FeatureTogglePanel", () => {
       expect(createFeatureToggle).toHaveBeenCalledWith("workspace-1", {
         name: "test-feature-toggle",
         description: "A test rollout",
-        enabled: true,
+        enabledIn: ["env-prod"],
       }),
+    );
+  });
+
+  it("shows the selected environment in the URL and per-environment state dots", async () => {
+    renderPanel();
+
+    await screen.findByRole("heading", { name: "checkout-flow" });
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("?env=env-prod"));
+    expect(screen.getByLabelText("Development: on")).toBeInTheDocument();
+    expect(screen.getByLabelText("Production: off")).toBeInTheDocument();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Development" }), { button: 0 });
+
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("?env=env-dev"));
+    expect(localStorage.getItem("toggle-ctrl:environment:workspace-1")).toBe("env-dev");
+    await waitFor(() =>
+      expect(getFeatureToggles).toHaveBeenLastCalledWith("workspace-1", 1, "env-dev"),
+    );
+  });
+
+  it("disables state controls for managers in a protected environment", async () => {
+    renderPanel("MANAGER");
+
+    const control = await screen.findByRole("switch", { name: "Turn on checkout-flow" });
+    expect(control).toBeDisabled();
+    fireEvent.focus(control.parentElement!);
+    expect(
+      (await screen.findAllByText("Only admins can change Production")).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Edit targeting for checkout-flow" })).toBeDisabled();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Development" }), { button: 0 });
+
+    await waitFor(() =>
+      expect(screen.getByRole("switch", { name: /checkout-flow/ })).toBeEnabled(),
     );
   });
 });

@@ -4,12 +4,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import type { FeatureToggleMutationVariables } from "../components/feature-toggle-panel.types.js";
-import type { FeatureToggle, FeatureToggleInput } from "../types.js";
+import type { Environment, FeatureToggle, FeatureToggleInput } from "../types.js";
 import { createFeatureToggle, updateFeatureToggle } from "../utils/feature-toggles.js";
 
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function useFeatureToggleForm(organizationId: string, queryKey: readonly unknown[]) {
+export function useFeatureToggleForm(
+  organizationId: string,
+  queryKey: readonly unknown[],
+  environment: Environment | null,
+) {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const [editingToggle, setEditingToggle] = useState<FeatureToggle | null>(null);
@@ -39,7 +43,7 @@ export function useFeatureToggleForm(organizationId: string, queryKey: readonly 
     if (!isOpen) return;
     setName(editingToggle?.name ?? "");
     setDescription(editingToggle?.description ?? "");
-    setEnabled(editingToggle?.enabled ?? false);
+    setEnabled(false);
     setFormError("");
   }, [editingToggle, isOpen]);
 
@@ -74,7 +78,7 @@ export function useFeatureToggleForm(organizationId: string, queryKey: readonly 
     const input: FeatureToggleInput = {
       name: trimmedName,
       description: trimmedDescription || null,
-      enabled,
+      ...(!editingToggle && enabled && environment ? { enabledIn: [environment.id] } : {}),
     };
     setFormError("");
     saveMutation.mutate({ toggleId: editingToggle?.id, input });
