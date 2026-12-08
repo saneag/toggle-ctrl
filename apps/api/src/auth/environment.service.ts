@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { generatePublicId, readEnvironmentName, readProtectedFlag } from "./environment.util.js";
 import { isUniqueConstraintError } from "./feature-toggle.util.js";
 import { readIds } from "./http.util.js";
@@ -33,7 +34,10 @@ const duplicateNameMessage = "An environment with this name already exists";
 
 @Injectable()
 export class EnvironmentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rulesCache: RulesCacheService,
+  ) {}
 
   async list(userId: string, organizationId: string): Promise<EnvironmentView[]> {
     await requireWorkspaceRole(this.prisma, userId, organizationId);
@@ -106,18 +110,22 @@ export class EnvironmentService {
   ): Promise<EnvironmentView> {
     await this.requireAdmin(userId, organizationId);
     await this.find(organizationId, environmentId);
-    const data: { name?: string; isProtected?: boolean } = {};
+    const data: { name?: string; isProtected?: boolean; rulesVersion?: { increment: number } } = {};
     if (input.name !== undefined) data.name = readEnvironmentName(input.name);
     if (input.isProtected !== undefined) data.isProtected = readProtectedFlag(input.isProtected);
     if (!Object.keys(data).length) {
       throw new BadRequestException("At least one environment field is required");
     }
+    // The name is part of the SDK rules, so a rename changes their ETag.
+    if (data.name !== undefined) data.rulesVersion = { increment: 1 };
     try {
-      return await this.prisma.environment.update({
+      const updated = await this.prisma.environment.update({
         where: { id: environmentId },
         data,
         select: environmentSelect,
       });
+      this.rulesCache.invalidate([environmentId]);
+      return updated;
     } catch (error) {
       if (isUniqueConstraintError(error)) throw new ConflictException(duplicateNameMessage);
       throw error;
@@ -155,7 +163,7 @@ export class EnvironmentService {
     if (input.name !== environment.name) {
       throw new BadRequestException("Type the environment name to confirm deletion");
     }
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await lockOrganization(tx, organizationId);
       const count = await tx.environment.count({ where: { organizationId } });
       if (count <= 1) {
@@ -173,6 +181,8 @@ export class EnvironmentService {
       }
       return { id: environmentId };
     });
+    this.rulesCache.invalidate([environmentId]);
+    return result;
   }
 
   private async requireAdmin(userId: string, organizationId: string): Promise<void> {

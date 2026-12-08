@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Headers,
   HttpCode,
   Param,
@@ -18,6 +19,8 @@ import { FeatureToggleService } from "./feature-toggle.service.js";
 import { readBody, readSessionCookie } from "./http.util.js";
 import { IdParamPipe } from "./id-param.pipe.js";
 import { SessionService } from "./session.service.js";
+
+const legacyRoutesSunset = "Wed, 30 Jun 2027 00:00:00 GMT";
 
 @Controller("organizations/:organizationId/feature-toggles")
 export class FeatureToggleController {
@@ -149,12 +152,15 @@ export class FeatureToggleController {
   }
 }
 
+// Deprecated: use /api/sdk/v1. Remove one release after @toggle-ctrl/js 1.0 is published.
 @Controller("public/workspaces")
 export class PublicFeatureToggleController {
   constructor(private readonly toggles: FeatureToggleService) {}
 
   @Post(":organizationId/evaluate")
   @HttpCode(200)
+  @Header("Deprecation", "true")
+  @Header("Sunset", legacyRoutesSunset)
   async evaluate(
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Body() body: unknown,
@@ -164,6 +170,8 @@ export class PublicFeatureToggleController {
   }
 
   @Get(":organizationId/feature-toggles")
+  @Header("Deprecation", "true")
+  @Header("Sunset", legacyRoutesSunset)
   async list(
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Headers("x-workspace-sdk-key") sdkKey?: string,

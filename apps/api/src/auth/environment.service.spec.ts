@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 
 import type { PrismaService } from "../prisma/prisma.service.js";
+import type { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { EnvironmentService } from "./environment.service.js";
 
 const orgId = "00000000-0000-4000-8000-000000000001";
@@ -41,7 +42,13 @@ function makeService(role = "ADMIN", environmentCount = 2) {
       typeof arg === "function" ? (arg as (t: typeof tx) => unknown)(tx) : Promise.all(arg as []),
     ),
   } as unknown as PrismaService;
-  return { service: new EnvironmentService(prisma), tx, createMany };
+  return {
+    service: new EnvironmentService(prisma, {
+      invalidate: vi.fn(),
+    } as unknown as RulesCacheService),
+    tx,
+    createMany,
+  };
 }
 
 describe("EnvironmentService", () => {

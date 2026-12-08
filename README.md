@@ -118,16 +118,20 @@ Each workspace has boolean feature toggles. In each environment the on/off switc
 
 Percentages use a stable hash of the toggle and the user key, so a user always gets the same answer and raising a percentage only adds users. Targeting is edited from the people icon on a toggle (managers and admins), where you can also test a user before saving.
 
-Until the public SDK API ships, applications with a legacy workspace key ask the API for a user's flags like this:
+Applications ask the public SDK API for a user's flags with an environment SDK key (client or server). CORS is open for `/api/sdk/*`, and the OpenAPI document is at `/api/sdk/v1/openapi.json`:
 
 ```sh
-curl -X POST "$API_URL/api/public/workspaces/$WORKSPACE_ID/evaluate" \
-  -H "x-workspace-sdk-key: $SDK_KEY" -H "Content-Type: application/json" \
+curl -X POST "$API_URL/api/sdk/v1/flags" \
+  -H "Authorization: Bearer $SDK_KEY" -H "Content-Type: application/json" \
   -d '{"user":{"key":"user-123","attributes":{"country":"US","plan":"pro"}}}'
-# {"flags":{"new-checkout":{"value":true,"reason":{"kind":"RULE_MATCH","ruleIndex":0,"bucket":3634}}}}
+# {"environment":{"id":"Dev3kP9xQ2aL","name":"Production"},"flags":{"new-checkout":true},"evaluatedAt":"2026-12-07T19:00:00.000Z"}
 ```
 
-User attributes are used only for that evaluation and are not stored. `GET /api/public/workspaces/:id/feature-toggles` still lists toggles with their master switch state and does not include targeting rules.
+Add `?reasons=true` to include why each flag has its value. Server keys can also call `GET /api/sdk/v1/rules` (with `ETag` and `If-None-Match` support) to evaluate locally, and `GET /api/sdk/v1/health` needs no key. Errors always look like `{"error":{"code":"INVALID_KEY","message":"..."}}`.
+
+User attributes are used only for that evaluation and are not stored.
+
+The old `POST /api/public/workspaces/:id/evaluate` and `GET /api/public/workspaces/:id/feature-toggles` routes (legacy `x-workspace-sdk-key`) still work and answer with `Deprecation` and `Sunset` headers. They resolve to the Production environment.
 
 ## Workspace commands
 
