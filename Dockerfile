@@ -11,6 +11,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY examples/react-vite/package.json examples/react-vite/package.json
+COPY examples/vue-vite/package.json examples/vue-vite/package.json
 COPY packages ./packages
 RUN HUSKY=0 pnpm install --frozen-lockfile
 

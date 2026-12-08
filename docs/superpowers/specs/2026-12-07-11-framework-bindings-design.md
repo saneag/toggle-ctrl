@@ -28,6 +28,7 @@ app.use(ToggleCtrlPlugin, { client });
 ```vue
 <script setup lang="ts">
 import { useFlag } from "@toggle-ctrl/vue";
+
 const isNew = useFlag("new-checkout"); // Readonly<Ref<boolean>>
 </script>
 <template><NewCheckout v-if="isNew" /></template>

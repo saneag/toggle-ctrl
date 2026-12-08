@@ -1,0 +1,8 @@
+{
+  "extends": "@toggle-ctrl/typescript-config/vite.json",
+  "include": ["src", "src/**/*.vue"],
+  "compilerOptions": {
+    "jsx": "preserve",
+    "strictNullChecks": true
+  }
+}
