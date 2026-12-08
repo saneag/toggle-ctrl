@@ -12,6 +12,7 @@ model Environment {
   toggleStates   FeatureToggleEnvironmentState[]
   auditEvents    FeatureToggleAuditEvent[]
   sdkKeys        SdkKey[]
+  usage          SdkUsageDaily[]
 
   @@index([organizationId, position])
 }

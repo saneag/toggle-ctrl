@@ -22,6 +22,7 @@ model SdkKey {
   updatedAt         DateTime    @default(now()) @updatedAt
   environment       Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
   createdBy         User?       @relation("SdkKeyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  usage             SdkUsageDaily[]
 
   @@index([environmentId])
 }
