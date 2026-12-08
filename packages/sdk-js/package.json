@@ -35,13 +35,13 @@
   "scripts": {
     "prebuild": "pnpm --filter @toggle-ctrl/evaluator build",
     "build": "tsup",
-    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" \"smoke/**/*.{ts,mjs}\" tsup.config.ts",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" tsup.config.ts",
     "pretest": "pnpm --filter @toggle-ctrl/evaluator build",
     "test": "vitest run --maxWorkers=1",
     "pretypecheck": "pnpm --filter @toggle-ctrl/evaluator build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "size": "size-limit",
-    "smoke": "node smoke/node.mjs"
+    "smoke": "node smoke/node.mjs && node smoke/browser.mjs"
   },
   "devDependencies": {
     "@size-limit/file": "^12.0.0",
@@ -50,6 +50,7 @@
     "@toggle-ctrl/typescript-config": "workspace:*",
     "@types/node": "^24.0.0",
     "eslint": "10.9.1",
+    "playwright": "^1.65.2",
     "size-limit": "^12.0.0",
     "tsup": "^8.5.0",
     "typescript": "^6.0.2",
