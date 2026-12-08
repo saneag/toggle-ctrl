@@ -7,7 +7,9 @@ import {
 
 import { type EvaluationResult, type Targeting, evaluateToggle } from "@toggle-ctrl/evaluator";
 
+import type { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { RulesCacheService } from "../sdk/rules-cache.service.js";
 import {
   canChangeEnvironmentState,
   canDeleteToggle,
@@ -57,7 +59,10 @@ const environmentSummarySelect = {
 
 @Injectable()
 export class FeatureToggleService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rulesCache: RulesCacheService,
+  ) {}
 
   async list(
     userId: string,
@@ -132,7 +137,7 @@ export class FeatureToggleService {
       this.assertCanChange(role, environment);
     }
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const result = await this.prisma.$transaction(async (tx) => {
         await lockOrganization(tx, organizationId);
         const currentEnvironments = await tx.environment.findMany({
           where: { organizationId },
@@ -154,12 +159,10 @@ export class FeatureToggleService {
             updatedById: user.id,
           })),
         });
-        if (enabledIn.length) {
-          await tx.environment.updateMany({
-            where: { id: { in: enabledIn } },
-            data: { rulesVersion: { increment: 1 } },
-          });
-        }
+        await tx.environment.updateMany({
+          where: { organizationId },
+          data: { rulesVersion: { increment: 1 } },
+        });
         const toggle = await tx.featureToggle.findUniqueOrThrow({
           where: { id: created.id },
           include: featureToggleUserInclude,
@@ -175,6 +178,8 @@ export class FeatureToggleService {
         });
         return toFeatureToggleView(toggle, view.id);
       });
+      this.rulesCache.invalidate(environments.map((item) => item.id));
+      return result;
     } catch (error) {
       throwOnDuplicateFeatureToggleName(error);
       throw error;
@@ -198,8 +203,11 @@ export class FeatureToggleService {
       return toFeatureToggleView(existing, environment.id);
     }
 
+    const nameChanged = patch.name !== undefined && patch.name !== existing.name;
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      let affected: string[] = [];
+      const result = await this.prisma.$transaction(async (tx) => {
+        if (nameChanged) affected = await this.bumpOrganizationRules(tx, organizationId);
         const toggle = await tx.featureToggle.update({
           where: { id: toggleId },
           data: { ...patch, updatedById: user.id },
@@ -216,6 +224,8 @@ export class FeatureToggleService {
         });
         return toFeatureToggleView(toggle, environment.id);
       });
+      this.rulesCache.invalidate(affected);
+      return result;
     } catch (error) {
       throwOnDuplicateFeatureToggleName(error);
       throw error;
@@ -246,7 +256,7 @@ export class FeatureToggleService {
       return toFeatureToggleView(existing, environment.id);
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const changes = {
         ...(patch.enabled === undefined ? {} : { enabled: patch.enabled }),
         ...(patch.targeting === undefined ? {} : { targeting: toTargetingData(patch.targeting) }),
@@ -288,6 +298,8 @@ export class FeatureToggleService {
       });
       return toFeatureToggleView(toggle, environment.id);
     });
+    this.rulesCache.invalidate([environment.id]);
+    return result;
   }
 
   async delete(user: SessionUser, organizationId: string, toggleId: string) {
@@ -305,20 +317,13 @@ export class FeatureToggleService {
         "Only admins can delete a toggle that is on in a protected environment",
       );
     }
-    const enabledIn = existing.environmentStates
-      .filter((state) => state.enabled)
-      .map((state) => state.environmentId);
-    return this.prisma.$transaction(async (tx) => {
-      if (enabledIn.length) {
-        await tx.featureToggleEnvironmentState.updateMany({
-          where: { featureToggleId: toggleId, enabled: true },
-          data: { enabled: false, updatedById: user.id },
-        });
-        await tx.environment.updateMany({
-          where: { id: { in: enabledIn } },
-          data: { rulesVersion: { increment: 1 } },
-        });
-      }
+    let affected: string[] = [];
+    const result = await this.prisma.$transaction(async (tx) => {
+      await tx.featureToggleEnvironmentState.updateMany({
+        where: { featureToggleId: toggleId, enabled: true },
+        data: { enabled: false, updatedById: user.id },
+      });
+      affected = await this.bumpOrganizationRules(tx, organizationId);
       const toggle = await tx.featureToggle.update({
         where: { id: toggleId },
         data: { archivedAt: new Date(), archivedById: user.id, updatedById: user.id },
@@ -335,6 +340,8 @@ export class FeatureToggleService {
       });
       return { id: toggle.id, deletedAt: toggle.archivedAt };
     });
+    this.rulesCache.invalidate(affected);
+    return result;
   }
 
   async restore(
@@ -358,7 +365,9 @@ export class FeatureToggleService {
 
     const beforeState = snapshotFeatureToggle(existing);
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      let affected: string[] = [];
+      const result = await this.prisma.$transaction(async (tx) => {
+        affected = await this.bumpOrganizationRules(tx, organizationId);
         const toggle = await tx.featureToggle.update({
           where: { id: toggleId },
           data: { archivedAt: null, archivedById: null, updatedById: user.id },
@@ -375,6 +384,8 @@ export class FeatureToggleService {
         });
         return toFeatureToggleView(toggle, environment.id);
       });
+      this.rulesCache.invalidate(affected);
+      return result;
     } catch (error) {
       throwOnDuplicateFeatureToggleName(error);
       throw error;
@@ -466,6 +477,22 @@ export class FeatureToggleService {
         ? ((state?.targeting ?? null) as Targeting | null)
         : readTargeting(input.targeting);
     return evaluateToggle({ id: toggle.id, enabled: state?.enabled ?? false, targeting }, user);
+  }
+
+  // Active toggles appear in every environment's flags, so any change to the set bumps all of them.
+  private async bumpOrganizationRules(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<string[]> {
+    const environments = await tx.environment.findMany({
+      where: { organizationId },
+      select: { id: true },
+    });
+    await tx.environment.updateMany({
+      where: { organizationId },
+      data: { rulesVersion: { increment: 1 } },
+    });
+    return environments.map((item) => item.id);
   }
 
   private assertCanChange(role: "ADMIN" | "MANAGER" | "VIEWER", environment: EnvironmentSummary) {

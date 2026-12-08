@@ -102,7 +102,7 @@ describe("Environments", () => {
     const production = await byName("Production");
     const toggle = (await api(owner, "post", toggles).send({ name: "env-isolation" }).expect(201))
       .body;
-    const before = production.rulesVersion;
+    const before = (await byName("Production")).rulesVersion;
 
     await api(manager, "patch", `${toggles}/${toggle.id}/environments/${development.id}`)
       .send({ enabled: true })

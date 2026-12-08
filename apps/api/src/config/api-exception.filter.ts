@@ -1,5 +1,6 @@
 import {
   ArgumentsHost,
+  BadRequestException,
   Catch,
   ExceptionFilter,
   HttpException,
@@ -10,17 +11,25 @@ import {
 import type { Request, Response } from "express";
 
 import { Prisma } from "../generated/prisma/client.js";
+import { SdkExceptionFilter } from "../sdk/sdk-exception.filter.js";
 import type { DatabaseErrorResponse } from "./api-exception.types.js";
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name);
+  private readonly sdkFilter = new SdkExceptionFilter();
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const request = context.getRequest<Request>();
     const response = context.getResponse<Response>();
     const databaseError = this.readDatabaseError(exception);
+
+    // Malformed JSON is rejected before the SDK controller runs, so it reaches this filter.
+    if (request.path.startsWith("/api/sdk/") && exception instanceof BadRequestException) {
+      this.sdkFilter.catch(exception, host);
+      return;
+    }
 
     if (databaseError) {
       response.status(databaseError.status).json({

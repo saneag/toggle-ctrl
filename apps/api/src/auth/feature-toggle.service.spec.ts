@@ -1,6 +1,7 @@
 import { ForbiddenException } from "@nestjs/common";
 
 import type { PrismaService } from "../prisma/prisma.service.js";
+import type { RulesCacheService } from "../sdk/rules-cache.service.js";
 import { FeatureToggleService } from "./feature-toggle.service.js";
 import type { SessionUser } from "./types/session-user.js";
 
@@ -76,8 +77,9 @@ function makeService(role = "ADMIN", states = { dev: false, prod: false }) {
     featureToggleEnvironmentState: { findMany: vi.fn().mockResolvedValue([]) },
     featureToggleSdkKey: { findUnique: vi.fn().mockResolvedValue({ key: "tc_live_valid-key" }) },
   } as unknown as PrismaService;
+  const rulesCache = { invalidate: vi.fn() } as unknown as RulesCacheService;
   return {
-    service: new FeatureToggleService(prisma),
+    service: new FeatureToggleService(prisma, rulesCache),
     prisma,
     createStates,
     createEvent,
@@ -102,14 +104,17 @@ describe("FeatureToggleService", () => {
         expect.objectContaining({ environmentId: prodId, enabled: false }),
       ],
     });
-    expect(updateManyEnvironments).not.toHaveBeenCalled();
+    expect(updateManyEnvironments).toHaveBeenCalledWith({
+      where: { organizationId: orgId },
+      data: { rulesVersion: { increment: 1 } },
+    });
     expect(createEvent).toHaveBeenCalledWith({
       data: expect.objectContaining({ action: "CREATE", actorId: user.id }),
     });
     expect(result).toMatchObject({ name: "checkout-flow", environmentId: prodId });
   });
 
-  it("turns a new toggle on in selected environments and bumps their rules version", async () => {
+  it("turns a new toggle on in selected environments and bumps the rules version", async () => {
     const { service, createStates, updateManyEnvironments } = makeService();
 
     await service.create(user, orgId, { name: "new-checkout", enabledIn: [devId] });
@@ -121,7 +126,7 @@ describe("FeatureToggleService", () => {
       ],
     });
     expect(updateManyEnvironments).toHaveBeenCalledWith({
-      where: { id: { in: [devId] } },
+      where: { organizationId: orgId },
       data: { rulesVersion: { increment: 1 } },
     });
   });
