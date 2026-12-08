@@ -1,0 +1,97 @@
+# Session 12: REST API for backends
+
+Wave 4. Depends on: session 04. Start only after the PRs of those sessions are merged into main.
+
+## Your task
+
+Implement spec 12: `docs/superpowers/specs/2026-12-07-12-rest-backend-docs-design.md`, end to end, on branch `rest-backend-docs`, and open a pull request into main.
+
+## Specific instructions
+
+- Public `/docs` pages in the web app (no login), built from `/api/sdk/v1/openapi.json` where practical.
+- The C# example lives in `examples/dotnet` and is run against the local API. If the `dotnet` SDK is not installed, write the project, skip running it, and say so in the PR.
+- Publish the evaluation algorithm and a downloadable `golden.json`.
+
+## Already known "Needs Alex" items (add any you find)
+
+- Install the .NET SDK if the C# example should run in CI.
+
+## Shared rules (all sessions)
+
+Repository: /Users/end51160/Developer/me/toggle-ctrl (GitHub saneag/toggle-ctrl).
+Work autonomously. Only stop to ask me when you are truly blocked.
+
+### Setup
+
+1. `cd /Users/end51160/Developer/me/toggle-ctrl && git fetch origin`
+2. Create your worktree from the latest remote main:
+   `git worktree add -b rest-backend-docs ../toggle-ctrl-worktrees/rest-backend-docs origin/main`
+   Work only inside that worktree. Run `pnpm install` there.
+   Create local env files from the examples (never copy the real `.env` files, so no real emails are sent and no remote database is used):
+   `cp apps/api/.env.example apps/api/.env && cp apps/web/.env.example apps/web/.env 2>/dev/null || true`
+   Start dev servers with: `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/toggle-ctrl-12-local PORT=5107 VITE_API_URL=http://localhost:5107/api WEB_ORIGINS=http://localhost:3107 WEB_APP_URL=http://localhost:3107 pnpm exec turbo run dev --env-mode=loose --ui=stream` (Turborepo drops these variables without `--env-mode=loose`; pass `--port 3107` to Vite if it does not pick the port up). Apply migrations to that database first with `pnpm --filter api exec prisma migrate deploy --schema prisma`.
+3. Read `AGENTS.md`, `docs/superpowers/specs/2026-12-07-00-roadmap-overview.md`, and your spec. Do not change the spec's decisions. If something is ambiguous, choose the safest option, continue, and list it under "Questions for Alex" in the PR.
+
+### Plan, then build
+
+4. Use the superpowers `writing-plans` skill to write `docs/superpowers/plans/2026-12-07-12-rest-backend-docs-plan.md`: small test-first tasks with exact files and verification commands. Commit it as the first commit on your branch. Copy it to the server:
+   `tar -C docs/superpowers -cf - plans/2026-12-07-12-rest-backend-docs-plan*.md | ssh home-server 'tar -C "/DATA/All Data/toggle-ctrl" -xf -'`
+   If the server is unreachable (it is on the home network), skip the copy and mention it in your final message.
+5. Implement the plan with the `subagent-driven-development` (or `executing-plans`) and `test-driven-development` skills. Commit after each task.
+6. Before finishing: `verification-before-completion` skill, then a code-review agent on `git diff origin/main...HEAD`. Fix real findings.
+
+### Machine safety (strict)
+
+- Other sessions run at the same time. Never run the full test suite in one command, never run tests in parallel, and use one worker (`vitest --maxWorkers=1`).
+- Wrap every test, typecheck, lint, and build command in the global lock:
+  `until mkdir /tmp/toggle-ctrl-test.lock 2>/dev/null; do [ -n "$(find /tmp/toggle-ctrl-test.lock -maxdepth 0 -mmin +30 2>/dev/null)" ] && rmdir /tmp/toggle-ctrl-test.lock; sleep 5; done; <command>; rc=$?; rmdir /tmp/toggle-ctrl-test.lock; exit $rc`
+- Local PostgreSQL only. Your e2e database is `toggle-ctrl-12-test` (set `E2E_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/toggle-ctrl-12-test`); your manual-testing database is `toggle-ctrl-12-local`. Never connect to the home server databases or any dev or prod database.
+- Dev servers: web on port 3107, API on port 5107 (set `PORT`, `VITE_API_URL`, `WEB_ORIGINS`, `WEB_APP_URL` accordingly). Stop every server you start before finishing.
+- Prisma migrations: name new migration folders `2026122012MM00_<name>`, where MM is 01, 02, ... in order. Never edit existing migrations.
+
+### Git and GitHub
+
+- Pre-approved: committing on your branch, pushing your branch, and opening a PR into main.
+- Not allowed: pushing or merging to main, force-pushing, deleting branches, deploying, changing GitHub settings, SSH commands other than the plan copy above, global installs, creating external accounts, publishing packages.
+- Branch name `rest-backend-docs` (no prefix). Concise imperative commit subjects; conventional prefixes are fine. Git identity saneag. No Co-authored-by trailer.
+- PR description: behavior, migrations, new environment variables, checks run, screenshots for UI changes, "Questions for Alex", and "Needs Alex".
+
+### Hand off when the session gets large (chaining)
+
+Long sessions get slow and lose detail. Hand off to a fresh session when any of these is true:
+
+- The conversation has been compacted or summarized at least once (a checkpoint appeared).
+- You notice you are slow, repeating work, or unsure about earlier details.
+- You finished about 8 plan tasks in this session.
+
+To hand off:
+
+1. Reach a clean point: finish or revert the task in progress, make sure the tests for completed tasks pass, and commit.
+2. Tick the completed tasks in the plan file, commit, and push the branch `rest-backend-docs` (pre-approved).
+3. Stop every dev server you started and release the test lock if you hold it. Keep the worktree.
+4. Write the next prompt to `/Users/end51160/Developer/me/toggle-ctrl-worktrees/handoffs/rest-backend-docs-part-<N>.md` (create the folder; it is outside git) using this template, filled in:
+
+   ```markdown
+   # Session 12, part <N>: continue rest-backend-docs
+
+   Read and follow every rule in /Users/end51160/Developer/me/toggle-ctrl-sessions/docs/superpowers/sessions/12-rest-backend-docs.md,
+   except Setup steps 1–2 (the worktree exists) and step 4 (the plan exists).
+
+   - Worktree: /Users/end51160/Developer/me/toggle-ctrl-worktrees/rest-backend-docs
+   - Branch: rest-backend-docs, last pushed commit: <hash>
+   - Plan: <path>. Completed tasks: <list>. Next task: <number and title>.
+   - Decisions made so far: <list>
+   - Known problems or failing checks: <list or "none">
+   - Questions for Alex so far: <list>
+   - Needs Alex so far: <list>
+
+   Start by running `git status` and the tests for the last completed task to confirm the state,
+   then continue with the next task. Apply the same hand-off rule if this session also gets large.
+   ```
+
+5. Tell me exactly: "This session is getting large and slow. Start a new session with this prompt:" followed by one line in a code block: `Read /Users/end51160/Developer/me/toggle-ctrl-worktrees/handoffs/rest-backend-docs-part-<N>.md and continue the work it describes.` Then stop.
+
+### Finish
+
+- Only in the session that opens the PR: remove your worktree after the PR is open and your servers are stopped: `git worktree remove ../toggle-ctrl-worktrees/rest-backend-docs` (keep the branch).
+- Final message to me: the PR link and the "Needs Alex" list. Nothing else.
