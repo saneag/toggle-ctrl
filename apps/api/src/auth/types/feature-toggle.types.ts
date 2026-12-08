@@ -1,4 +1,4 @@
-import type { Targeting } from "./targeting.types.js";
+import type { Targeting } from "@toggle-ctrl/evaluator";
 
 export type FeatureToggleInput = {
   name?: unknown;

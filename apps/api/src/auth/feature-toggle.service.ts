@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 
+import { type EvaluationResult, type Targeting, evaluateToggle } from "@toggle-ctrl/evaluator";
+
 import { PrismaService } from "../prisma/prisma.service.js";
 import {
   findActiveFeatureToggle,
@@ -21,7 +23,6 @@ import {
   toTargetingData,
 } from "./feature-toggle.util.js";
 import { readEvaluationUser, readTargeting } from "./targeting-validation.util.js";
-import { evaluateToggle } from "./targeting.util.js";
 import type {
   DeletedFeatureToggleView,
   FeatureToggleAuditView,
@@ -30,7 +31,6 @@ import type {
   FeatureToggleState,
 } from "./types/feature-toggle.types.js";
 import type { SessionUser } from "./types/session-user.js";
-import type { EvaluationResult, Targeting } from "./types/targeting.types.js";
 
 export { featureToggleRetentionMs };
 

@@ -1,5 +1,7 @@
 import { ConflictException, HttpException, HttpStatus } from "@nestjs/common";
 
+import type { Targeting } from "@toggle-ctrl/evaluator";
+
 import { Prisma } from "../generated/prisma/client.js";
 import { readTargeting } from "./targeting-validation.util.js";
 import type {
@@ -8,7 +10,6 @@ import type {
   FeatureToggleState,
   FeatureToggleView,
 } from "./types/feature-toggle.types.js";
-import type { Targeting } from "./types/targeting.types.js";
 
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const featureToggleRetentionMs = 7 * 24 * 60 * 60 * 1000;
