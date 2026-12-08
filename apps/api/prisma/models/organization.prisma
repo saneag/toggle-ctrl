@@ -10,4 +10,5 @@ model Organization {
   featureToggles      FeatureToggle[]
   environments        Environment[]
   featureToggleSdkKey FeatureToggleSdkKey?
+  sdkKeyAuditEvents   SdkKeyAuditEvent[]
 }

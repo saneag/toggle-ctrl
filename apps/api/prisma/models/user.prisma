@@ -19,4 +19,6 @@ model User {
   featureTogglesArchived     FeatureToggle[]                 @relation("FeatureToggleArchivedBy")
   featureToggleAuditEvents   FeatureToggleAuditEvent[]
   featureToggleStatesUpdated FeatureToggleEnvironmentState[] @relation("FeatureToggleStateUpdatedBy")
+  sdkKeysCreated             SdkKey[]                        @relation("SdkKeyCreatedBy")
+  sdkKeyAuditEvents          SdkKeyAuditEvent[]              @relation("SdkKeyAuditActor")
 }

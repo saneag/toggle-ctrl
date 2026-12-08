@@ -11,6 +11,7 @@ model Environment {
   organization   Organization                    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   toggleStates   FeatureToggleEnvironmentState[]
   auditEvents    FeatureToggleAuditEvent[]
+  sdkKeys        SdkKey[]
 
   @@index([organizationId, position])
 }
