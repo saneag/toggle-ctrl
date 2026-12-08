@@ -3,9 +3,12 @@ import { ConflictException, HttpException, HttpStatus } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client.js";
 import { readTargeting } from "./targeting-validation.util.js";
 import type {
+  FeatureToggleEnvironmentInput,
+  FeatureToggleEnvironmentPatch,
+  FeatureToggleFields,
   FeatureToggleInput,
   FeatureToggleRecord,
-  FeatureToggleState,
+  FeatureToggleSnapshot,
   FeatureToggleView,
 } from "./types/feature-toggle.types.js";
 import type { Targeting } from "./types/targeting.types.js";
@@ -17,25 +20,34 @@ export const featureToggleUserInclude = {
   createdBy: { select: { name: true } },
   updatedBy: { select: { name: true } },
   archivedBy: { select: { name: true } },
+  environmentStates: { select: { environmentId: true, enabled: true, targeting: true } },
 } as const;
 
-export function readFeatureToggleState(input: FeatureToggleInput): FeatureToggleState {
+export function readFeatureToggleFields(input: FeatureToggleInput): FeatureToggleFields {
   return {
     name: readName(input.name),
     description: input.description === undefined ? null : readDescription(input.description),
-    enabled: input.enabled === undefined ? false : readEnabled(input.enabled),
-    targeting: input.targeting === undefined ? null : readTargeting(input.targeting),
   };
 }
 
-export function readFeatureTogglePatch(input: FeatureToggleInput): Partial<FeatureToggleState> {
-  const patch: Partial<FeatureToggleState> = {};
+export function readFeatureTogglePatch(input: FeatureToggleInput): Partial<FeatureToggleFields> {
+  const patch: Partial<FeatureToggleFields> = {};
   if (input.name !== undefined) patch.name = readName(input.name);
   if (input.description !== undefined) patch.description = readDescription(input.description);
+  if (!Object.keys(patch).length) {
+    throw new HttpException("At least one toggle field is required", HttpStatus.BAD_REQUEST);
+  }
+  return patch;
+}
+
+export function readEnvironmentStatePatch(
+  input: FeatureToggleEnvironmentInput,
+): FeatureToggleEnvironmentPatch {
+  const patch: FeatureToggleEnvironmentPatch = {};
   if (input.enabled !== undefined) patch.enabled = readEnabled(input.enabled);
   if (input.targeting !== undefined) patch.targeting = readTargeting(input.targeting);
   if (!Object.keys(patch).length) {
-    throw new HttpException("At least one toggle field is required", HttpStatus.BAD_REQUEST);
+    throw new HttpException("Enabled or targeting is required", HttpStatus.BAD_REQUEST);
   }
   return patch;
 }
@@ -65,25 +77,40 @@ function readEnabled(value: unknown): boolean {
   return value;
 }
 
-export function snapshotFeatureToggle(
-  toggle: Omit<FeatureToggleState, "targeting"> & { targeting?: unknown },
-): FeatureToggleState {
-  return {
-    name: toggle.name,
-    description: toggle.description,
-    enabled: toggle.enabled,
-    targeting: (toggle.targeting ?? null) as Targeting | null,
-  };
-}
-
 export function toTargetingData(targeting: Targeting | null) {
   return targeting ? (targeting as Prisma.InputJsonValue) : Prisma.JsonNull;
 }
 
-export function toFeatureToggleView(toggle: FeatureToggleRecord): FeatureToggleView {
+export function snapshotFeatureToggle(
+  fields: FeatureToggleFields,
+  state?: { enabled: boolean; targeting: unknown },
+): FeatureToggleSnapshot {
+  return {
+    name: fields.name,
+    description: fields.description,
+    ...(state
+      ? { enabled: state.enabled, targeting: (state.targeting ?? null) as Targeting | null }
+      : {}),
+  };
+}
+
+export function toFeatureToggleView(
+  toggle: FeatureToggleRecord,
+  environmentId: string,
+): FeatureToggleView {
+  const state = toggle.environmentStates.find((item) => item.environmentId === environmentId);
   return {
     id: toggle.id,
-    ...snapshotFeatureToggle(toggle),
+    name: toggle.name,
+    description: toggle.description,
+    environmentId,
+    enabled: state?.enabled ?? false,
+    targeting: (state?.targeting ?? null) as Targeting | null,
+    states: toggle.environmentStates.map((item) => ({
+      environmentId: item.environmentId,
+      enabled: item.enabled,
+      hasTargeting: item.targeting != null,
+    })),
     createdAt: toggle.createdAt,
     updatedAt: toggle.updatedAt,
     createdBy: toggle.createdBy.name,

@@ -31,18 +31,25 @@ export class FeatureToggleController {
     @Req() request: Request,
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Query("page") page?: string,
+    @Query("environmentId") environmentId?: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
-    return this.toggles.list(user.id, organizationId, page === undefined ? 1 : Number(page));
+    return this.toggles.list(
+      user.id,
+      organizationId,
+      page === undefined ? 1 : Number(page),
+      environmentId,
+    );
   }
 
   @Get("deleted")
   async listDeleted(
     @Req() request: Request,
     @Param("organizationId", IdParamPipe) organizationId: string,
+    @Query("environmentId") environmentId?: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
-    return this.toggles.listDeleted(user.id, organizationId);
+    return this.toggles.listDeleted(user.id, organizationId, environmentId);
   }
 
   @Post()
@@ -51,10 +58,11 @@ export class FeatureToggleController {
     @Headers("x-csrf-token") csrf: string,
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Body() body: unknown,
+    @Query("environmentId") environmentId?: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     await this.sessions.validateCsrf(user.sessionId, csrf);
-    return this.toggles.create(user, organizationId, readBody(body));
+    return this.toggles.create(user, organizationId, readBody(body), environmentId);
   }
 
   @Patch(":toggleId")
@@ -64,10 +72,31 @@ export class FeatureToggleController {
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Param("toggleId", IdParamPipe) toggleId: string,
     @Body() body: unknown,
+    @Query("environmentId") environmentId?: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     await this.sessions.validateCsrf(user.sessionId, csrf);
-    return this.toggles.update(user, organizationId, toggleId, readBody(body));
+    return this.toggles.update(user, organizationId, toggleId, readBody(body), environmentId);
+  }
+
+  @Patch(":toggleId/environments/:environmentId")
+  async updateEnvironmentState(
+    @Req() request: Request,
+    @Headers("x-csrf-token") csrf: string,
+    @Param("organizationId", IdParamPipe) organizationId: string,
+    @Param("toggleId", IdParamPipe) toggleId: string,
+    @Param("environmentId", IdParamPipe) environmentId: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.sessions.authenticate(readSessionCookie(request));
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    return this.toggles.updateEnvironmentState(
+      user,
+      organizationId,
+      toggleId,
+      environmentId,
+      readBody(body),
+    );
   }
 
   @Delete(":toggleId")
@@ -88,10 +117,11 @@ export class FeatureToggleController {
     @Headers("x-csrf-token") csrf: string,
     @Param("organizationId", IdParamPipe) organizationId: string,
     @Param("toggleId", IdParamPipe) toggleId: string,
+    @Query("environmentId") environmentId?: string,
   ) {
     const user = await this.sessions.authenticate(readSessionCookie(request));
     await this.sessions.validateCsrf(user.sessionId, csrf);
-    return this.toggles.restore(user, organizationId, toggleId);
+    return this.toggles.restore(user, organizationId, toggleId, environmentId);
   }
 
   @Post(":toggleId/evaluate")

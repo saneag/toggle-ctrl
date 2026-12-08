@@ -21,6 +21,7 @@ export async function requireFeatureToggleManager(
   if (membership.role === "VIEWER") {
     throw new ForbiddenException("Manager or Admin access is required");
   }
+  return membership;
 }
 
 export async function requireFeatureToggleAdmin(
