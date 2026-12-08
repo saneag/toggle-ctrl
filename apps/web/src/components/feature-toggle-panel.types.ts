@@ -7,7 +7,9 @@ import type {
   Environment,
   FeatureToggle,
   FeatureToggleAuditEvent,
+  FeatureToggleFilters,
   FeatureToggleInput,
+  FeatureToggleStateFilter,
 } from "../types.js";
 
 export type FeatureTogglePanelProps = {
@@ -20,14 +22,24 @@ export type FeatureToggleMutationVariables = {
   input: FeatureToggleInput;
 };
 
+export type FeatureToggleToolbarProps = {
+  environmentName: string;
+  searchInput: string;
+  onSearchInputChange: (value: string) => void;
+  filters: FeatureToggleFilters;
+  onStateChange: (state: FeatureToggleStateFilter | null) => void;
+  onTargetedChange: (targeted: boolean) => void;
+};
+
 export type FeatureToggleListProps = {
   toggles: FeatureToggle[];
+  hasFilters: boolean;
+  onClearFilters: () => void;
   environments: Environment[];
   environment: Environment;
   canManage: boolean;
   canChangeState: boolean;
   isStatePending: boolean;
-  isDeletePending: boolean;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   onFetchNextPage: () => void;
@@ -35,7 +47,15 @@ export type FeatureToggleListProps = {
   onViewHistory: (toggle: FeatureToggle) => void;
   onEdit: (toggle: FeatureToggle) => void;
   onEditTargeting: (toggle: FeatureToggle) => void;
-  onDelete: (toggleId: string) => void;
+  onDelete: (toggle: FeatureToggle) => void;
+};
+
+export type DeleteFeatureToggleDialogProps = {
+  toggle: FeatureToggle | null;
+  environments: Environment[];
+  isPending: boolean;
+  onConfirm: (toggle: FeatureToggle) => void;
+  onClose: () => void;
 };
 
 export type DeletedFeatureTogglesDialogProps = {

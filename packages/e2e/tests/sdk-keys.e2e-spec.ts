@@ -1,7 +1,7 @@
 import { SdkKeyAuthService } from "../../../apps/api/src/auth/sdk-key-auth.service.js";
 import { PrismaService } from "../../../apps/api/src/prisma/prisma.service.js";
 import type { TestClient, TestContext } from "./support/e2e.types.js";
-import { api, createTestApp, signUp, uniqueEmail } from "./support/test-app.js";
+import { api, createTestApp, setPlan, signUp, uniqueEmail } from "./support/test-app.js";
 
 type KeyBody = {
   id: string;
@@ -42,6 +42,7 @@ describe("SDK keys", () => {
     context = await createTestApp();
     prisma = context.app.get(PrismaService);
     owner = await signUp(context, { organizationName: "Keys", email: uniqueEmail("owner") });
+    await setPlan(context, owner, "PRO");
     manager = await signUp(context, { email: uniqueEmail("manager") });
     viewer = await signUp(context, { email: uniqueEmail("viewer") });
     outsider = await signUp(context, { email: uniqueEmail("outsider") });

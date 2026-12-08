@@ -61,6 +61,7 @@ export type DashboardWelcomeProps = {
 export type DashboardSectionHeaderProps = {
   section: WorkspaceSection;
   isAdmin: boolean;
+  inviteLimitMessage: string | null;
   onBack: () => void;
   onRefresh: () => void;
   onInvite: () => void;

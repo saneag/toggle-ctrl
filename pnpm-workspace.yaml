@@ -21,6 +21,7 @@ overrides:
   vite: ">=8.2.4"
   zod: ">=4.6.6"
 allowBuilds:
+  "@parcel/watcher": false
   "@prisma/client": true
   "@prisma/engines": true
   "@scarf/scarf": false

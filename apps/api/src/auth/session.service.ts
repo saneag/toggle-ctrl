@@ -102,6 +102,7 @@ export class SessionService {
         email: true,
         name: true,
         plan: true,
+        planSource: true,
         isSuperAdmin: true,
       },
     });
@@ -111,6 +112,7 @@ export class SessionService {
       email: user.email,
       name: user.name,
       plan: user.plan,
+      planSource: user.planSource,
       isSuperAdmin: user.isSuperAdmin,
     };
   }

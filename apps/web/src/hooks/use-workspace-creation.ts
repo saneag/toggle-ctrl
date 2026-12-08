@@ -17,6 +17,7 @@ export function useWorkspaceCreation(onError: (message: string) => void) {
     onSuccess: async (created) => {
       void queryClient.invalidateQueries({ queryKey: ["organization-summary"] });
       void queryClient.invalidateQueries({ queryKey: ["workspace-search"] });
+      void queryClient.invalidateQueries({ queryKey: ["plan"] });
       navigate("/workspaces/" + created.id);
       setIsOpen(false);
       setName("");

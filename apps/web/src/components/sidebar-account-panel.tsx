@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { Ellipsis } from "lucide-react";
 
+import { PlanBadge } from "./plan-badge.js";
 import type { SidebarAccountPanelProps } from "./sidebar.types.js";
 import { Button } from "./ui/button.js";
 
@@ -65,6 +66,13 @@ export function SidebarAccountPanel({ user, onLogout }: SidebarAccountPanelProps
           {user.name.slice(0, 1).toUpperCase()}
         </span>
         <p className="text-foreground truncate text-sm font-semibold">{user.name}</p>
+        <Link
+          aria-label="View your plan and limits"
+          className="mt-1 inline-block"
+          to="/settings/plan"
+        >
+          <PlanBadge user={user} />
+        </Link>
         <small className="text-muted-foreground mt-0.5 block truncate text-xs">{user.email}</small>
         {isAccountMenuOpen && (
           <div
@@ -74,6 +82,11 @@ export function SidebarAccountPanel({ user, onLogout }: SidebarAccountPanelProps
             <Button asChild className="w-full justify-start" role="menuitem" variant="ghost">
               <Link to="/settings" onClick={() => setIsAccountMenuOpen(false)}>
                 Account settings
+              </Link>
+            </Button>
+            <Button asChild className="w-full justify-start" role="menuitem" variant="ghost">
+              <Link to="/settings/plan" onClick={() => setIsAccountMenuOpen(false)}>
+                Plan and limits
               </Link>
             </Button>
             <Button

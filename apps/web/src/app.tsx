@@ -9,13 +9,14 @@ import { AuthScreen } from "./components/auth-screen.js";
 import { ForgotPasswordForm } from "./components/forgot-password-form.js";
 import { SetPasswordForm } from "./components/set-password-form.js";
 import { Button } from "./components/ui/button.js";
-import type { WorkspaceRouteProps } from "./components/workspace.types.js";
+import type { WorkspaceRouteProps, WorkspaceSection } from "./components/workspace.types.js";
 import { usePageTitle } from "./hooks/use-page-title.js";
 import { getCurrentUser } from "./utils/get-current-user.js";
 
 const loadAccountSettings = () => import("./components/account-settings.js");
 const loadDashboard = () => import("./components/dashboard.js");
 const loadHelpCenter = () => import("./components/help-center.js");
+const loadPlanPage = () => import("./components/plan-page.js");
 const loadWorkspaceHome = () => import("./components/workspace-home.js");
 
 const AccountSettings = lazy(() =>
@@ -23,6 +24,7 @@ const AccountSettings = lazy(() =>
 );
 const Dashboard = lazy(() => loadDashboard().then((m) => ({ default: m.Dashboard })));
 const HelpCenter = lazy(() => loadHelpCenter().then((m) => ({ default: m.HelpCenter })));
+const PlanPage = lazy(() => loadPlanPage().then((m) => ({ default: m.PlanPage })));
 const WorkspaceHome = lazy(() => loadWorkspaceHome().then((m) => ({ default: m.WorkspaceHome })));
 
 // Start downloading the page code while the session request is still in flight.
@@ -31,6 +33,7 @@ function preloadRoute(pathname: string) {
   else if (pathname.startsWith("/workspaces/")) void loadDashboard();
   else if (pathname === "/help") void loadHelpCenter();
   else if (pathname === "/settings") void loadAccountSettings();
+  else if (pathname === "/settings/plan") void loadPlanPage();
 }
 
 preloadRoute(window.location.pathname);
@@ -124,6 +127,7 @@ export function App() {
         <Route path="/signup" element={user ? <Navigate to="/" replace /> : <AuthScreen />} />
         <Route path="/help" element={user ? <HelpCenter user={user} /> : <AuthScreen />} />
         <Route path="/settings" element={user ? <AccountSettings user={user} /> : <AuthScreen />} />
+        <Route path="/settings/plan" element={user ? <PlanPage user={user} /> : <AuthScreen />} />
         <Route
           path="/forgot-password"
           element={
@@ -159,19 +163,21 @@ export function App() {
   );
 }
 
+const workspaceSections = ["members", "feature-toggles", "connect"];
+
 function WorkspaceRoute({ user }: WorkspaceRouteProps) {
   const { organizationId, section } = useParams();
   if (!organizationId) {
     return <Navigate to="/" replace />;
   }
-  if (section && section !== "members" && section !== "feature-toggles") {
+  if (section && !workspaceSections.includes(section)) {
     return <Navigate to={`/workspaces/${organizationId}`} replace />;
   }
   return (
     <Dashboard
       user={user}
       organizationId={organizationId}
-      section={section === "members" || section === "feature-toggles" ? section : null}
+      section={section ? (section as WorkspaceSection) : null}
     />
   );
 }

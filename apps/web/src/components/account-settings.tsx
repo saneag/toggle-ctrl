@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserRound } from "lucide-react";
 import { toast } from "sonner";
 
+import { useWorkspaceCreationLimit } from "../hooks/use-plan-report.js";
 import { useWorkspaceCreation } from "../hooks/use-workspace-creation.js";
-import { getOrganizationSummary } from "../utils/get-organization-summary.js";
 import { signOut } from "../utils/sign-out.js";
 import { AccountDeactivateSection } from "./account-deactivate-section.js";
 import { AccountDeleteSection } from "./account-delete-section.js";
@@ -24,13 +24,7 @@ export function AccountSettings({ user }: AccountSettingsProps) {
     onSuccess: () => queryClient.setQueryData(["current-user"], null),
   });
   const creation = useWorkspaceCreation((message) => toast.error(message));
-  const summaryQuery = useQuery({
-    queryKey: ["organization-summary"],
-    queryFn: getOrganizationSummary,
-    staleTime: 30_000,
-  });
-  const hasAdminWorkspace = (summaryQuery.data?.admin ?? 0) > 0;
-  const canCreateWorkspace = user.plan === "PRO" || user.isSuperAdmin || !hasAdminWorkspace;
+  const creationLimit = useWorkspaceCreationLimit();
 
   return (
     <AppPage className="md:flex">
@@ -39,7 +33,8 @@ export function AccountSettings({ user }: AccountSettingsProps) {
         activeId=""
         onSelect={(id) => navigate("/workspaces/" + id)}
         onCreate={creation.open}
-        canCreate={canCreateWorkspace}
+        canCreate={creationLimit.canCreate}
+        limitMessage={creationLimit.limitMessage}
         onLogout={() => signOutMutation.mutate()}
       />
       <main className="min-w-0 flex-1 px-5 py-10 sm:px-8 md:ml-[264px]">

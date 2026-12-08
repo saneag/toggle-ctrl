@@ -7,10 +7,13 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 
+import type { Prisma } from "../generated/prisma/client.js";
+import { PlanLimitsService } from "../plans/plan-limits.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { accountSetupEmail, formatRole, memberAddedEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
 import { parseMemberFilters, sortDirectoryEntries } from "./member-directory.util.js";
+import { lockOrganization } from "./organization-lock.util.js";
 import {
   createToken,
   hashToken,
@@ -39,6 +42,7 @@ export class MembershipService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   async list(
@@ -190,8 +194,11 @@ export class MembershipService {
       if (existingUser.deactivatedAt) {
         throw new ConflictException("This account is deactivated");
       }
-      const membership = await this.prisma.membership.create({
-        data: { organizationId, userId: existingUser.id, role },
+      const membership = await this.prisma.$transaction(async (tx) => {
+        await this.assertRoomForMember(tx, organizationId);
+        return tx.membership.create({
+          data: { organizationId, userId: existingUser.id, role },
+        });
       });
       try {
         await this.email.send(
@@ -213,6 +220,7 @@ export class MembershipService {
     const name = readRequiredText(input.name, "Name");
     const token = createToken();
     const membership = await this.prisma.$transaction(async (tx) => {
+      await this.assertRoomForMember(tx, organizationId);
       const user = await tx.user.create({ data: { email, name } });
       const newMembership = await tx.membership.create({
         data: { organizationId, userId: user.id, role },
@@ -247,6 +255,11 @@ export class MembershipService {
     return { membership, setupRequired: true };
   }
 
+  private async assertRoomForMember(tx: Prisma.TransactionClient, organizationId: string) {
+    await lockOrganization(tx, organizationId);
+    await this.planLimits.assertCanCreate("members", { organizationId }, tx);
+  }
+
   private async requireMembership(userId: string, organizationId: string) {
     return requireWorkspaceRole(this.prisma, userId, organizationId);
   }
@@ -255,5 +268,6 @@ export class MembershipService {
     const membership = await this.requireMembership(userId, organizationId);
     if (membership.role !== "ADMIN")
       throw new ForbiddenException("Only organization admins can manage members");
+    await this.planLimits.assertWritable(organizationId);
   }
 }
