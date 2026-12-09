@@ -12,7 +12,7 @@ import { CreateWorkspaceDialog } from "./create-workspace-dialog.js";
 import { PlanBadge } from "./plan-badge.js";
 import { PlanSummary } from "./plan-summary.js";
 import { Sidebar } from "./sidebar.js";
-import { Button } from "./ui/button.js";
+import { SubscriptionSection } from "./subscription-section.js";
 import type { AccountSettingsProps } from "./workspace.types.js";
 
 export function PlanPage({ user }: AccountSettingsProps) {
@@ -26,7 +26,6 @@ export function PlanPage({ user }: AccountSettingsProps) {
   const creationLimit = useWorkspaceCreationLimit();
   const reportQuery = usePlanReport();
   const report = reportQuery.data;
-  const isFree = report?.plan === "FREE";
 
   return (
     <AppPage className="md:flex">
@@ -65,22 +64,7 @@ export function PlanPage({ user }: AccountSettingsProps) {
           {report && (
             <div className="space-y-6">
               <PlanSummary report={report} />
-              {isFree && (
-                <section className="border-border bg-card/75 rounded-2xl border p-6">
-                  <h2 className="text-lg font-semibold">Upgrade to Pro</h2>
-                  <p className="text-muted-foreground mt-1 text-sm">
-                    Unlimited workspaces, environments, and members, with no monthly request quota.
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <Button disabled type="button">
-                      $10 per month · Coming soon
-                    </Button>
-                    <Button disabled type="button" variant="outline">
-                      $96 per year · Coming soon
-                    </Button>
-                  </div>
-                </section>
-              )}
+              <SubscriptionSection />
             </div>
           )}
         </section>

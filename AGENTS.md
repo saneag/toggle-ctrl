@@ -12,7 +12,7 @@ password setup and reset, boolean feature toggles per workspace (with history an
 per-workspace environments (Development and Production by default, with protected environments),
 per-environment client and server SDK keys (managed in the dashboard; the public SDK API that
 accepts them is not built yet), per-key SDK rate limits with usage counting and a 50,000 requests
-per month quota for Free workspaces, and user targeting with percentage rollouts evaluated on the server. The dashboard has toggle search and filters stored in the URL, delete confirmation, a "Connect
+per month quota for Free workspaces, and user targeting with percentage rollouts evaluated on the server. Billing is provider-agnostic (`apps/api/src/billing`, `BILLING_PROVIDER`) with a fake provider only; real payments are not integrated. The dashboard has toggle search and filters stored in the URL, delete confirmation, a "Connect
 your app" page, a 30-day usage chart, and a first-run checklist. Experiments,
 reusable segments, and scheduled releases are not implemented yet. Treat those as
 product direction, not existing functionality, unless the code has since added them. Keep

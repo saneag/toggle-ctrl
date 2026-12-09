@@ -7,7 +7,10 @@ import { configureApp } from "./config/app.config.js";
 import { PinoNestLogger } from "./logging/pino-nest-logger.js";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { logger: new PinoNestLogger() });
+  const app = await NestFactory.create(AppModule, {
+    logger: new PinoNestLogger(),
+    rawBody: true,
+  });
 
   configureApp(app);
 

@@ -19,6 +19,7 @@ export default defineConfig({
       SDK_RATE_LIMIT_KEY_IP_BURST: "100000",
       SDK_RATE_LIMIT_FAILED_AUTH_PER_MINUTE: "100000",
       SDK_FREE_MONTHLY_QUOTA: "1000000",
+      BILLING_PROVIDER: "fake",
     },
     fileParallelism: false,
     maxWorkers: 1,

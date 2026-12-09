@@ -45,3 +45,9 @@ export type QuotaEmailInput = {
   url: string;
   webUrl: string;
 };
+export type BillingEmailInput = {
+  name: string;
+  date: Date;
+  url: string;
+  webUrl: string;
+};

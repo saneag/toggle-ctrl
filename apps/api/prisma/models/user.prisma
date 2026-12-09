@@ -23,4 +23,5 @@ model User {
   featureToggleStatesUpdated FeatureToggleEnvironmentState[] @relation("FeatureToggleStateUpdatedBy")
   sdkKeysCreated             SdkKey[]                        @relation("SdkKeyCreatedBy")
   sdkKeyAuditEvents          SdkKeyAuditEvent[]              @relation("SdkKeyAuditActor")
+  subscription               Subscription?
 }
