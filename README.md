@@ -162,7 +162,22 @@ Limits live in one file, `apps/api/src/plans/plan-limits.ts`. A workspace uses t
 | Members per workspace (including pending invitations) | 3      | Unlimited          |
 | SDK requests per month per workspace                  | 50,000 | No quota, fair use |
 
-Creating something over a limit answers `402` with `{ "code": "PLAN_LIMIT", "limit": "environments", "max": 2, "message": "..." }`. After a downgrade nothing is deleted: the oldest owned workspace stays editable, and the other owned workspaces become read-only in the dashboard API (`402` with `WORKSPACE_READ_ONLY` for toggle, environment, and member changes). Their SDK keys keep working within the Free quota. `GET /api/plan` returns the plan, limits, and usage per owned workspace for the `/settings/plan` page. `POST /api/organizations/:id/transfer-ownership` with `{ "userId": "..." }` makes another active member the admin and owner and turns the previous owner into a manager. An account that owns workspaces cannot be deleted until they are transferred or deleted. Upgrade buttons show "Coming soon" until billing exists.
+Creating something over a limit answers `402` with `{ "code": "PLAN_LIMIT", "limit": "environments", "max": 2, "message": "..." }`. After a downgrade nothing is deleted: the oldest owned workspace stays editable, and the other owned workspaces become read-only in the dashboard API (`402` with `WORKSPACE_READ_ONLY` for toggle, environment, and member changes). Their SDK keys keep working within the Free quota. `GET /api/plan` returns the plan, limits, and usage per owned workspace for the `/settings/plan` page. `POST /api/organizations/:id/transfer-ownership` with `{ "userId": "..." }` makes another active member the admin and owner and turns the previous owner into a manager. An account that owns workspaces cannot be deleted until they are transferred or deleted. See Billing below.
+
+### Billing
+
+Pro costs $10 per month or $96 per year. Billing goes through the `BillingProvider` interface in `apps/api/src/billing`; only `FakeBillingProvider` exists, so no real payments are possible yet. `BILLING_PROVIDER` selects the provider: unset disables billing (the billing routes answer `503`), `fake` simulates one for development and tests and is refused when `NODE_ENV=production`. The fake provider reads `BILLING_FAKE_WEBHOOK_SECRET` and `BILLING_FAKE_API_URL` (optional).
+
+| Route                              | Purpose                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET /api/billing/subscription`    | Plan, status, interval, and renewal or end date.                                                 |
+| `POST /api/billing/checkout`       | Body `{ "interval": "month" \| "year" }`. Returns `{ "url" }`. `409` if already subscribed.      |
+| `POST /api/billing/portal`         | Returns `{ "url" }` to manage the subscription at the provider.                                  |
+| `POST /api/billing/webhooks/:name` | Provider webhook. Raw body, no session, signature verified, idempotent by the provider event ID. |
+
+`BillingService.syncPlan` sets `User.plan` from the subscription (Active and Trialing are Pro; Past due stays Pro for 7 days after the period end; Canceled stays Pro until the period end; everything else is Free). It never changes users whose plan was set by an administrator (`planSource = MANUAL`). A daily job re-checks subscriptions in case a webhook was missed. To try it locally set `BILLING_PROVIDER="fake"` and click Upgrade on `/settings/plan`.
+
+Release checklist for a real provider: implement the adapter, run a sandbox checkout, cancel, and failed-payment cycle, configure the webhook URL and secret, and confirm the business registration and tax setup with an accountant.
 
 The old `POST /api/public/workspaces/:id/evaluate` and `GET /api/public/workspaces/:id/feature-toggles` routes (legacy `x-workspace-sdk-key`) still work and answer with `Deprecation` and `Sunset` headers. They resolve to the Production environment.
 
