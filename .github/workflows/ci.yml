@@ -184,7 +184,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build packages
-<<<<<<< HEAD
         run: pnpm --filter "@toggle-ctrl/vue..." build
 
       - name: Check size budget
