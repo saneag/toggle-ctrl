@@ -1,4 +1,9 @@
-import { invitationEmail, passwordResetEmail, quotaEmail } from "./email-templates.js";
+import {
+  invitationEmail,
+  passwordResetEmail,
+  paymentFailedEmail,
+  quotaEmail,
+} from "./email-templates.js";
 
 const webUrl = "https://app.test";
 
@@ -56,5 +61,16 @@ describe("email templates", () => {
     expect(warning.text).toContain("50,000");
     expect(reached.subject).toContain("reached");
     expect(reached.html).toContain('href="https://app.test/w"');
+  });
+
+  it("renders the payment failed email with the deadline and link", () => {
+    const email = paymentFailedEmail({
+      name: "Ada",
+      date: new Date("2027-02-01T00:00:00Z"),
+      url: "https://app.test/portal",
+      webUrl,
+    });
+    expect(email.text).toContain("February 1, 2027");
+    expect(email.html).toContain('href="https://app.test/portal"');
   });
 });

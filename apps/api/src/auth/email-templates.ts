@@ -1,6 +1,7 @@
 import type {
   AccountSetupEmailInput,
   ActionEmailOptions,
+  BillingEmailInput,
   EmailContent,
   InvitationEmailInput,
   MemberAddedEmailInput,
@@ -244,4 +245,62 @@ export function quotaEmail({
       webUrl,
     }),
   };
+}
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function billingEmail(
+  { name, url, webUrl }: BillingEmailInput,
+  subject: string,
+  message: string,
+  buttonLabel: string,
+): EmailContent {
+  const footnote = "You are receiving this because of your Toggle Ctrl subscription.";
+  return {
+    subject,
+    text: renderText([`Hi ${name},`, "", message], url, footnote),
+    html: renderActionEmail({
+      preheader: message,
+      heading: subject,
+      paragraphs: [`Hi ${escapeHtml(name)},`, escapeHtml(message)],
+      buttonLabel,
+      url,
+      footnote,
+      webUrl,
+    }),
+  };
+}
+
+export function paymentFailedEmail(input: BillingEmailInput): EmailContent {
+  return billingEmail(
+    input,
+    "Your Toggle Ctrl payment failed",
+    `We could not charge your card. Update your payment method by ${formatDate(input.date)} to keep Pro.`,
+    "Update payment method",
+  );
+}
+
+export function subscriptionCanceledEmail(input: BillingEmailInput): EmailContent {
+  return billingEmail(
+    input,
+    "Your Toggle Ctrl subscription was canceled",
+    `Your subscription was canceled. You keep Pro until ${formatDate(input.date)}.`,
+    "Open plan settings",
+  );
+}
+
+export function proEndedEmail(input: BillingEmailInput): EmailContent {
+  return billingEmail(
+    input,
+    "Your Toggle Ctrl Pro plan ended",
+    `Your Pro plan ended on ${formatDate(input.date)}. Workspaces beyond your first are now read-only until you upgrade again. Nothing was deleted.`,
+    "Upgrade to Pro",
+  );
 }
