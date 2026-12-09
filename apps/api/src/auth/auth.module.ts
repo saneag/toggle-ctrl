@@ -5,6 +5,7 @@ import { SdkModule } from "../sdk/sdk.module.js";
 import { UsageModule } from "../usage/usage.module.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
+import { DataExportService } from "./data-export.service.js";
 import { EmailService } from "./email.service.js";
 import { EnvironmentController } from "./environment.controller.js";
 import { EnvironmentService } from "./environment.service.js";
@@ -44,6 +45,7 @@ import { UsageController } from "./usage.controller.js";
   ],
   providers: [
     AuthService,
+    DataExportService,
     SessionService,
     OrganizationService,
     MembershipService,

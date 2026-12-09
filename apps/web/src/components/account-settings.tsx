@@ -9,6 +9,7 @@ import { useWorkspaceCreation } from "../hooks/use-workspace-creation.js";
 import { signOut } from "../utils/sign-out.js";
 import { AccountDeactivateSection } from "./account-deactivate-section.js";
 import { AccountDeleteSection } from "./account-delete-section.js";
+import { AccountExportCard } from "./account-export-card.js";
 import { AccountLegalCard } from "./account-legal-card.js";
 import { AccountPasswordCard } from "./account-password-card.js";
 import { AccountProfileCard } from "./account-profile-card.js";
@@ -54,6 +55,7 @@ export function AccountSettings({ user }: AccountSettingsProps) {
           <div className="space-y-6">
             <AccountProfileCard user={user} />
             <AccountPasswordCard />
+            <AccountExportCard />
             <AccountLegalCard />
             <AccountDeactivateSection user={user} />
             <AccountDeleteSection user={user} />

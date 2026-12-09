@@ -11,6 +11,10 @@ model User {
   deletedAt                  DateTime?
   termsAcceptedAt            DateTime?
   termsVersion               String?
+  lastDataExportAt           DateTime?
+  lastActiveAt               DateTime                        @default(now())
+  inactivityWarning30SentAt  DateTime?
+  inactivityWarning7SentAt   DateTime?
   createdAt                  DateTime                        @default(now())
   updatedAt                  DateTime                        @default(now()) @updatedAt
   memberships                Membership[]

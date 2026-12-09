@@ -27,12 +27,10 @@ describe("Legal and account basics", () => {
 
   it("asks an existing user once and records acceptance", async () => {
     const client = await signUp(context);
-    await context.app
-      .get(PrismaService)
-      .user.update({
-        where: { id: client.userId },
-        data: { termsAcceptedAt: null, termsVersion: null },
-      });
+    await context.app.get(PrismaService).user.update({
+      where: { id: client.userId },
+      data: { termsAcceptedAt: null, termsVersion: null },
+    });
     const before = await client.agent.get("/api/auth/me").expect(200);
     expect(before.body.termsVersion).toBeNull();
 
@@ -40,5 +38,34 @@ describe("Legal and account basics", () => {
     expect(accepted.body.termsVersion).toBe(accepted.body.currentTermsVersion);
     const after = await client.agent.get("/api/auth/me").expect(200);
     expect(after.body.termsVersion).toBe(after.body.currentTermsVersion);
+  });
+
+  it("exports only the user's own data, once per hour", async () => {
+    const owner = await signUp(context, { organizationName: "Mine" });
+    const other = await signUp(context, { organizationName: "Theirs" });
+    const organizationId = (await api(owner, "get", "/organizations?scopes=admin").expect(200)).body
+      .items[0].id;
+    await api(owner, "post", `/organizations/${organizationId}/feature-toggles`)
+      .send({ name: "my-flag" })
+      .expect(201);
+    const otherOrganizationId = (await api(other, "get", "/organizations?scopes=admin").expect(200))
+      .body.items[0].id;
+    await api(other, "post", `/organizations/${otherOrganizationId}/feature-toggles`)
+      .send({ name: "their-flag" })
+      .expect(201);
+
+    const exported = await api(owner, "post", "/auth/export").expect(201);
+    expect(exported.body.profile.email).toBe(owner.email);
+    expect(exported.body.profile.passwordHash).toBeUndefined();
+    expect(exported.body.memberships).toHaveLength(1);
+    expect(exported.body.ownedWorkspaces).toHaveLength(1);
+    expect(exported.body.ownedWorkspaces[0].environments.length).toBeGreaterThan(0);
+    expect(
+      exported.body.ownedWorkspaces[0].featureToggles.map((t: { name: string }) => t.name),
+    ).toEqual(["my-flag"]);
+    expect(exported.body.auditEvents.length).toBeGreaterThan(0);
+    expect(JSON.stringify(exported.body)).not.toContain("their-flag");
+
+    await api(owner, "post", "/auth/export").expect(429);
   });
 });
