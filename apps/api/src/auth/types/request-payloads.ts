@@ -5,6 +5,7 @@ export type SignUpInput = {
   name?: unknown;
   password?: unknown;
   organizationName?: unknown;
+  acceptTerms?: unknown;
 };
 export type LoginInput = { email?: unknown; password?: unknown };
 export type CreateInvitationInput = { email?: unknown; role?: unknown };

@@ -26,17 +26,20 @@ describe("Auth", () => {
     const http = request(context.app.getHttpServer());
     await http
       .post("/api/auth/signup")
-      .send({ name: "Dup", email: client.email, password })
+      .send({ name: "Dup", email: client.email, password, acceptTerms: true })
       .expect(409);
     await http
       .post("/api/auth/signup")
-      .send({ name: "Weak", email: uniqueEmail("weak"), password: "short" })
+      .send({ name: "Weak", email: uniqueEmail("weak"), password: "short", acceptTerms: true })
       .expect(400);
-    await http.post("/api/auth/signup").send({ name: "Bad", email: "nope", password }).expect(400);
+    await http
+      .post("/api/auth/signup")
+      .send({ name: "Bad", email: "nope", password, acceptTerms: true })
+      .expect(400);
     await http
       .post("/api/auth/signup")
       .set("Origin", "http://evil.example")
-      .send({ name: "Evil", email: uniqueEmail("evil"), password })
+      .send({ name: "Evil", email: uniqueEmail("evil"), password, acceptTerms: true })
       .expect(403);
   });
 

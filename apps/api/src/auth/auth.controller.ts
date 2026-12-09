@@ -59,6 +59,14 @@ export class AuthController {
     return { user: session.user, csrfToken: session.csrfToken };
   }
 
+  @Post("accept-terms")
+  async acceptTerms(@Req() request: Request, @Headers("x-csrf-token") csrf: string) {
+    assertAllowedOrigin(request);
+    const user = await this.current(request);
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    return this.auth.acceptTerms(user.id);
+  }
+
   @Patch("profile")
   async updateProfile(
     @Body() body: unknown,

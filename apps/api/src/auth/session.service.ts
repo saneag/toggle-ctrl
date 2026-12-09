@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/c
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { createToken, hashToken } from "./security.util.js";
+import { currentTermsVersion } from "./terms.util.js";
 import type { SessionUser } from "./types/session-user.js";
 
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14;
@@ -104,6 +105,8 @@ export class SessionService {
         plan: true,
         planSource: true,
         isSuperAdmin: true,
+        termsAcceptedAt: true,
+        termsVersion: true,
       },
     });
 
@@ -114,6 +117,9 @@ export class SessionService {
       plan: user.plan,
       planSource: user.planSource,
       isSuperAdmin: user.isSuperAdmin,
+      termsAcceptedAt: user.termsAcceptedAt,
+      termsVersion: user.termsVersion,
+      currentTermsVersion,
     };
   }
 }
