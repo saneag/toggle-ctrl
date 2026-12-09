@@ -45,6 +45,7 @@ Run commands from the repository root unless noted:
 - `pnpm build` builds all workspace packages and apps.
 - `pnpm lint` and `pnpm typecheck` run workspace linting and TypeScript checks.
 - `pnpm test` runs unit tests; `pnpm test:e2e` runs API end-to-end tests.
+- Turbo builds workspace dependencies once, in order: `typecheck`, `test`, and `build` depend on `^build` and on the API's `prisma:generate` task. Do not add `pre*` npm hooks that build other packages (they race under Turbo); to build a package and its dependencies without Turbo, use `pnpm --filter "<pkg>..." build`. New packages should depend on `^build` and need no hooks.
 - `pnpm --filter api exec prisma migrate deploy --schema prisma` applies API migrations. API scripts generate Prisma Client with `--schema prisma`.
 
 ## Style and Naming

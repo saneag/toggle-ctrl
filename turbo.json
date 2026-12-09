@@ -3,8 +3,12 @@
   "globalPassThroughEnv": ["DATABASE_URL"],
   "ui": "tui",
   "tasks": {
+    "prisma:generate": {
+      "inputs": ["prisma/**", "prisma.config.ts"],
+      "outputs": ["src/generated/prisma/**"]
+    },
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "prisma:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".next/**"]
     },
@@ -12,7 +16,7 @@
       "dependsOn": ["^lint", "^build"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^build", "prisma:generate"]
     },
     "@toggle-ctrl/angular#typecheck": {
       "dependsOn": ["^typecheck", "react-vite-example#typecheck"]
@@ -22,9 +26,11 @@
       "inputs": ["$TURBO_DEFAULT$", "**/*.{test,spec}.{ts,tsx}", "**/vitest.config.ts"]
     },
     "test": {
+      "dependsOn": ["^build", "prisma:generate"],
       "inputs": ["$TURBO_DEFAULT$", "**/*.{test,spec}.{ts,tsx}", "**/vitest.config.ts"]
     },
     "test:coverage": {
+      "dependsOn": ["^build", "prisma:generate"],
       "inputs": ["$TURBO_DEFAULT$", "**/*.{test,spec}.{ts,tsx}", "**/vitest.config.ts"]
     },
     "test:e2e": {

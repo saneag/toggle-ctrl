@@ -35,9 +35,7 @@
   "scripts": {
     "build": "tsup",
     "lint": "eslint \"src/**/*.{ts,tsx}\" \"test/**/*.{ts,tsx}\" tsup.config.ts",
-    "pretest": "pnpm --filter @toggle-ctrl/react... build",
     "test": "jest --runInBand",
-    "pretypecheck": "pnpm --filter @toggle-ctrl/react... build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "size": "size-limit"
   },

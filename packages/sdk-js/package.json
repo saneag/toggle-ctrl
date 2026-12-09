@@ -43,12 +43,9 @@
     "provenance": true
   },
   "scripts": {
-    "prebuild": "pnpm --filter @toggle-ctrl/evaluator build",
     "build": "tsup",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" tsup.config.ts",
-    "pretest": "pnpm --filter @toggle-ctrl/evaluator build",
     "test": "vitest run --maxWorkers=1",
-    "pretypecheck": "pnpm --filter @toggle-ctrl/evaluator build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "size": "size-limit",
     "smoke": "node smoke/node.mjs && node smoke/browser.mjs && node smoke/devtools.mjs"
