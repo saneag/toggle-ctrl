@@ -1,0 +1,53 @@
+{
+  "name": "@toggle-ctrl/angular",
+  "version": "0.0.0",
+  "description": "Angular bindings for the Toggle Ctrl JavaScript SDK.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saneag/toggle-ctrl.git",
+    "directory": "packages/sdk-angular"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "directory": "dist"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.prod.json",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\" vitest.config.ts",
+    "test": "vitest run --maxWorkers=1",
+    "typecheck": "tsc --noEmit",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@toggle-ctrl/js": "workspace:*"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=17.0.0",
+    "rxjs": "^6.5.3 || ^7.4.0"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/platform-browser-dynamic": "^22.3.2",
+    "@size-limit/file": "^12.1.0",
+    "@toggle-ctrl/eslint-config": "workspace:*",
+    "@toggle-ctrl/typescript-config": "workspace:*",
+    "@types/node": "^24.19.2",
+    "eslint": "10.9.1",
+    "jsdom": "^28.1.0",
+    "ng-packagr": "^22.3.0",
+    "rxjs": "^7.8.2",
+    "size-limit": "^12.1.0",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.11",
+    "zone.js": "~0.16.3"
+  }
+}
