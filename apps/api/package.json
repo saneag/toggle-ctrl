@@ -8,11 +8,8 @@
   "type": "module",
   "scripts": {
     "prisma:generate": "prisma generate --schema prisma",
-    "prebuild": "pnpm --filter @toggle-ctrl/evaluator build && pnpm run prisma:generate",
     "predev": "pnpm --filter @toggle-ctrl/evaluator build && pnpm run prisma:generate",
     "prestart": "pnpm --filter @toggle-ctrl/evaluator build && pnpm run prisma:generate",
-    "pretest": "pnpm --filter @toggle-ctrl/evaluator build && pnpm run prisma:generate",
-    "pretypecheck": "pnpm --filter @toggle-ctrl/evaluator build && pnpm run prisma:generate",
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
