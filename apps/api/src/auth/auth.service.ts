@@ -21,6 +21,7 @@ import {
   readRequiredText,
 } from "./security.util.js";
 import { SessionService } from "./session.service.js";
+import { readTermsAcceptance, termsAcceptanceData } from "./terms.util.js";
 import type { LoginInput, SignUpInput } from "./types/request-payloads.js";
 
 const passwordResetTtlMs = 1000 * 60 * 60;
@@ -86,6 +87,7 @@ export class AuthService {
   async signUp(input: SignUpInput, invitationToken?: string) {
     const email = readEmail(input.email);
     const name = readRequiredText(input.name, "Name");
+    readTermsAcceptance(input.acceptTerms);
     const passwordHash = await hashPassword(readPassword(input.password));
 
     if (await this.prisma.user.findUnique({ where: { email } })) {
@@ -104,7 +106,13 @@ export class AuthService {
         userId = await this.createFirstOrganization(email, name, passwordHash, organizationName);
       } else {
         const user = await this.prisma.user.create({
-          data: { email, name, passwordHash, emailVerifiedAt: new Date() },
+          data: {
+            email,
+            name,
+            passwordHash,
+            emailVerifiedAt: new Date(),
+            ...termsAcceptanceData(),
+          },
         });
         userId = user.id;
       }
@@ -128,6 +136,11 @@ export class AuthService {
     }
 
     return this.sessions.create(user.id);
+  }
+
+  async acceptTerms(userId: string) {
+    await this.prisma.user.update({ where: { id: userId }, data: termsAcceptanceData() });
+    return this.sessions.userView(userId);
   }
 
   async updateProfile(userId: string, value: unknown) {
@@ -274,7 +287,7 @@ export class AuthService {
   ) {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
-        data: { email, name, passwordHash, emailVerifiedAt: new Date() },
+        data: { email, name, passwordHash, emailVerifiedAt: new Date(), ...termsAcceptanceData() },
       });
       const organization = await tx.organization.create({
         data: {
@@ -305,7 +318,7 @@ export class AuthService {
         throw new BadRequestException("Invitation email does not match");
 
       const user = await tx.user.create({
-        data: { email, name, passwordHash, emailVerifiedAt: new Date() },
+        data: { email, name, passwordHash, emailVerifiedAt: new Date(), ...termsAcceptanceData() },
       });
       await tx.membership.create({
         data: { userId: user.id, organizationId: invitation.organizationId, role: invitation.role },

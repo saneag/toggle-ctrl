@@ -13,6 +13,7 @@ export async function signUp(
       name,
       email,
       password,
+      acceptTerms: true,
       invitationToken,
     } satisfies SignUpRequest),
   });

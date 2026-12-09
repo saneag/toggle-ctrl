@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/c
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { createToken, hashToken } from "./security.util.js";
+import { currentTermsVersion } from "./terms.util.js";
 import type { SessionUser } from "./types/session-user.js";
 
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14;
@@ -15,14 +16,24 @@ export class SessionService {
     const csrfToken = createToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-    await this.prisma.session.create({
-      data: {
-        userId,
-        tokenHash: hashToken(token),
-        csrfHash: hashToken(csrfToken),
-        expiresAt,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.session.create({
+        data: {
+          userId,
+          tokenHash: hashToken(token),
+          csrfHash: hashToken(csrfToken),
+          expiresAt,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          lastActiveAt: new Date(),
+          inactivityWarning30SentAt: null,
+          inactivityWarning7SentAt: null,
+        },
+      }),
+    ]);
 
     return {
       cookie: token,
@@ -104,6 +115,8 @@ export class SessionService {
         plan: true,
         planSource: true,
         isSuperAdmin: true,
+        termsAcceptedAt: true,
+        termsVersion: true,
       },
     });
 
@@ -114,6 +127,9 @@ export class SessionService {
       plan: user.plan,
       planSource: user.planSource,
       isSuperAdmin: user.isSuperAdmin,
+      termsAcceptedAt: user.termsAcceptedAt,
+      termsVersion: user.termsVersion,
+      currentTermsVersion,
     };
   }
 }

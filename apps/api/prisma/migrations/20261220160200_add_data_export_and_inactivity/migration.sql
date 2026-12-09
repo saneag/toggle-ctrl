@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "lastDataExportAt" TIMESTAMP(3),
+ADD COLUMN "lastActiveAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN "inactivityWarning30SentAt" TIMESTAMP(3),
+ADD COLUMN "inactivityWarning7SentAt" TIMESTAMP(3);

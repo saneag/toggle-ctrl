@@ -45,6 +45,14 @@ export type QuotaEmailInput = {
   url: string;
   webUrl: string;
 };
+export type InactivityWarningEmailInput = {
+  name: string;
+  workspaceNames: string[];
+  deletionDate: Date;
+  daysLeft: number;
+  url: string;
+  webUrl: string;
+};
 export type BillingEmailInput = {
   name: string;
   date: Date;

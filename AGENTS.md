@@ -13,7 +13,7 @@ per-workspace environments (Development and Production by default, with protecte
 per-environment client and server SDK keys (managed in the dashboard; the public SDK API that
 accepts them is not built yet), per-key SDK rate limits with usage counting and a 50,000 requests
 per month quota for Free workspaces, and user targeting with percentage rollouts evaluated on the server. Billing is provider-agnostic (`apps/api/src/billing`, `BILLING_PROVIDER`) with a fake provider only; real payments are not integrated. The dashboard has toggle search and filters stored in the URL, delete confirmation, a "Connect
-your app" page, a 30-day usage chart, and a first-run checklist. Experiments,
+your app" page, a 30-day usage chart, and a first-run checklist. Sign-up requires accepting the Terms and Privacy Policy (`User.termsAcceptedAt`, `termsVersion`; bump `currentTermsVersion` in `apps/api/src/auth/terms.util.ts` to ask everyone again), and the public pages `/terms`, `/privacy`, `/dpa`, `/subprocessors` hold draft placeholder text only (`apps/web/src/components/legal`). Account settings has "Download my data" (once per hour), and owners of accounts inactive for 24 months get 30- and 7-day warning emails (nothing is deleted automatically). Experiments,
 reusable segments, and scheduled releases are not implemented yet. Treat those as
 product direction, not existing functionality, unless the code has since added them. Keep
 documentation clear about the difference between the product goal and shipped behavior.

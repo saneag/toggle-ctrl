@@ -15,6 +15,7 @@ import {
 import type { Request, Response } from "express";
 
 import { AuthService } from "./auth.service.js";
+import { DataExportService } from "./data-export.service.js";
 import {
   assertAllowedOrigin,
   clearSessionCookie,
@@ -29,6 +30,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
+    private readonly dataExport: DataExportService,
   ) {}
 
   @Post("signup")
@@ -57,6 +59,22 @@ export class AuthController {
     const session = await this.auth.login(readBody(body));
     setSessionCookie(response, session.cookie, session.expiresAt);
     return { user: session.user, csrfToken: session.csrfToken };
+  }
+
+  @Post("accept-terms")
+  async acceptTerms(@Req() request: Request, @Headers("x-csrf-token") csrf: string) {
+    assertAllowedOrigin(request);
+    const user = await this.current(request);
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    return this.auth.acceptTerms(user.id);
+  }
+
+  @Post("export")
+  async exportData(@Req() request: Request, @Headers("x-csrf-token") csrf: string) {
+    assertAllowedOrigin(request);
+    const user = await this.current(request);
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    return this.dataExport.exportUserData(user.id);
   }
 
   @Patch("profile")

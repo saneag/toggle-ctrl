@@ -45,6 +45,7 @@ export async function signUp(
     name: options.name ?? "Test User",
     email,
     password,
+    acceptTerms: true,
     organizationName: options.organizationName,
     invitationToken: options.invitationToken,
   });

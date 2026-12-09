@@ -5,6 +5,7 @@ import { SdkModule } from "../sdk/sdk.module.js";
 import { UsageModule } from "../usage/usage.module.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
+import { DataExportService } from "./data-export.service.js";
 import { EmailService } from "./email.service.js";
 import { EnvironmentController } from "./environment.controller.js";
 import { EnvironmentService } from "./environment.service.js";
@@ -14,6 +15,7 @@ import {
   PublicFeatureToggleController,
 } from "./feature-toggle.controller.js";
 import { FeatureToggleService } from "./feature-toggle.service.js";
+import { InactivityWarningService } from "./inactivity-warning.service.js";
 import { InvitationController } from "./invitation.controller.js";
 import { InvitationService } from "./invitation.service.js";
 import { MembershipController } from "./membership.controller.js";
@@ -44,6 +46,7 @@ import { UsageController } from "./usage.controller.js";
   ],
   providers: [
     AuthService,
+    DataExportService,
     SessionService,
     OrganizationService,
     MembershipService,
@@ -53,6 +56,7 @@ import { UsageController } from "./usage.controller.js";
     SdkKeyService,
     FeatureToggleService,
     FeatureToggleRetentionService,
+    InactivityWarningService,
     UsageReportService,
     PlanReportService,
   ],
