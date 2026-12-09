@@ -8,6 +8,7 @@ import { LoaderCircle } from "lucide-react";
 import { AuthScreen } from "./components/auth-screen.js";
 import { ForgotPasswordForm } from "./components/forgot-password-form.js";
 import { SetPasswordForm } from "./components/set-password-form.js";
+import { TermsAcceptanceDialog } from "./components/terms-acceptance-dialog.js";
 import { Button } from "./components/ui/button.js";
 import type { WorkspaceRouteProps, WorkspaceSection } from "./components/workspace.types.js";
 import { usePageTitle } from "./hooks/use-page-title.js";
@@ -118,6 +119,7 @@ export function App() {
 
   return (
     <Suspense fallback={<RouteFallback />}>
+      {user && <TermsAcceptanceDialog user={user} />}
       <Routes>
         <Route path="/" element={user ? <WorkspaceHome user={user} /> : <AuthScreen />} />
         <Route

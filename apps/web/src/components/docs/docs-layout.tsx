@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "cn";
 
 import { BrandMark } from "../brand-mark.js";
+import { LegalLinks } from "../legal/legal-links.js";
 
 const pages = [
   { to: "/docs", title: "Overview", end: true },
@@ -50,6 +51,7 @@ export function DocsLayout() {
         </nav>
         <main className="flex min-w-0 flex-1 flex-col gap-8">
           <Outlet />
+          <LegalLinks />
         </main>
       </div>
     </div>

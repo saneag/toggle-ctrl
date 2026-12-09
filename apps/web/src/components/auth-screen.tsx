@@ -1,5 +1,6 @@
 import type { AuthScreenProps } from "./auth.types.js";
 import { BrandMark } from "./brand-mark.js";
+import { LegalLinks } from "./legal/legal-links.js";
 import { SignInForm } from "./sign-in-form.js";
 import { SignUpForm } from "./sign-up-form.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.js";
@@ -22,7 +23,7 @@ export function AuthScreen({ children, heading = "Set up your account." }: AuthS
           </p>
         </div>
       </section>
-      <section className="bg-card flex min-h-[64svh] items-center justify-center px-4 py-10 sm:px-8 md:min-h-svh lg:px-16">
+      <section className="bg-card flex min-h-[64svh] flex-col items-center justify-center gap-6 px-4 py-10 sm:px-8 md:min-h-svh lg:px-16">
         {children ? (
           <div className="border-border bg-card w-full max-w-md rounded-xl border p-5 shadow-sm sm:p-8">
             {children}
@@ -57,6 +58,7 @@ export function AuthScreen({ children, heading = "Set up your account." }: AuthS
             </TabsContent>
           </Tabs>
         )}
+        <LegalLinks />
       </section>
     </main>
   );

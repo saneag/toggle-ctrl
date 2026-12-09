@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Controller, useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
@@ -13,6 +13,7 @@ import { validateEmail } from "../utils/validate-email.js";
 import { getPasswordRequirements, validatePassword } from "../utils/validate-password.js";
 import { PasswordInput } from "./password-input.js";
 import { Button } from "./ui/button.js";
+import { Checkbox } from "./ui/checkbox.js";
 import { Input } from "./ui/input.js";
 
 export function SignUpForm() {
@@ -24,10 +25,14 @@ export function SignUpForm() {
   }, []);
   const {
     register,
+    control,
     handleSubmit,
     watch,
     formState: { errors },
-  } = useForm<SignUpFormValues>({ mode: "onChange", defaultValues: { email: invitation.email } });
+  } = useForm<SignUpFormValues>({
+    mode: "onChange",
+    defaultValues: { email: invitation.email, acceptTerms: false },
+  });
   const password = watch("password", "");
   const passwordRequirements = getPasswordRequirements(password);
   const mutation = useMutation({
@@ -41,17 +46,19 @@ export function SignUpForm() {
   });
 
   const submit = handleSubmit(
-    ({ name, email, password }) =>
+    ({ name, email, password, acceptTerms }) =>
       mutation.mutate({
         name: name.trim(),
         email: email.trim(),
         password,
+        acceptTerms,
       }),
     (invalidFields) =>
       toast.error(
         invalidFields.email?.message ??
           invalidFields.password?.message ??
           invalidFields.name?.message ??
+          invalidFields.acceptTerms?.message ??
           "Check the highlighted fields.",
       ),
   );
@@ -139,6 +146,39 @@ export function SignUpForm() {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="space-y-2">
+        <div className="flex items-start gap-2">
+          <Controller
+            control={control}
+            name="acceptTerms"
+            rules={{ validate: (value) => value || "Agree to the Terms and Privacy Policy." }}
+            render={({ field }) => (
+              <Checkbox
+                aria-invalid={Boolean(errors.acceptTerms)}
+                checked={field.value}
+                id="signup-terms"
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+              />
+            )}
+          />
+          <label className="text-muted-foreground text-xs leading-5" htmlFor="signup-terms">
+            I agree to the{" "}
+            <Link className="text-foreground underline" target="_blank" to="/terms">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link className="text-foreground underline" target="_blank" to="/privacy">
+              Privacy Policy
+            </Link>
+            .
+          </label>
+        </div>
+        {errors.acceptTerms && (
+          <p className="text-destructive text-xs" role="alert">
+            {errors.acceptTerms.message}
+          </p>
+        )}
       </div>
       <Button className="h-11 w-full justify-between px-4 text-sm" disabled={mutation.isPending}>
         {mutation.isPending ? "Creating account…" : "Create account"}
