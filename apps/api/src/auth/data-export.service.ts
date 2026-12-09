@@ -72,7 +72,13 @@ export class DataExportService {
       },
     });
     const auditEvents = await this.prisma.featureToggleAuditEvent.findMany({
-      where: { actorId: userId },
+      // Skip workspaces the user has left, so the export never shows their targeting rules.
+      where: {
+        actorId: userId,
+        featureToggle: {
+          organization: { OR: [{ ownerId: userId }, { memberships: { some: { userId } } }] },
+        },
+      },
       orderBy: { createdAt: "desc" },
       take: maxAuditEvents,
       select: {
