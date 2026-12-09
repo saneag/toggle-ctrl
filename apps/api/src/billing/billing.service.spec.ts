@@ -60,6 +60,7 @@ describe("BillingService.handleWebhook", () => {
     });
     expect(tx.subscription.upsert).not.toHaveBeenCalled();
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.user.findUnique).toHaveBeenCalled();
   });
 
   it("stores nothing when the signature is wrong", async () => {

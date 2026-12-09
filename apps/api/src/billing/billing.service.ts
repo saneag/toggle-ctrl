@@ -103,7 +103,11 @@ export class BillingService {
 
     const event = await provider.parseWebhook(rawBody, headers);
     const stored = await this.storeEvent(provider.name, event);
-    if (!stored.isNew) return { duplicate: true };
+    // A retry of a stored event still re-syncs the plan, in case the first delivery failed after storing.
+    if (!stored.isNew) {
+      await this.syncPlan(event.userId);
+      return { duplicate: true };
+    }
     if (stored.userFound) {
       await this.syncPlan(event.userId);
       await this.sendEventEmail(event);
@@ -140,9 +144,18 @@ export class BillingService {
   async syncDue(): Promise<void> {
     const users = await this.prisma.user.findMany({
       where: {
-        plan: "PRO",
-        planSource: "SUBSCRIPTION",
-        subscription: { status: { in: ["CANCELED", "PAST_DUE", "EXPIRED"] } },
+        OR: [
+          {
+            plan: "PRO",
+            planSource: "SUBSCRIPTION",
+            subscription: { status: { in: ["CANCELED", "PAST_DUE", "EXPIRED"] } },
+          },
+          {
+            plan: "FREE",
+            planSource: "DEFAULT",
+            subscription: { status: { in: ["ACTIVE", "TRIALING"] } },
+          },
+        ],
       },
       select: { id: true },
     });
