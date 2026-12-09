@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["@toggle-ctrl/evaluator#build", "api#prisma:generate"]
+    },
+    "test:e2e": {
+      "dependsOn": ["@toggle-ctrl/evaluator#build", "api#prisma:generate"]
+    }
+  }
+}

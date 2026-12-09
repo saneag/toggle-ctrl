@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint \"src/**/*.{ts,tsx}\" vite.config.ts",
-    "pretypecheck": "pnpm --filter @toggle-ctrl/react build",
     "typecheck": "tsc --noEmit",
     "smoke": "node smoke/browser.mjs"
   },

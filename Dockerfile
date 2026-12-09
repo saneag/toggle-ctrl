@@ -16,9 +16,10 @@ COPY packages ./packages
 RUN HUSKY=0 pnpm install --frozen-lockfile
 
 FROM dependencies AS api-build
+COPY turbo.json ./
 COPY apps/api ./apps/api
 # Prisma config requires a URL during generation; no database is contacted.
-RUN DATABASE_URL=postgresql://build:build@localhost/build pnpm --filter api build
+RUN DATABASE_URL=postgresql://build:build@localhost/build pnpm exec turbo run build --filter=api
 
 FROM api-build AS migration
 WORKDIR /app/apps/api
