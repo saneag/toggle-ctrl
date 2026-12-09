@@ -1,0 +1,30 @@
+{
+  "name": "sveltekit-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "lint": "eslint \"src/**/*.ts\" svelte.config.js vite.config.ts",
+    "pretypecheck": "pnpm --filter @toggle-ctrl/svelte build",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "smoke": "node smoke/browser.mjs"
+  },
+  "dependencies": {
+    "@toggle-ctrl/js": "workspace:*",
+    "@toggle-ctrl/svelte": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "^5.5.8",
+    "@sveltejs/kit": "^2.70.4",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@toggle-ctrl/eslint-config": "workspace:*",
+    "eslint": "10.9.1",
+    "playwright": "^1.65.2",
+    "svelte": "^5.57.1",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.2",
+    "vite": "8.4.0"
+  }
+}
