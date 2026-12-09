@@ -3,6 +3,7 @@ import type {
   ActionEmailOptions,
   BillingEmailInput,
   EmailContent,
+  InactivityWarningEmailInput,
   InvitationEmailInput,
   MemberAddedEmailInput,
   PasswordResetEmailInput,
@@ -26,7 +27,8 @@ function escapeHtml(value: string): string {
 
 function renderActionEmail(options: ActionEmailOptions): string {
   const { preheader, heading, paragraphs, buttonLabel, url, footnote, webUrl } = options;
-  const logoUrl = `${webUrl.replace(/\/+$/, "")}${logoPath}`;
+  const legalUrl = webUrl.replace(/\/+$/, "");
+  const logoUrl = `${legalUrl}${logoPath}`;
   const body = paragraphs
     .map(
       (paragraph) =>
@@ -62,7 +64,8 @@ ${body}
 <p style="margin:0;font-size:13px;line-height:20px;color:#6b7280;">${escapeHtml(footnote)}</p>
 </td></tr>
 <tr><td align="center" style="padding-top:24px;font-size:12px;line-height:18px;color:#7c8a88;">
-Toggle Ctrl &middot; Feature flags, controlled.
+Toggle Ctrl &middot; Feature flags, controlled.<br>
+<a href="${escapeHtml(legalUrl)}/terms" style="color:#7c8a88;">Terms</a> &middot; <a href="${escapeHtml(legalUrl)}/privacy" style="color:#7c8a88;">Privacy</a>
 </td></tr>
 </table>
 </td></tr>
@@ -303,4 +306,30 @@ export function proEndedEmail(input: BillingEmailInput): EmailContent {
     `Your Pro plan ended on ${formatDate(input.date)}. Workspaces beyond your first are now read-only until you upgrade again. Nothing was deleted.`,
     "Upgrade to Pro",
   );
+}
+
+export function inactivityWarningEmail({
+  name,
+  workspaceNames,
+  deletionDate,
+  daysLeft,
+  url,
+  webUrl,
+}: InactivityWarningEmailInput): EmailContent {
+  const subject = `Your Toggle Ctrl workspaces may be deleted in ${daysLeft} days`;
+  const message = `Your account has been inactive for almost 24 months. Workspaces you own may be deleted after ${formatDate(deletionDate)} unless you sign in: ${workspaceNames.join(", ")}.`;
+  const footnote = "Signing in to your account is enough to keep your workspaces.";
+  return {
+    subject,
+    text: renderText([`Hi ${name},`, "", message, "Sign in to keep them:"], url, footnote),
+    html: renderActionEmail({
+      preheader: `Sign in within ${daysLeft} days to keep your workspaces.`,
+      heading: subject,
+      paragraphs: [`Hi ${escapeHtml(name)},`, escapeHtml(message)],
+      buttonLabel: "Sign in",
+      url,
+      footnote,
+      webUrl,
+    }),
+  };
 }

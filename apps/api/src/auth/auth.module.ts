@@ -15,6 +15,7 @@ import {
   PublicFeatureToggleController,
 } from "./feature-toggle.controller.js";
 import { FeatureToggleService } from "./feature-toggle.service.js";
+import { InactivityWarningService } from "./inactivity-warning.service.js";
 import { InvitationController } from "./invitation.controller.js";
 import { InvitationService } from "./invitation.service.js";
 import { MembershipController } from "./membership.controller.js";
@@ -55,6 +56,7 @@ import { UsageController } from "./usage.controller.js";
     SdkKeyService,
     FeatureToggleService,
     FeatureToggleRetentionService,
+    InactivityWarningService,
     UsageReportService,
     PlanReportService,
   ],

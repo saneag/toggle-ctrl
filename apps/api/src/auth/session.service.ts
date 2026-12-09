@@ -16,14 +16,24 @@ export class SessionService {
     const csrfToken = createToken();
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-    await this.prisma.session.create({
-      data: {
-        userId,
-        tokenHash: hashToken(token),
-        csrfHash: hashToken(csrfToken),
-        expiresAt,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.session.create({
+        data: {
+          userId,
+          tokenHash: hashToken(token),
+          csrfHash: hashToken(csrfToken),
+          expiresAt,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          lastActiveAt: new Date(),
+          inactivityWarning30SentAt: null,
+          inactivityWarning7SentAt: null,
+        },
+      }),
+    ]);
 
     return {
       cookie: token,
