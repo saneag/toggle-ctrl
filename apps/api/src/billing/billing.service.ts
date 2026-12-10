@@ -170,7 +170,7 @@ export class BillingService {
   ): Promise<string> {
     const provider = this.provider;
     if (!(provider instanceof FakeBillingProvider)) throw new NotFoundException();
-    if (!successUrl.startsWith(this.email.webUrl())) {
+    if (!sameOrigin(successUrl, this.email.webUrl())) {
       throw new BadRequestException("successUrl must point to the web app");
     }
     const periodEnd = new Date(Date.now() + fakePeriodDays[interval] * 24 * 60 * 60 * 1000);
@@ -291,5 +291,13 @@ export class BillingService {
         error instanceof Error ? error.stack : undefined,
       );
     }
+  }
+}
+
+function sameOrigin(url: string, expected: string): boolean {
+  try {
+    return new URL(url).origin === new URL(expected).origin;
+  } catch {
+    return false;
   }
 }

@@ -15,6 +15,7 @@ export type ActionEmailOptions = {
 };
 
 export type PasswordResetEmailInput = { name: string; url: string; webUrl: string };
+export type VerifyEmailInput = { name: string; url: string; webUrl: string };
 export type InvitationEmailInput = {
   workspaceName: string;
   roleLabel: string;

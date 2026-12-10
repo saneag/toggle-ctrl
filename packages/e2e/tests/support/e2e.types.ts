@@ -21,4 +21,6 @@ export type SignUpOptions = {
   email?: string;
   organizationName?: string;
   invitationToken?: string;
+  // Sign-ups without an invitation start unverified; the helper verifies them unless this is false.
+  verifyEmail?: boolean;
 };

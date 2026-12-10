@@ -84,6 +84,7 @@ export class InvitationService {
 
   async pending(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!user.emailVerifiedAt) return [];
     return this.prisma.invitation.findMany({
       where: { email: user.email, acceptedAt: null, expiresAt: { gt: new Date() } },
       include: {
@@ -96,6 +97,9 @@ export class InvitationService {
 
   async accept(userId: string, invitationId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!user.emailVerifiedAt) {
+      throw new ForbiddenException("Verify your email address before accepting invitations");
+    }
 
     return this.prisma.$transaction(async (tx) => {
       const invitation = await tx.invitation.findUnique({ where: { id: invitationId } });

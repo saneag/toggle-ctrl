@@ -5,6 +5,7 @@ export type CurrentUser = {
   plan: "FREE" | "PRO";
   planSource: "DEFAULT" | "MANUAL" | "SUBSCRIPTION";
   isSuperAdmin: boolean;
+  emailVerified: boolean;
   termsAcceptedAt: string | null;
   termsVersion: string | null;
   currentTermsVersion: string;
@@ -14,6 +15,7 @@ export type AuthenticatedUserResponse = { user: CurrentUser; csrfToken: string }
 export type SessionResponse = { user: CurrentUser | null };
 export type LoginResponse = AuthenticatedUserResponse;
 export type CsrfTokenResponse = { csrfToken: string };
+export type EmailVerificationResponse = { success: boolean };
 export type SignInFormValues = { email: string; password: string };
 export type SignUpFormValues = {
   name: string;

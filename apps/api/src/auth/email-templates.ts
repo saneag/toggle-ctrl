@@ -8,6 +8,7 @@ import type {
   MemberAddedEmailInput,
   PasswordResetEmailInput,
   QuotaEmailInput,
+  VerifyEmailInput,
 } from "./types/email-message.js";
 
 const brandColor = "#1a7a6a";
@@ -100,6 +101,35 @@ export function passwordResetEmail({ name, url, webUrl }: PasswordResetEmailInpu
         "We received a request to reset your Toggle Ctrl password. Use the button below to choose a new one. The link expires in <strong>1 hour</strong>.",
       ],
       buttonLabel: "Reset password",
+      url,
+      footnote,
+      webUrl,
+    }),
+  };
+}
+
+export function verifyEmailEmail({ name, url, webUrl }: VerifyEmailInput): EmailContent {
+  const footnote = "If you did not create a Toggle Ctrl account, you can safely ignore this email.";
+  return {
+    subject: "Verify your Toggle Ctrl email address",
+    text: renderText(
+      [
+        `Hi ${name},`,
+        "",
+        "Confirm that this is your email address to join workspaces you are invited to.",
+        "Use this link. It expires in 24 hours:",
+      ],
+      url,
+      footnote,
+    ),
+    html: renderActionEmail({
+      preheader: "Confirm your email address. This link expires in 24 hours.",
+      heading: "Verify your email address",
+      paragraphs: [
+        `Hi ${escapeHtml(name)},`,
+        "Confirm that this is your email address to join workspaces you are invited to. The link expires in <strong>24 hours</strong>.",
+      ],
+      buttonLabel: "Verify email",
       url,
       footnote,
       webUrl,

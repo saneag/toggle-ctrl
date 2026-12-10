@@ -50,3 +50,18 @@ describe("MembershipService.add when email delivery fails", () => {
     expect(deleteUser).toHaveBeenCalledWith({ where: { id: "new-user" } });
   });
 });
+
+describe("MembershipService.add for an unverified account", () => {
+  it("refuses to add an account that set a password but never verified its email", async () => {
+    const { service } = createService({
+      id: "u2",
+      name: "Mallory",
+      deactivatedAt: null,
+      passwordHash: "hash",
+      emailVerifiedAt: null,
+    });
+    await expect(
+      service.add(actor, "org-1", { email: "bob@example.com", role: "VIEWER" }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+});

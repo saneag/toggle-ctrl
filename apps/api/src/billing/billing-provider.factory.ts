@@ -11,9 +11,13 @@ export function createBillingProvider(): BillingProvider | null {
     if (process.env.NODE_ENV === "production") {
       throw new Error("BILLING_PROVIDER=fake is not allowed in production.");
     }
+    const secret = process.env.BILLING_FAKE_WEBHOOK_SECRET;
+    if (!secret) {
+      throw new Error("Set BILLING_FAKE_WEBHOOK_SECRET when BILLING_PROVIDER=fake.");
+    }
     return new FakeBillingProvider(
       process.env.BILLING_FAKE_API_URL ?? `http://localhost:${process.env.PORT ?? 5000}`,
-      process.env.BILLING_FAKE_WEBHOOK_SECRET ?? "fake-webhook-secret",
+      secret,
     );
   }
   throw new Error(`Unknown BILLING_PROVIDER "${name}".`);

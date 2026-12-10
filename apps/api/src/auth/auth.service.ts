@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 
 import { PrismaService } from "../prisma/prisma.service.js";
-import { passwordResetEmail } from "./email-templates.js";
+import { passwordResetEmail, verifyEmailEmail } from "./email-templates.js";
 import { EmailService } from "./email.service.js";
 import { defaultEnvironmentData } from "./environment.util.js";
 import {
@@ -22,10 +22,15 @@ import {
 } from "./security.util.js";
 import { SessionService } from "./session.service.js";
 import { readTermsAcceptance, termsAcceptanceData } from "./terms.util.js";
+import type { EmailContent } from "./types/email-message.js";
 import type { LoginInput, SignUpInput } from "./types/request-payloads.js";
 
 const passwordResetTtlMs = 1000 * 60 * 60;
 const passwordResetCooldownMs = 1000 * 60;
+const verifyEmailTtlMs = 1000 * 60 * 60 * 24;
+const verifyEmailCooldownMs = 1000 * 60;
+// Compared against when no account matches, so failed logins take the same time either way.
+const dummyPasswordHash = hashPassword("dummy-password-for-timing");
 
 @Injectable()
 export class AuthService {
@@ -57,7 +62,7 @@ export class AuthService {
 
     const token = createToken();
     await this.prisma.$transaction([
-      this.prisma.accountToken.deleteMany({ where: { userId: user.id } }),
+      this.prisma.accountToken.deleteMany({ where: { userId: user.id, purpose: "SET_PASSWORD" } }),
       this.prisma.accountToken.create({
         data: {
           userId: user.id,
@@ -69,19 +74,60 @@ export class AuthService {
     ]);
 
     const url = `${this.email.webUrl()}/set-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
-    if (!this.email.isConfigured()) {
-      this.logger.warn(`SMTP is not configured. Password reset link for ${email}: ${url}`);
-      return;
+    this.sendInBackground(
+      email,
+      passwordResetEmail({ name: user.name, url, webUrl: this.email.webUrl() }),
+      "Password reset",
+      url,
+    );
+  }
+
+  async verifyEmail(token: unknown): Promise<void> {
+    if (typeof token !== "string" || !token.trim() || token.length > 256) {
+      throw new BadRequestException("Verification link is invalid or expired");
     }
-    try {
-      await this.email.send(
-        email,
-        passwordResetEmail({ name: user.name, url, webUrl: this.email.webUrl() }),
-      );
-    } catch (error) {
-      this.logger.error(`Password reset email to ${email} failed`, error);
-      if (process.env.NODE_ENV !== "production") this.logger.warn(`Password reset link: ${url}`);
+    await this.prisma.$transaction(async (tx) => {
+      const verifyToken = await tx.accountToken.findUnique({
+        where: { tokenHash: hashToken(token) },
+        include: { user: { select: { deactivatedAt: true, deletedAt: true } } },
+      });
+      if (
+        !verifyToken ||
+        verifyToken.purpose !== "VERIFY_EMAIL" ||
+        verifyToken.expiresAt <= new Date() ||
+        verifyToken.user.deactivatedAt ||
+        verifyToken.user.deletedAt
+      ) {
+        throw new BadRequestException("Verification link is invalid or expired");
+      }
+      await tx.user.update({
+        where: { id: verifyToken.userId },
+        data: { emailVerifiedAt: new Date() },
+      });
+      await tx.accountToken.deleteMany({
+        where: { userId: verifyToken.userId, purpose: "VERIFY_EMAIL" },
+      });
+    });
+  }
+
+  async resendVerificationEmail(userId: string): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { emailVerifiedAt: true },
+    });
+    if (user.emailVerifiedAt) {
+      throw new BadRequestException("Your email address is already verified");
     }
+    const recent = await this.prisma.accountToken.findFirst({
+      where: {
+        userId,
+        purpose: "VERIFY_EMAIL",
+        createdAt: { gt: new Date(Date.now() - verifyEmailCooldownMs) },
+      },
+      select: { id: true },
+    });
+    if (recent) return;
+    await this.sendVerificationEmail(userId);
   }
 
   async signUp(input: SignUpInput, invitationToken?: string) {
@@ -106,16 +152,11 @@ export class AuthService {
         userId = await this.createFirstOrganization(email, name, passwordHash, organizationName);
       } else {
         const user = await this.prisma.user.create({
-          data: {
-            email,
-            name,
-            passwordHash,
-            emailVerifiedAt: new Date(),
-            ...termsAcceptanceData(),
-          },
+          data: { email, name, passwordHash, ...termsAcceptanceData() },
         });
         userId = user.id;
       }
+      await this.sendVerificationEmail(userId);
     }
 
     return this.sessions.create(userId);
@@ -126,12 +167,11 @@ export class AuthService {
     const password = readLoginPassword(input.password);
 
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (
-      !user?.passwordHash ||
-      user.deactivatedAt ||
-      user.deletedAt ||
-      !(await checkPassword(password, user.passwordHash))
-    ) {
+    const passwordMatches = await checkPassword(
+      password,
+      user?.passwordHash ?? (await dummyPasswordHash),
+    );
+    if (!user?.passwordHash || user.deactivatedAt || user.deletedAt || !passwordMatches) {
       throw new UnauthorizedException("Invalid email or password");
     }
 
@@ -287,7 +327,7 @@ export class AuthService {
   ) {
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
-        data: { email, name, passwordHash, emailVerifiedAt: new Date(), ...termsAcceptanceData() },
+        data: { email, name, passwordHash, ...termsAcceptanceData() },
       });
       const organization = await tx.organization.create({
         data: {
@@ -328,6 +368,50 @@ export class AuthService {
         data: { acceptedAt: new Date() },
       });
       return user.id;
+    });
+  }
+
+  private async sendVerificationEmail(userId: string): Promise<void> {
+    const token = createToken();
+    const [user] = await this.prisma.$transaction([
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { email: true, name: true },
+      }),
+      this.prisma.accountToken.deleteMany({ where: { userId, purpose: "VERIFY_EMAIL" } }),
+      this.prisma.accountToken.create({
+        data: {
+          userId,
+          purpose: "VERIFY_EMAIL",
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + verifyEmailTtlMs),
+        },
+      }),
+    ]);
+    const url = `${this.email.webUrl()}/verify-email?token=${encodeURIComponent(token)}`;
+    this.sendInBackground(
+      user.email,
+      verifyEmailEmail({ name: user.name, url, webUrl: this.email.webUrl() }),
+      "Email verification",
+      url,
+    );
+  }
+
+  // Not awaited so the response time does not reveal whether an email was sent.
+  // Links are logged only outside production, because they grant account access.
+  private sendInBackground(to: string, content: EmailContent, label: string, url: string): void {
+    const logLink = () => {
+      if (process.env.NODE_ENV !== "production")
+        this.logger.warn(`${label} link for ${to}: ${url}`);
+    };
+    if (!this.email.isConfigured()) {
+      this.logger.warn(`SMTP is not configured, so the ${label.toLowerCase()} email was not sent.`);
+      logLink();
+      return;
+    }
+    this.email.send(to, content).catch((error: unknown) => {
+      this.logger.error(`${label} email to ${to} failed`, error);
+      logLink();
     });
   }
 }

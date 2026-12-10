@@ -49,6 +49,7 @@ import type {
   FeatureTogglePageView,
   FeatureToggleSnapshot,
 } from "./types/feature-toggle.types.js";
+import type { MemberRole } from "./types/member-directory.js";
 import type { SessionUser } from "./types/session-user.js";
 
 export { featureToggleRetentionMs };
@@ -203,7 +204,7 @@ export class FeatureToggleService {
     input: FeatureToggleInput,
     environmentId?: string,
   ) {
-    await requireFeatureToggleManager(this.prisma, user.id, organizationId);
+    const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
     await this.planLimits.assertWritable(organizationId);
     const environment = await this.resolveEnvironment(organizationId, environmentId);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
@@ -215,6 +216,15 @@ export class FeatureToggleService {
     }
 
     const nameChanged = patch.name !== undefined && patch.name !== existing.name;
+    // SDKs look flags up by name, so a rename changes what protected environments serve.
+    if (nameChanged) {
+      await this.assertCanRemoveFromProtected(
+        role,
+        organizationId,
+        existing,
+        "Only admins can rename a toggle that is on in a protected environment",
+      );
+    }
     try {
       let affected: string[] = [];
       const result = await this.prisma.$transaction(async (tx) => {
@@ -318,18 +328,12 @@ export class FeatureToggleService {
     const { role } = await requireFeatureToggleManager(this.prisma, user.id, organizationId);
     await this.planLimits.assertWritable(organizationId);
     const existing = await findActiveFeatureToggle(this.prisma, organizationId, toggleId);
-    const protectedEnvironments = await this.prisma.environment.findMany({
-      where: { organizationId, isProtected: true },
-      select: { id: true },
-    });
-    const protectedStates = existing.environmentStates.filter((state) =>
-      protectedEnvironments.some((environment) => environment.id === state.environmentId),
+    await this.assertCanRemoveFromProtected(
+      role,
+      organizationId,
+      existing,
+      "Only admins can delete a toggle that is on in a protected environment",
     );
-    if (!canDeleteToggle(role, protectedStates)) {
-      throw new ForbiddenException(
-        "Only admins can delete a toggle that is on in a protected environment",
-      );
-    }
     let affected: string[] = [];
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.featureToggleEnvironmentState.updateMany({
@@ -537,5 +541,21 @@ export class FeatureToggleService {
     const environment = environments.find((item) => item.id === readId(environmentId, "ID"));
     if (!environment) throw new NotFoundException("Environment not found");
     return environment;
+  }
+
+  private async assertCanRemoveFromProtected(
+    role: MemberRole,
+    organizationId: string,
+    toggle: { environmentStates: { environmentId: string; enabled: boolean }[] },
+    message: string,
+  ): Promise<void> {
+    const protectedEnvironments = await this.prisma.environment.findMany({
+      where: { organizationId, isProtected: true },
+      select: { id: true },
+    });
+    const protectedStates = toggle.environmentStates.filter((state) =>
+      protectedEnvironments.some((environment) => environment.id === state.environmentId),
+    );
+    if (!canDeleteToggle(role, protectedStates)) throw new ForbiddenException(message);
   }
 }
