@@ -223,6 +223,14 @@ export class SdkKeyService {
     return { id };
   }
 
+  async revokeLegacy(userId: string, organizationId: string) {
+    await this.requireAdmin(userId, organizationId);
+    const { count } = await this.prisma.featureToggleSdkKey.deleteMany({
+      where: { organizationId },
+    });
+    return { revoked: count > 0 };
+  }
+
   private async requireAdmin(userId: string, organizationId: string): Promise<void> {
     const { role } = await requireWorkspaceRole(this.prisma, userId, organizationId);
     if (role !== "ADMIN") throw new ForbiddenException("Admin access is required");

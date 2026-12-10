@@ -52,6 +52,10 @@ export async function signUp(
   if (response.status !== 201) {
     throw new Error(`Sign-up failed: ${response.status} ${JSON.stringify(response.body)}`);
   }
+  if (!options.invitationToken && options.verifyEmail !== false) {
+    const token = new URL(lastLink(context, email)).searchParams.get("token");
+    await agent.post("/api/auth/verify-email").send({ token }).expect(200);
+  }
   return { agent, csrf: response.body.csrfToken, userId: response.body.user.id, email };
 }
 

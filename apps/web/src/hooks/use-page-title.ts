@@ -15,6 +15,7 @@ function titleForPath(pathname: string, signedIn: boolean): string {
   if (pathname === "/signup") return `Create account · ${APP_NAME}`;
   if (pathname === "/forgot-password") return `Reset your password · ${APP_NAME}`;
   if (pathname === "/set-password") return `Set your password · ${APP_NAME}`;
+  if (pathname === "/verify-email") return `Verify your email · ${APP_NAME}`;
   return signedIn ? `Your workspaces · ${APP_NAME}` : `Sign in · ${APP_NAME}`;
 }
 

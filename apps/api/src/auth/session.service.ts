@@ -117,6 +117,7 @@ export class SessionService {
         isSuperAdmin: true,
         termsAcceptedAt: true,
         termsVersion: true,
+        emailVerifiedAt: true,
       },
     });
 
@@ -130,6 +131,7 @@ export class SessionService {
       termsAcceptedAt: user.termsAcceptedAt,
       termsVersion: user.termsVersion,
       currentTermsVersion,
+      emailVerified: user.emailVerifiedAt !== null,
     };
   }
 }

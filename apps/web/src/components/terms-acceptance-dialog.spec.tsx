@@ -14,6 +14,7 @@ const user: CurrentUser = {
   plan: "FREE",
   planSource: "DEFAULT",
   isSuperAdmin: false,
+  emailVerified: true,
   termsAcceptedAt: null,
   termsVersion: null,
   currentTermsVersion: "v1",
