@@ -13,8 +13,14 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix("api");
   app.useGlobalFilters(new ApiExceptionFilter());
 
-  // The SDK API is called cross-origin by design, so resources must stay loadable from other origins.
-  app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false }));
+  // The SDK API is called cross-origin by design. The CSP is relaxed outside production only so
+  // the Swagger UI can load its inline assets.
+  app.use(
+    helmet({
+      contentSecurityPolicy: process.env.NODE_ENV === "production" ? undefined : false,
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    }),
+  );
   app.use(requestLoggingMiddleware);
   app.use("/api/sdk", sdkHttpMiddleware);
   configureCors(app);
