@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { build, preview } from "vite";
+import { createBuilder, preview } from "vite";
 
-await build({ logLevel: "warn" });
+const builder = await createBuilder({ logLevel: "warn" });
+await builder.buildApp();
 const server = await preview({ preview: { port: 0 } });
 const url = server.resolvedUrls.local[0];
 
