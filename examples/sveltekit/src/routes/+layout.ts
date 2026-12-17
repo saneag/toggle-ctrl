@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 import { createClient } from "@toggle-ctrl/js";
 
 // Without a key the client runs in local mode. Set VITE_TOGGLE_CTRL_KEY to use a client SDK key.

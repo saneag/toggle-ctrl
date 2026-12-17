@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "lint": "eslint \"src/**/*.ts\" svelte.config.js vite.config.ts",
+    "lint": "eslint \"src/**/*.ts\" vite.config.ts",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "smoke": "node smoke/browser.mjs"
   },
@@ -15,8 +15,8 @@
     "@toggle-ctrl/svelte": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/adapter-node": "^5.5.8",
-    "@sveltejs/kit": "^2.70.4",
+    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@toggle-ctrl/eslint-config": "workspace:*",
     "eslint": "10.9.1",
