@@ -34,6 +34,7 @@
     "@prisma/client": "^7.10.1",
     "@toggle-ctrl/evaluator": "workspace:*",
     "dotenv": "^18.0.8",
+    "helmet": "^9.0.0",
     "nodemailer": "^10.1.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",

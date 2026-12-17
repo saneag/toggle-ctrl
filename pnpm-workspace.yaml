@@ -32,3 +32,4 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   prisma: true
+minimumReleaseAge: 1440

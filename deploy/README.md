@@ -1,4 +1,4 @@
-﻿# Ubuntu server deployment
+# Ubuntu server deployment
 
 For the shared standalone PostgreSQL layout with Friendo, see
 [the home server setup](HOME-SERVER.md).
@@ -166,7 +166,7 @@ curl -I http://127.0.0.1:5002/
 ```
 
 Then open the configured website and verify sign-in, workspace creation, and
-invitation email delivery. API docs are at `/api/docs`. The root API check verifies
+invitation email delivery. SDK API docs are at `/api/sdk/v1/docs`; `/api/docs` is served only outside production. The root API check verifies
 HTTP availability; sign-in/workspace operations verify real database use.
 
 The isolated tunnel-helper tests run on Ubuntu with

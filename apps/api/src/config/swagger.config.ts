@@ -10,8 +10,11 @@ export function configureSwagger(app: INestApplication): void {
     .setVersion("1.0")
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup("api/docs", app, document);
+  // The internal dashboard API schema is only served outside production.
+  if (process.env.NODE_ENV !== "production") {
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup("api/docs", app, document);
+  }
 
   const sdkConfig = new DocumentBuilder()
     .setTitle("Toggle Ctrl SDK API")
