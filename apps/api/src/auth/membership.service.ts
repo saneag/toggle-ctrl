@@ -194,6 +194,11 @@ export class MembershipService {
       if (existingUser.deactivatedAt) {
         throw new ConflictException("This account is deactivated");
       }
+      if (existingUser.passwordHash && !existingUser.emailVerifiedAt) {
+        throw new ConflictException(
+          "This account has not verified its email address yet. Send an invitation instead.",
+        );
+      }
       const membership = await this.prisma.$transaction(async (tx) => {
         await this.assertRoomForMember(tx, organizationId);
         return tx.membership.create({

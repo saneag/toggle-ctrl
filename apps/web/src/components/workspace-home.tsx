@@ -16,6 +16,7 @@ import { searchWorkspaces } from "../utils/search-workspaces.js";
 import { showApiError } from "../utils/show-api-error.js";
 import { signOut } from "../utils/sign-out.js";
 import { AppPage } from "./app-page.js";
+import { EmailVerificationBanner } from "./email-verification-banner.js";
 import { LimitNotice } from "./limit-notice.js";
 import { PendingInvitations } from "./pending-invitations.js";
 import { Sidebar } from "./sidebar.js";
@@ -161,6 +162,7 @@ export function WorkspaceHome({ user }: WorkspaceHomeProps) {
               </Button>
             </LimitNotice>
           </div>
+          <EmailVerificationBanner user={user} />
           {pendingInvitations.invitations.length > 0 && (
             <PendingInvitations
               invitations={pendingInvitations.invitations}

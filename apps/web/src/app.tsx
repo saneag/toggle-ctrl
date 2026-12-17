@@ -10,6 +10,7 @@ import { ForgotPasswordForm } from "./components/forgot-password-form.js";
 import { SetPasswordForm } from "./components/set-password-form.js";
 import { TermsAcceptanceDialog } from "./components/terms-acceptance-dialog.js";
 import { Button } from "./components/ui/button.js";
+import { VerifyEmail } from "./components/verify-email.js";
 import type { WorkspaceRouteProps, WorkspaceSection } from "./components/workspace.types.js";
 import { usePageTitle } from "./hooks/use-page-title.js";
 import { getCurrentUser } from "./utils/get-current-user.js";
@@ -157,6 +158,14 @@ export function App() {
             ) : (
               <AuthScreen />
             )
+          }
+        />
+        <Route
+          path="/verify-email"
+          element={
+            <AuthScreen heading="Verify your email.">
+              <VerifyEmail token={setupToken} />
+            </AuthScreen>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -166,7 +166,7 @@ Creating something over a limit answers `402` with `{ "code": "PLAN_LIMIT", "lim
 
 ### Billing
 
-Pro costs $10 per month or $96 per year. Billing goes through the `BillingProvider` interface in `apps/api/src/billing`; only `FakeBillingProvider` exists, so no real payments are possible yet. `BILLING_PROVIDER` selects the provider: unset disables billing (the billing routes answer `503`), `fake` simulates one for development and tests and is refused when `NODE_ENV=production`. The fake provider reads `BILLING_FAKE_WEBHOOK_SECRET` and `BILLING_FAKE_API_URL` (optional).
+Pro costs $10 per month or $96 per year. Billing goes through the `BillingProvider` interface in `apps/api/src/billing`; only `FakeBillingProvider` exists, so no real payments are possible yet. `BILLING_PROVIDER` selects the provider: unset disables billing (the billing routes answer `503`), `fake` simulates one for development and tests and is refused when `NODE_ENV=production`. The fake provider requires `BILLING_FAKE_WEBHOOK_SECRET` and reads `BILLING_FAKE_API_URL` (optional); its checkout page needs the signed-in session of the user who started it.
 
 | Route                              | Purpose                                                                                          |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------ |

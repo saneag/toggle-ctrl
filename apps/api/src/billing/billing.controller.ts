@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Headers,
   HttpCode,
@@ -78,15 +79,20 @@ export class BillingController {
 
   @Get("fake/checkout")
   async fakeCheckout(
+    @Req() request: Request,
     @Res() response: Response,
     @Query("userId") userId: string,
     @Query("interval") interval: string,
     @Query("successUrl") successUrl: string,
   ) {
+    const user = await this.sessions.authenticate(readSessionCookie(request));
+    if (readId(userId, "userId") !== user.id) {
+      throw new ForbiddenException("This checkout belongs to another account");
+    }
     const url = await this.billing.completeFakeCheckout(
-      readId(userId, "userId"),
-      readInterval(interval.toLowerCase()),
-      successUrl,
+      user.id,
+      readInterval(String(interval).toLowerCase()),
+      String(successUrl),
     );
     response.redirect(url);
   }

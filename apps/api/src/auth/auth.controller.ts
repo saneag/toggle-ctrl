@@ -10,10 +10,12 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  UseGuards,
 } from "@nestjs/common";
 
 import type { Request, Response } from "express";
 
+import { AuthRateLimitGuard } from "./auth-rate-limit.guard.js";
 import { AuthService } from "./auth.service.js";
 import { DataExportService } from "./data-export.service.js";
 import {
@@ -34,6 +36,7 @@ export class AuthController {
   ) {}
 
   @Post("signup")
+  @UseGuards(AuthRateLimitGuard)
   async signUp(
     @Body() body: unknown,
     @Req() request: Request,
@@ -50,6 +53,7 @@ export class AuthController {
   }
 
   @Post("login")
+  @UseGuards(AuthRateLimitGuard)
   async login(
     @Body() body: unknown,
     @Req() request: Request,
@@ -179,6 +183,7 @@ export class AuthController {
   }
 
   @Post("forgot-password")
+  @UseGuards(AuthRateLimitGuard)
   @HttpCode(202)
   async forgotPassword(@Body() body: unknown, @Req() request: Request) {
     assertAllowedOrigin(request);
@@ -186,7 +191,27 @@ export class AuthController {
     return { success: true };
   }
 
+  @Post("verify-email")
+  @UseGuards(AuthRateLimitGuard)
+  @HttpCode(200)
+  async verifyEmail(@Body() body: unknown, @Req() request: Request) {
+    assertAllowedOrigin(request);
+    await this.auth.verifyEmail(readBody(body).token);
+    return { success: true };
+  }
+
+  @Post("verify-email/resend")
+  @HttpCode(202)
+  async resendVerificationEmail(@Req() request: Request, @Headers("x-csrf-token") csrf: string) {
+    assertAllowedOrigin(request);
+    const user = await this.current(request);
+    await this.sessions.validateCsrf(user.sessionId, csrf);
+    await this.auth.resendVerificationEmail(user.id);
+    return { success: true };
+  }
+
   @Post("set-password")
+  @UseGuards(AuthRateLimitGuard)
   async setPassword(
     @Body() body: unknown,
     @Req() request: Request,

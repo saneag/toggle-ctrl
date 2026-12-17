@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { PlansModule } from "../plans/plans.module.js";
 import { SdkModule } from "../sdk/sdk.module.js";
 import { UsageModule } from "../usage/usage.module.js";
+import { AuthRateLimitGuard } from "./auth-rate-limit.guard.js";
+import { AuthRateLimitService } from "./auth-rate-limit.service.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
 import { DataExportService } from "./data-export.service.js";
@@ -18,6 +20,8 @@ import { FeatureToggleService } from "./feature-toggle.service.js";
 import { InactivityWarningService } from "./inactivity-warning.service.js";
 import { InvitationController } from "./invitation.controller.js";
 import { InvitationService } from "./invitation.service.js";
+import { LegacySdkKeyController } from "./legacy-sdk-key.controller.js";
+import { LegacySdkLimitGuard } from "./legacy-sdk-limit.guard.js";
 import { MembershipController } from "./membership.controller.js";
 import { MembershipService } from "./membership.service.js";
 import { OrganizationController } from "./organization.controller.js";
@@ -43,9 +47,13 @@ import { UsageController } from "./usage.controller.js";
     UsageController,
     PlanController,
     PublicFeatureToggleController,
+    LegacySdkKeyController,
   ],
   providers: [
     AuthService,
+    AuthRateLimitService,
+    AuthRateLimitGuard,
+    LegacySdkLimitGuard,
     DataExportService,
     SessionService,
     OrganizationService,

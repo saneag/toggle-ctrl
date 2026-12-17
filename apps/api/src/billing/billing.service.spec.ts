@@ -113,3 +113,16 @@ describe("BillingService.createCheckout", () => {
     await expect(service.createCheckout("user-1", "MONTH")).rejects.toMatchObject({ status: 409 });
   });
 });
+
+describe("BillingService.completeFakeCheckout", () => {
+  it.each([
+    "http://app.test.evil.example/settings/plan",
+    "http://app.test@evil.example/settings/plan",
+    "not a url",
+  ])("rejects the success URL %s", async (successUrl) => {
+    const { service } = makeService({ id: "user-1" });
+    await expect(service.completeFakeCheckout("user-1", "MONTH", successUrl)).rejects.toMatchObject(
+      { status: 400 },
+    );
+  });
+});

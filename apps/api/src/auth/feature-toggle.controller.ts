@@ -11,6 +11,7 @@ import {
   Post,
   Query,
   Req,
+  UseGuards,
 } from "@nestjs/common";
 
 import type { Request } from "express";
@@ -18,6 +19,7 @@ import type { Request } from "express";
 import { FeatureToggleService } from "./feature-toggle.service.js";
 import { readBody, readSessionCookie } from "./http.util.js";
 import { IdParamPipe } from "./id-param.pipe.js";
+import { LegacySdkLimitGuard } from "./legacy-sdk-limit.guard.js";
 import { SessionService } from "./session.service.js";
 
 const legacyRoutesSunset = "Wed, 30 Jun 2027 00:00:00 GMT";
@@ -158,6 +160,7 @@ export class FeatureToggleController {
 
 // Deprecated: use /api/sdk/v1. Remove one release after @toggle-ctrl/js 1.0 is published.
 @Controller("public/workspaces")
+@UseGuards(LegacySdkLimitGuard)
 export class PublicFeatureToggleController {
   constructor(private readonly toggles: FeatureToggleService) {}
 
