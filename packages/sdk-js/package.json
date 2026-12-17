@@ -1,6 +1,6 @@
 {
   "name": "@toggle-ctrl/js",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Toggle Ctrl JavaScript SDK for feature flags in browsers, Node, Deno, Bun, and edge runtimes.",
   "license": "MIT",
   "repository": {
