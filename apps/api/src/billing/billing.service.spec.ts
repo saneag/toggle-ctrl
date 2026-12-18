@@ -118,6 +118,7 @@ describe("BillingService.completeFakeCheckout", () => {
   it.each([
     "http://app.test.evil.example/settings/plan",
     "http://app.test@evil.example/settings/plan",
+    "http://app.test/settings/plan?checkout=cancel",
     "not a url",
   ])("rejects the success URL %s", async (successUrl) => {
     const { service } = makeService({ id: "user-1" });

@@ -77,7 +77,7 @@ export class BillingService {
       userId: user.id,
       email: user.email,
       interval,
-      successUrl: `${webUrl}/settings/plan?checkout=success`,
+      successUrl: this.checkoutSuccessUrl(),
       cancelUrl: `${webUrl}/settings/plan`,
     });
   }
@@ -170,8 +170,9 @@ export class BillingService {
   ): Promise<string> {
     const provider = this.provider;
     if (!(provider instanceof FakeBillingProvider)) throw new NotFoundException();
-    if (!sameOrigin(successUrl, this.email.webUrl())) {
-      throw new BadRequestException("successUrl must point to the web app");
+    const redirectUrl = this.checkoutSuccessUrl();
+    if (successUrl !== redirectUrl) {
+      throw new BadRequestException("successUrl must point to the checkout success page");
     }
     const periodEnd = new Date(Date.now() + fakePeriodDays[interval] * 24 * 60 * 60 * 1000);
     const body = Buffer.from(
@@ -188,7 +189,11 @@ export class BillingService {
       }),
     );
     await this.handleWebhook("fake", body, { [FAKE_SIGNATURE_HEADER]: provider.signBody(body) });
-    return successUrl;
+    return redirectUrl;
+  }
+
+  private checkoutSuccessUrl(): string {
+    return `${this.email.webUrl()}/settings/plan?checkout=success`;
   }
 
   private requireProvider(): BillingProvider {
@@ -291,13 +296,5 @@ export class BillingService {
         error instanceof Error ? error.stack : undefined,
       );
     }
-  }
-}
-
-function sameOrigin(url: string, expected: string): boolean {
-  try {
-    return new URL(url).origin === new URL(expected).origin;
-  } catch {
-    return false;
   }
 }

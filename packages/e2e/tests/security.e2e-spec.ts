@@ -124,7 +124,15 @@ describe("Security hardening", () => {
     await list().expect(401);
   });
 
-  it("requires the signed-in user and a web app URL for the fake checkout", async () => {
+  it("serves Swagger with a content security policy during local development", async () => {
+    await http()
+      .get("/api/sdk/v1/docs")
+      .expect(200)
+      .expect("Content-Security-Policy", /(?:^|;)script-src 'self'(?:;|$)/);
+    await http().get("/api/sdk/v1/docs/swagger-ui-init.js").expect(200);
+  });
+
+  it("requires the signed-in user and the configured success URL for the fake checkout", async () => {
     const checkout = await api(owner, "post", "/billing/checkout")
       .send({ interval: "month" })
       .expect(200);
@@ -138,6 +146,9 @@ describe("Security hardening", () => {
     const evil = new URLSearchParams(url.searchParams);
     evil.set("successUrl", "http://app.test.evil.example/settings/plan");
     await owner.agent.get(`${url.pathname}?${evil.toString()}`).expect(400);
-    await owner.agent.get(path).expect(302);
+    await owner.agent
+      .get(path)
+      .expect(302)
+      .expect("Location", "http://app.test/settings/plan?checkout=success");
   });
 });
