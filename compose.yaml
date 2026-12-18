@@ -66,6 +66,8 @@ services:
       SDK_RATE_LIMIT_FAILED_AUTH_PER_MINUTE: ${SDK_RATE_LIMIT_FAILED_AUTH_PER_MINUTE:-20}
       SDK_FREE_MONTHLY_QUOTA: ${SDK_FREE_MONTHLY_QUOTA:-50000}
       BILLING_PROVIDER: ${BILLING_PROVIDER:-}
+      AUTH_SIGNUP_ENABLED: ${AUTH_SIGNUP_ENABLED:-true}
+      AUTH_LOGIN_ALLOWLIST: ${AUTH_LOGIN_ALLOWLIST:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -90,6 +92,7 @@ services:
       args:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
         BUILT_AT: ${BUILT_AT:-}
+        VITE_SIGNUP_ENABLED: ${VITE_SIGNUP_ENABLED:-true}
     restart: unless-stopped
     logging:
       driver: json-file

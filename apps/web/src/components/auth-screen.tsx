@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs.js";
 
 export function AuthScreen({ children, heading = "Set up your account." }: AuthScreenProps) {
   const initialTab = new URLSearchParams(window.location.search).has("invite") ? "signup" : "login";
+  // Set VITE_SIGNUP_ENABLED=true and rebuild the web image to show the signup form again.
+  const signupEnabled = import.meta.env.VITE_SIGNUP_ENABLED !== "false";
   return (
     <main className="grid min-h-svh md:grid-cols-2">
       <section className="bg-secondary text-foreground flex min-h-[36svh] flex-col justify-center px-6 py-10 sm:px-12 md:min-h-svh lg:px-20">
@@ -28,7 +30,7 @@ export function AuthScreen({ children, heading = "Set up your account." }: AuthS
           <div className="border-border bg-card w-full max-w-md rounded-xl border p-5 shadow-sm sm:p-8">
             {children}
           </div>
-        ) : (
+        ) : signupEnabled ? (
           <Tabs
             className="border-border bg-card w-full max-w-md rounded-xl border p-5 shadow-sm sm:p-8"
             defaultValue={initialTab}
@@ -57,6 +59,10 @@ export function AuthScreen({ children, heading = "Set up your account." }: AuthS
               <SignUpForm />
             </TabsContent>
           </Tabs>
+        ) : (
+          <div className="border-border bg-card w-full max-w-md rounded-xl border p-5 shadow-sm sm:p-8">
+            <SignInForm />
+          </div>
         )}
         <LegalLinks />
       </section>

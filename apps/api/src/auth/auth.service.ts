@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   UnauthorizedException,
@@ -131,6 +132,11 @@ export class AuthService {
   }
 
   async signUp(input: SignUpInput, invitationToken?: string) {
+    // To reopen signup, set AUTH_SIGNUP_ENABLED=true in the API environment.
+    if (process.env.AUTH_SIGNUP_ENABLED === "false") {
+      throw new ForbiddenException("Sign-up is currently closed");
+    }
+
     const email = readEmail(input.email);
     const name = readRequiredText(input.name, "Name");
     readTermsAcceptance(input.acceptTerms);
@@ -166,7 +172,15 @@ export class AuthService {
     const email = readEmail(input.email);
     const password = readLoginPassword(input.password);
 
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    // To allow other accounts, clear AUTH_LOGIN_ALLOWLIST in the API environment.
+    const allowedEmails = (process.env.AUTH_LOGIN_ALLOWLIST ?? "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean);
+    const user =
+      allowedEmails.length && !allowedEmails.includes(email)
+        ? null
+        : await this.prisma.user.findUnique({ where: { email } });
     const passwordMatches = await checkPassword(
       password,
       user?.passwordHash ?? (await dummyPasswordHash),
