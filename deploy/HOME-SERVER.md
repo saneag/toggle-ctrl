@@ -1,5 +1,9 @@
 # Shared PostgreSQL on the home server
 
+For the live Toggle Ctrl instance as of 2026-12-18, use
+[current deployment](CURRENT-DEPLOYMENT.md). The setup and helper commands below describe
+the original installation; its checkout is no longer the active Toggle Ctrl checkout.
+
 The server is `alex@192.168.x.x`. PostgreSQL 18 runs directly on Ubuntu on port
 5432; deployed web/API processes remain in Docker. Both Docker deployments join
 the external `home-apps` bridge network. PostgreSQL permits the production roles

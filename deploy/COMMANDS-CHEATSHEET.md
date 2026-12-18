@@ -1,5 +1,10 @@
 # Home server command cheatsheet
 
+**Current Toggle Ctrl instance:** use the `tc` function in
+[current deployment](CURRENT-DEPLOYMENT.md) for status, service changes, signup settings,
+and under-construction mode. The older `start-toggle-ctrl` commands below describe the
+original helper deployment and should not be used for the active pilot checkout.
+
 Full installation/recovery: [Set up from zero](SETUP-FROM-ZERO.md).
 Unless a heading says **Windows**, run commands after connecting to Ubuntu.
 `Ctrl+C` closes live logs without stopping the app. `q` exits status pages/psql lists.

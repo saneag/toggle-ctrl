@@ -1,5 +1,9 @@
 # Set up my home server from zero
 
+For the existing Toggle Ctrl deployment, use [current deployment](CURRENT-DEPLOYMENT.md).
+It serves the full app with signup closed and owner login allowed. The instructions below
+describe a fresh installation with signup enabled by default.
+
 For a frontend developer: run one block at a time. Lines starting with `#` explain
 the next command. Save this file and [the cheatsheet](COMMANDS-CHEATSHEET.md) offline.
 Neither requires ChatGPT. The application code and deployment files are in GitHub.

@@ -1,5 +1,9 @@
 # Operations runbook
 
+For the currently running home server, start with [current deployment](CURRENT-DEPLOYMENT.md).
+Its isolated checkout and pinned images require the Compose selection documented there.
+That guide also covers signup restrictions, maintenance mode, and the Belot handoff.
+
 Spec: `docs/superpowers/specs/2026-12-07-15-operations-readiness-design.md`.
 
 The code in this repository provides health endpoints, JSON logs, backups, and a deploy script.

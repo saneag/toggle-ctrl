@@ -1,5 +1,9 @@
 # Ubuntu server deployment
 
+For the live home server, use [current deployment and access switches](CURRENT-DEPLOYMENT.md).
+It records the active checkout, pinned images, signup/login restrictions, and commands to
+switch between the app and an under-construction page. The setup steps below are for new deployments.
+
 For the shared standalone PostgreSQL layout with Friendo, see
 [the home server setup](HOME-SERVER.md).
 For a clean Ubuntu installation or recovery without ChatGPT, use
@@ -144,16 +148,15 @@ For direct LAN HTTP testing, set `BIND_ADDRESS=0.0.0.0`,
 Use the actual selected port and `TOGGLE_CTRL_TUNNEL=off` when starting. Use HTTPS
 and secure cookies for public access.
 
-## Public access is closed (under construction)
+## Public access and under-construction mode
 
-The public site is closed for now. The edge proxy (`deploy/edge/default.conf`) answers every request
-that arrives through Cloudflare (it carries a `CF-Ray` header) with the page in
-`deploy/edge/static/under-construction.html` and HTTP 503. This covers the web app, `/api`, and the SDK
-routes on every tunnel hostname. Requests made on the server itself, for example
-`curl http://127.0.0.1:5002/api/version`, still reach the app.
+The normal edge config now serves the full app. The live deployment at
+https://toggle-ctrl.sanea.dev has signup disabled and password login restricted to its
+owner. These restrictions are enforced by the API, with signup also hidden in the UI.
 
-To open the site again, delete the two `if ($public_request)` blocks in `deploy/edge/default.conf` and
-deploy, or reload the edge proxy with `sudo docker exec toggle-ctrl-edge-1 nginx -s reload`.
+See [current deployment](CURRENT-DEPLOYMENT.md) for the exact auth settings and for
+switching the under-construction page on and off using a separate Compose override.
+Construction mode blocks public API and SDK traffic as well as the dashboard.
 
 ## Verify and update
 
