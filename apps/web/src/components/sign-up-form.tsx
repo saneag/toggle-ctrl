@@ -8,6 +8,7 @@ import { ArrowUpRight, Check, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import type { SignUpFormValues } from "../types.js";
+import { legalPagesEnabled } from "../utils/legal-pages-enabled.js";
 import { signUp } from "../utils/sign-up.js";
 import { validateEmail } from "../utils/validate-email.js";
 import { getPasswordRequirements, validatePassword } from "../utils/validate-password.js";
@@ -164,13 +165,21 @@ export function SignUpForm() {
           />
           <label className="text-muted-foreground text-xs leading-5" htmlFor="signup-terms">
             I agree to the{" "}
-            <Link className="text-foreground underline" target="_blank" to="/terms">
-              Terms
-            </Link>{" "}
+            {legalPagesEnabled() ? (
+              <Link className="text-foreground underline" target="_blank" to="/terms">
+                Terms
+              </Link>
+            ) : (
+              "Terms"
+            )}{" "}
             and{" "}
-            <Link className="text-foreground underline" target="_blank" to="/privacy">
-              Privacy Policy
-            </Link>
+            {legalPagesEnabled() ? (
+              <Link className="text-foreground underline" target="_blank" to="/privacy">
+                Privacy Policy
+              </Link>
+            ) : (
+              "Privacy Policy"
+            )}
             .
           </label>
         </div>

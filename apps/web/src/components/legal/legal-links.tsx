@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 
+import { legalPagesEnabled } from "../../utils/legal-pages-enabled.js";
 import { legalDocuments } from "./legal-content.js";
 
 export function LegalLinks() {
+  if (!legalPagesEnabled()) return null;
+
   return (
     <nav
       aria-label="Legal"

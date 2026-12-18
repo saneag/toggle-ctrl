@@ -1,18 +1,23 @@
 import { useEffect } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 import { TriangleAlert } from "lucide-react";
 
+import { legalPagesEnabled } from "../../utils/legal-pages-enabled.js";
 import { BrandMark } from "../brand-mark.js";
 import { legalVersionDate } from "./legal-content.js";
 import { LegalLinks } from "./legal-links.js";
 import type { LegalPageProps } from "./legal.types.js";
 
 export function LegalPage({ document }: LegalPageProps) {
+  const enabled = legalPagesEnabled();
   useEffect(() => {
+    if (!enabled) return;
     window.document.title = `${document.title} · Toggle Ctrl`;
-  }, [document.title]);
+  }, [document.title, enabled]);
+
+  if (!enabled) return <Navigate to="/" replace />;
 
   return (
     <div className="app-page-surface bg-app-background text-foreground min-h-svh">

@@ -93,6 +93,7 @@ services:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
         BUILT_AT: ${BUILT_AT:-}
         VITE_SIGNUP_ENABLED: ${VITE_SIGNUP_ENABLED:-true}
+        VITE_TERMS_ACCEPTANCE_ENABLED: ${VITE_TERMS_ACCEPTANCE_ENABLED:-false}
     restart: unless-stopped
     logging:
       driver: json-file

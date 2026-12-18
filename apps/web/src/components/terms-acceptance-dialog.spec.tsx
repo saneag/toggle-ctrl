@@ -2,7 +2,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CurrentUser } from "../types.js";
 import { TermsAcceptanceDialog } from "./terms-acceptance-dialog.js";
@@ -31,6 +31,15 @@ function renderDialog(current: CurrentUser) {
 }
 
 describe("TermsAcceptanceDialog", () => {
+  beforeEach(() => vi.stubEnv("VITE_TERMS_ACCEPTANCE_ENABLED", "true"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([undefined, "false"])("stays hidden when the switch is %s", (value) => {
+    vi.stubEnv("VITE_TERMS_ACCEPTANCE_ENABLED", value);
+    renderDialog(user);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("asks users who have not accepted the current version", () => {
     renderDialog(user);
     expect(screen.getByRole("button", { name: "I agree" })).toBeInTheDocument();

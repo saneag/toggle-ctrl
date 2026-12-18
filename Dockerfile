@@ -42,11 +42,15 @@ COPY examples ./examples
 ARG GIT_COMMIT=unknown
 ARG BUILT_AT=
 ARG VITE_SIGNUP_ENABLED=true
-ENV VITE_API_URL=/api VITE_SIGNUP_ENABLED=$VITE_SIGNUP_ENABLED GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
+ARG VITE_TERMS_ACCEPTANCE_ENABLED=false
+ENV VITE_API_URL=/api VITE_SIGNUP_ENABLED=$VITE_SIGNUP_ENABLED VITE_TERMS_ACCEPTANCE_ENABLED=$VITE_TERMS_ACCEPTANCE_ENABLED GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
 RUN pnpm --filter web build
 
 FROM nginx:stable-alpine AS web
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY deploy/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
+# Public assets can retain restrictive source permissions through Vite's copy.
+# nginx workers must be able to read files and traverse their directories.
+RUN chmod -R a+rX /usr/share/nginx/html
 EXPOSE 80
