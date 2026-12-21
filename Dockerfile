@@ -20,6 +20,9 @@ COPY turbo.json ./
 COPY apps/api ./apps/api
 # Prisma config requires a URL during generation; no database is contacted.
 RUN DATABASE_URL=postgresql://build:build@localhost/build pnpm exec turbo run build --filter=api
+# COPY preserves checkout permissions, which can leave root-owned files at 600.
+# Both runtime targets use node and need to read manifests, dependencies, and output.
+RUN chmod -R a+rX /app
 
 FROM api-build AS migration
 WORKDIR /app/apps/api
