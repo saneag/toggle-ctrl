@@ -39,6 +39,7 @@ describe("requestLoggingMiddleware", () => {
     expect(response.headers["X-Request-Id"]).toEqual(expect.any(String));
     expect(info).toHaveBeenCalledWith(
       {
+        event: "http_request",
         requestId: response.headers["X-Request-Id"],
         method: "POST",
         route: "/api/sdk/v1/flags",

@@ -15,16 +15,18 @@ export function requestLoggingMiddleware(
   response.setHeader("X-Request-Id", requestId);
 
   response.on("finish", () => {
-    if (path.startsWith("/api/health/")) {
+    const status = response.statusCode;
+    if (status < 400 && (path.startsWith("/api/health/") || path === "/api/version")) {
       return;
     }
     const key = (request as SdkRequest).sdkKey;
     logger.info(
       {
+        event: "http_request",
         requestId,
         method: request.method,
-        route: request.route?.path ?? path,
-        status: response.statusCode,
+        route: request.route?.path,
+        status,
         latencyMs: Date.now() - startedAt,
         ...(key && { keyId: key.keyId, environmentId: key.environmentId }),
       },
